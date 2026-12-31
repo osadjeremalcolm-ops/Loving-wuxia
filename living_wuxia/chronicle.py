@@ -1,0 +1,206 @@
+"""Campaign time, directed passages and observer-specific accounts for a GM."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass
+from fractions import Fraction
+
+from .routes import Passage, PassagePreview, minutes
+
+Number = int | Fraction
+
+
+def _label(value: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("expected nonempty text")
+    return value.strip()
+
+
+def _unique_fields(pairs: list[tuple]) -> dict:
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate field in chronicle")
+        obj[key] = value
+    return obj
+
+
+def _decode(token: str) -> Fraction:
+    if not isinstance(token, str):
+        raise ValueError("expected a rational string")
+    return Fraction(token)
+
+
+@dataclass(frozen=True)
+class Account:
+    received: Fraction
+    subject: str
+    source: str
+    statement: str
+
+
+@dataclass
+class _Clock:
+    parent: str | None
+    rate: Fraction
+    reading: Fraction
+
+
+class Chronicle:
+    """Single GM, exact reference minutes. New events only affect the present.
+
+    All mutable state is reconstructed from the same small set of operations
+    during load. The journal is private. Give players only their own accounts.
+    """
+
+    def __init__(self) -> None:
+        self._time = Fraction(0)
+        self._clocks: dict[str, _Clock] = {}
+        self._routes: dict[str, Passage] = {}
+        self._facts: dict[str, str] = {}
+        self._accounts: dict[str, list[Account]] = {}
+        self._journal: list[list] = []
+
+    @property
+    def now(self) -> Fraction:
+        return self._time
+
+    def add_world(self, name: str, rate: Number = 1, *,
+                  parent: str | None = None, reading: Number = 0) -> None:
+        """Anchor a clock at the present. Its rate is relative to its parent."""
+        name = _label(name)
+        if name in self._clocks:
+            raise ValueError("world already registered")
+        if parent is not None:
+            parent = _label(parent)
+            if parent not in self._clocks:
+                raise KeyError(parent)
+        speed = minutes(rate, "rate", positive=True)
+        initial = minutes(reading)
+        self._clocks[name] = _Clock(parent, speed, initial)
+        self._journal.append(["world", name, str(speed), parent, str(initial)])
+
+    def change_rate(self, name: str, rate: Number, reason: str) -> None:
+        reason = _label(reason)
+        speed = minutes(rate, "rate", positive=True)
+        self._clocks[name].rate = speed
+        self._journal.append(["rate", name, str(speed), reason])
+
+    def reading(self, name: str) -> Fraction:
+        return self._clocks[name].reading
+
+    def _rates(self) -> dict[str, Fraction]:
+        # A parent must already exist before its child can be registered.
+        speeds = {}
+        for name, clock in self._clocks.items():
+            parent = 1 if clock.parent is None else speeds[clock.parent]
+            speeds[name] = parent * clock.rate
+        return speeds
+
+    def ratio(self, origin: str, destination: str) -> Fraction:
+        """Destination minutes per origin minute at the current rates."""
+        speeds = self._rates()
+        return speeds[destination] / speeds[origin]
+
+    def reference_duration(self, name: str, local_minutes: Number) -> Fraction:
+        """Projection under current conditions. Recompute at any rate change."""
+        return minutes(local_minutes) / self._rates()[name]
+
+    def advance(self, reference_minutes: Number) -> None:
+        """Resolve one interval of fixed rates, with no implicit travel or rolls."""
+        duration = minutes(reference_minutes)
+        if duration == 0:
+            return
+        for name, speed in self._rates().items():
+            self._clocks[name].reading += duration * speed
+        self._time += duration
+        self._journal.append(["advance", str(duration)])
+
+    def link(self, name: str, route: Passage) -> None:
+        name = _label(name)
+        if name in self._routes:
+            raise ValueError("route already registered")
+        if not isinstance(route, Passage):
+            raise TypeError("expected a Passage")
+        for world in (route.origin, route.destination):
+            if world not in self._clocks:
+                raise KeyError(world)
+        data = asdict(route)
+        for key in ("first_opening", "period", "opening_duration", "transit_duration"):
+            if data[key] is not None:
+                data[key] = str(data[key])
+        self._routes[name] = route
+        self._journal.append(["link", name, data])
+
+    def passage(self, name: str) -> Passage:
+        return self._routes[name]
+
+    def preview(self, name: str) -> PassagePreview | None:
+        return self.passage(name).preview(self.now)
+
+    def establish(self, subject: str, fact: str) -> None:
+        """Record one historical fact under a unique key. Later events get new keys."""
+        subject, fact = _label(subject), _label(fact)
+        if subject in self._facts:
+            raise ValueError("settled fact already exists")
+        self._facts[subject] = fact
+        self._journal.append(["fact", subject, fact])
+
+    def fact(self, subject: str) -> str:
+        """GM only. A known rumour may have no established answer yet."""
+        return self._facts[subject]
+
+    def tell(self, observer: str, subject: str, source: str, statement: str) -> None:
+        """Disclose exactly what was heard. Never derive testimony from a GM fact."""
+        observer, subject, source, statement = map(
+            _label, (observer, subject, source, statement)
+        )
+        account = Account(self.now, subject, source, statement)
+        self._accounts.setdefault(observer, []).append(account)
+        self._journal.append(["tell", observer, subject, source, statement])
+
+    def known(self, observer: str, subject: str | None = None) -> tuple[Account, ...]:
+        return tuple(a for a in self._accounts.get(observer, ())
+                     if subject is None or a.subject == subject)
+
+    def dumps(self) -> str:
+        """Serialise the private journal, including unresolved testimony."""
+        return json.dumps({"format": "lw-1", "events": self._journal},
+                          ensure_ascii=False, indent=2) + "\n"
+
+    @classmethod
+    def loads(cls, text: str) -> Chronicle:
+        """Build fresh state. Reject invalid saves without touching a live session."""
+        data = json.loads(text, object_pairs_hook=_unique_fields)
+        if not isinstance(data, dict) or data.keys() != {"format", "events"}:
+            raise ValueError("invalid chronicle")
+        if data["format"] != "lw-1" or not isinstance(data["events"], list):
+            raise ValueError("unsupported chronicle format")
+        result = cls()
+        for index, event in enumerate(data["events"]):
+            try:
+                match event:
+                    case ["world", name, speed, parent, initial]:
+                        result.add_world(name, _decode(speed), parent=parent,
+                                         reading=_decode(initial))
+                    case ["rate", name, speed, reason]:
+                        result.change_rate(name, _decode(speed), reason)
+                    case ["advance", duration]:
+                        result.advance(_decode(duration))
+                    case ["link", name, dict() as fields]:
+                        values = fields.copy()
+                        for key in ("first_opening", "period", "opening_duration",
+                                    "transit_duration"):
+                            if values[key] is not None:
+                                values[key] = _decode(values[key])
+                        result.link(name, Passage(**values))
+                    case ["fact", subject, fact]:
+                        result.establish(subject, fact)
+                    case ["tell", observer, subject, source, statement]:
+                        result.tell(observer, subject, source, statement)
+                    case _:
+                        raise ValueError("unknown event")
+            except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
+                raise ValueError(f"invalid event at index {index}") from exc
+        return result
