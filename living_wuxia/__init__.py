@@ -65,6 +65,9 @@ from .ordeals import Hazard, Ordeal, OrdealStep, Ordeals
 from .pastimes import Beans, Choice, Eaves, Pastimes
 from .paths import Dao, Inquiry, Paths, Transmission
 from .people import Experience, People, Revision
+from .population import Breakdown, Demand, Membership, Population, PopulationReport
+from .demography import (CONTINENT_TOTALS, HABITATS, LAND_BANDS, LAND_DENSITY, PEOPLES,
+                         SETTLEMENT_TYPES, WORLD_TOTAL, apportion, polity_bands, settlement_bands)
 from .professions import CraftLesson, CraftRecord, Professions, Reference, Scope
 from .progression import (Attempt, Attainment, Breakthrough, Demonstration, Influence,
                           Progression)
@@ -100,6 +103,9 @@ from .workshops import (FreightDelivery, Investment, ProductionRun, SalesAccount
                         Workshop, Workshops)
 
 __all__ = [
+    "Population", "PopulationReport", "Membership", "Demand", "Breakdown",
+    "CONTINENT_TOTALS", "HABITATS", "LAND_BANDS", "LAND_DENSITY", "PEOPLES",
+    "SETTLEMENT_TYPES", "WORLD_TOTAL", "apportion", "polity_bands", "settlement_bands",
     "REED_GLOBE", "Bearing", "Globe", "Sight", "SolarReading", "Surface", "SurveyPoint",
     "TIERS", "Region", "Regions", "Tier", "Extent", "Terrain", "terrain_bands",
     "LOCAL_CLUSTER", "REED_SKY", "SCALE", "WORLD_CLASSES", "Cluster", "ClusterReport", "CosmicScale",

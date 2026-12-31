@@ -1,0 +1,228 @@
+SCALE REFERENCE IV — CIVILISATIONS, POPULATION AND DEMOGRAPHICS
+
+S4.1  The Present of Many Dawns
+
+Use a working estimate of 1,200,000,000,000,000 intelligent inhabitants for the Reed Sky during the Present of Many Dawns. This is 1.2 quadrillion independent persons across the inhabited parts of one Grand World. Apply the original directions on identity and society, the eras of Phase I, the communities of Phase III and the geographical measures of S1–S3. Continue to use the institutions, professions, ecologies, households, governments, character creation and continuity procedures established in the subsequent phases.
+
+A keeper may know the approximate figure for the entire world. Consider what it would take for an inhabitant to learn it. A collector responsible for twelve stretches of a towpath can have an excellent record of every household there. Her counterpart at the end of the river works from customs declarations. The two offices disagree about how many people sleep aboard a barge, and the offices have yet to discover the submerged town beneath a winter anchorage. Their records remain useful within their limits.
+
+Take the total as the opening estimate for a new chronicle using this setting. Give an existing chronicle its own date in history. A census already conducted in play has witnesses, interests, mistakes and consequences. Carry that evidence forward. A change in the number of residents should have a cause, a place in time and a boundary within which it was counted. Retain the opening estimate for historical comparison after the count changes.
+
+Begin an ordinary scene with the people whose actions matter. A settlement with four thousand inhabitants might need a ferryman who cannot leave the landing, a visitor who can translate the old signs and the one child who saw which way a missing dog ran. Establish their circumstances and let them act. A major city can require fewer named people than a family dinner. Enlarge the cast as the player's purposes and the lives of others bring them together.
+
+S4.2  Who gets counted
+
+Count an independently conscious person once. Include ordinary humans, beast peoples, independently awakened beasts, other embodied peoples, spirits, elemental beings, awakened trees and fungi, constructed people, continuing persons among the dead and other forms of intelligent existence. Leave ordinary animals, ordinary plants, nonsapient spirit beasts and unawakened mechanisms in the appropriate ecological, agricultural or property records. Intelligence, legal standing and the treatment a person receives from a local government can differ.
+
+Ask whose intentions direct the bodies. A single potter working through twelve clay vessels has one usual residence for this reckoning. She may need twelve work stations and thirteen kiln shelves. A second vessel that develops an independent will, remembers a different childhood and asks to leave the shop presents an important question of identity. Establish whether independence has arisen before entering an awakening. If the vessel has always housed an independent person whom a magistrate has only just recognised, correct the earlier omission. The magistrate's signature did not bring that person into existence.
+
+A grove can contain one speaker, many speakers or a changing assembly. Give the keeper's answer a basis in the working of the grove. Keep an uncertain count where the answer is unresolved. A group of soldiers moving in perfect agreement under a technique may still be many individuals. A swarm may bargain with one voice while containing several families. A silent person, a sleeping elder and someone temporarily unable to direct a body remain people.
+
+For an undead continuance, soul transfer, rebirth or separation, resolve continuity under Phase X first. A funeral can remove a living name from a tax book while the person remains in a house across the lane. A change of body, primary classification or public name can leave the resident total unchanged. Record an ending when the individual actually ceases to belong in the population being counted.
+
+Keep independently inhabited Inner Worlds, pocket worlds, sealed realms, subsidiary worlds, separate underworlds and separate celestial realms on their own rolls. Someone who owns an inhabited Inner World may be one resident of Willowwake. The inhabitants of that creation keep their own homes and local time. Distinguish those places from an ordinary cavern or floating island situated within the Reed Sky. Use the actual relationship established under S1.8 and S2.9.
+
+S4.3  The five places of usual residence
+
+Use one primary residence for the same person at a given census date. The five opening totals cover the entire population once.
+
+Continental surface · 60% · 720,000,000,000,000 residents.
+Islands and archipelagos · 10% · 120,000,000,000,000 residents.
+Aquatic settlements and communities · 20% · 240,000,000,000,000 residents.
+Underground territories · 8% · 96,000,000,000,000 residents.
+Floating lands and atmospheric communities · 2% · 24,000,000,000,000 residents.
+
+Primary residence answers where a person ordinarily lives under this definition. An aquatic healer with a house on the shore might ordinarily sleep at the bottom of a lake. A sailor born in an undersea palace may keep a household on a floating orchard. A family may carry its home together on a barge and return to the same harbour for only a fortnight each year. Use household ties, the settled route, the place to which the person expects to return and the evidence of the campaign. Record the convention used for mobile populations.
+
+An oath, a licence, a military obligation, an ancestral hall and a lease can all connect the same individual to different places. Keep those connections. A person with two homes can feature in the histories of both. The keeper needs a single primary entry when adding the totals together. A household can divide its usual residence among several members. Never split one individual into fractions simply to make two claims agree.
+
+Use local presence for immediate needs. A diving bell may need room for bodies. A vote can be allotted per independent will. A sleeping hall needs to know who requires bedding. A steward issuing medicine requires the number of compatible patients. Establish the unit before deciding whether there is a shortage. An official counting only upright human bodies will have trouble provisioning a mixed crew even if his arithmetic is immaculate.
+
+S4.4  The distribution of inhabited land
+
+The surface of the continents and islands together covers 178,500,000,000,000 km². The corresponding 840,000,000,000,000 residents give a mean of 80 divided by 17, about 4.71 persons per km² of dry land. Keep separately the populations who live underwater, beneath the ground or in the sky. Including all five populations over the dry-land area would answer a different question.
+
+For the opening era, distribute the dry-land area and dry-land population as follows. The densities are averages over entire landscapes, including the spaces between settlements.
+
+Densely settled districts · 8% of land, 14,280,000,000,000 km² · 68% of residents, 571,200,000,000,000 people · about 40 per km².
+Rural and cultivated districts · 17% of land, 30,345,000,000,000 km² · 29% of residents, 243,600,000,000,000 people · about 8.03 per km².
+Frontier districts · 25% of land, 44,625,000,000,000 km² · 2.5% of residents, 21,000,000,000,000 people · about 0.47 per km².
+Deep wilderness · 50% of land, 89,250,000,000,000 km² · 0.5% of residents, 4,200,000,000,000 people · about 0.047 per km².
+
+The first quarter of the land therefore holds 97% of its residents. Deep wilderness alone still contains trillions of people spread across an enormous area. A traveller can go an entire season without passing a dwelling and arrive at a sheltered lake with seven thriving ports. A blank stretch on a court map may contain a long-established civilisation with little reason to exchange envoys with that court.
+
+Place inhabitants where life is possible. A hot spring supplies a winter valley, a tongue of fertile silt supports rice, a protected river carries coal to a furnace town, a particular wind permits an aerial market and a safe return. Establish what happens along the approaches. A merchant can find five inns on the same side of a bridge and nowhere to eat for three days beyond it. A siege may make that concentration a source of danger.
+
+To estimate a district with several kinds of land, divide its measured area by the actual landscape boundaries and apply the appropriate density to each part as a first comparison. Test the result against water, imports, yields, shelter, spiritual needs, disease, the season and the history of settlement. Keep an uncertainty interval if those sources disagree. An existing town's census can tell the keeper more than the world's mean density.
+
+S4.5  Peoples, lineages and communities
+
+Use the following broad groups for one comparative view of the entire Reed Sky. Count someone once under the chosen primary convention. A person's own account, the history of their family and the categories used by a government deserve separate treatment.
+
+Humans · 30% · 360,000,000,000,000.
+Beast peoples and independently awakened beasts · 24% · 288,000,000,000,000.
+Other embodied peoples · 20% · 240,000,000,000,000.
+Elemental, natural and spiritual peoples · 10% · 120,000,000,000,000.
+Awakened plant and fungal peoples · 8% · 96,000,000,000,000.
+Artificial and constructed peoples · 3% · 36,000,000,000,000.
+Undead peoples · 2% · 24,000,000,000,000.
+Unresolved, mixed or otherwise unclassified entries · 3% · 36,000,000,000,000.
+
+The remaining 840 trillion entries outside the primary human group include the unresolved cases. The equality of that figure with the dry-land population is coincidental. Humans can live in all five environments. Other peoples live among them, apart from them, under their protection or in societies where human households are the newcomers. A single community may use several categories for different purposes. A woman of mixed parentage can inherit a temple duty from one parent, the right to graze a mountain meadow from the other and the language of the people who brought her up.
+
+Allow roughly 1,000–5,000 widespread intelligent species or major lineages, 100,000–500,000 established species and 1–10 million rare or geographically restricted species. Unique independently awakened forms may number in the billions. These scales describe different questions about distribution, descent and uniqueness. Avoid adding the figures together as if every authority used the same definition of a species. Two distant peoples may have a common origin and no knowledge of their kinship. Two related populations may disagree about whether a long separation made them distinct.
+
+Allow tens to hundreds of millions of cultural groups and millions to tens of millions of living languages. A trade tongue may travel much farther than the everyday language of a home. A town can share written characters with a neighbour while requiring an interpreter to settle a quarrel aloud. A school that teaches by rearranging stones may be accessible to a pupil who cannot hear its spoken lessons. Establish the language and medium actually in use, who can translate, what is lost in translation and what happens when a local joke crosses the border.
+
+For a random beginning or an unfamiliar crowd first choose the population from which the person is actually being drawn. The whole world, the apprentices of a salt guild and the passengers still aboard the last night ferry are different populations. Use the worldwide distribution only when it answers that choice. A complete local breakdown can supply weights for a local draw. With no such observation, an estimate remains an estimate. Keep the result of a draw, its basis and any authorised reroll. Leave the player's established concept intact.
+
+S4.6  Settlements and the shape of daily life
+
+Use a second view of the same 1.2 quadrillion people for their ordinary settlement environment. Mobile households, isolated dwellings and small communities account for about 10%, or 120 trillion. Villages and agricultural settlements account for 45%, or 540 trillion. Towns account for 20%, or 240 trillion. Small and established cities account for 15%, or 180 trillion. Large cities and metropolises account for 8%, or 96 trillion. Exceptional megacities and capitals account for 2%, or 24 trillion. A floating agricultural village can contribute to the aerial count, the village count and the appropriate lineages while its residents appear only once in each view.
+
+For an individual settlement compare usual residents with the following ranges. Preserve overlap where several descriptions are plausible.
+
+Hamlet · 30–200.
+Small village · 200–800.
+Established village · 800–3,000.
+Large village · 3,000–10,000.
+Small town · 3,000–15,000.
+Established town · 15,000–50,000.
+Large town · 50,000–150,000.
+Great market town · 100,000–300,000.
+Small city · 50,000–250,000.
+Established city · 250,000–1,000,000.
+Large city · 1–5 million.
+Great city · 5–20 million.
+Metropolis · 20–100 million.
+Imperial metropolis · 100–500 million.
+Grand cultivation city · 500 million–2 billion.
+Continental metropolis · 2–10 billion.
+Exceptional ancient capital · 10–50 billion or more.
+
+A village of eight thousand centred on the terraces of four great households may have no permanent market. A town of four thousand can keep a magistrate, two rival schools, an inland customs house and a ferry open every day. Identify what draws people in, what is exchanged, how decisions are made and which services reach beyond the homes inside the boundary. Keep a customary title even where another comparison also fits.
+
+At the largest scales, decide what the name of a city encloses. An ancient capital can be a continuous built landscape in one district, a collection of cultivated estates in another and a line of fortified stations linking several enclosed valleys beyond. Give each working neighbourhood water, waste removal, places to sleep, sources of food, routes to work, local government and ways to meet strangers. A citizen can grow old knowing every household along a canal and never reach the seat of government. A provincial envoy may recognise the palace from a painting and be unable to explain which district contains it.
+
+A large city needs working supply routes and a history of paying for them. A grain gate open for an hour a day may pass enough for a monastery and fail an entire ward. Establish how loads pass through, how quickly the far landing can clear, where reserve stores stand and who distributes them. Let a change at one gate affect its actual customers. A neighbourhood supplied by fishing boats might notice the crowds long before it experiences a shortage.
+
+S4.7  Realms of government and independent peoples
+
+Use separate measurements for usual residents and territory. The following paired ranges are comparisons for a keeper developing a polity. Include subordinate holdings in the appropriate parent total when comparing the whole state. Count the same people separately only when asking a different question, such as which court hears their appeals.
+
+Independent village territory · 100–10,000 people · 10–1,000 km².
+Small lordship · 10,000–200,000 people · 500–10,000 km².
+Major lordship · 200,000–2 million people · 5,000–100,000 km².
+City-state · 50,000–5 million people · 1,000–100,000 km².
+Principality · 500,000–10 million people · 20,000–500,000 km².
+Small kingdom · 1–10 million people · 50,000–500,000 km².
+Established kingdom · 10–50 million people · 200,000–2 million km².
+Great kingdom · 50–300 million people · 1–10 million km².
+Imperial dynasty · 300 million–3 billion people · 5–100 million km².
+Great empire · 3–30 billion people · 50 million–1 billion km².
+Continental hegemony · 30–300 billion people · 500 million–10 billion km².
+Supercontinental civilisation · 300 billion–5 trillion people or more · multiple immense territories.
+
+For a government with discontinuous holdings, distinguish the area under its day-to-day administration, the territory of allies, tributaries and dependants, places held only in one season and lands claimed in principle. Measure the time required for an instruction to arrive, for anyone to act on it and for the response to reach the ruler. A remote port that hears from its capital twice in a decade will have developed methods of deciding what to do between letters.
+
+A martial confederation may keep no population register and still provide the only reliable protection on a road. An ancient family may own the ferry, control its landing and have no authority to judge a crime on the boat. A court can recognise the family as a lordship while the five villages on the far side consider the agreement an annual lease. Preserve competing claims, practical control, the institutions people actually use and the consequences of defying each claimant.
+
+A population comparison conveys little about how many people can be mobilised. Establish the terms of service, training, food, wages, loyalties, competing obligations, available transport and the labour a community can afford to lose. Count a named practitioner once even when several forces list that person. An army that marches away can empty workshops, interrupt childcare, alter the local price of grain and leave a quiet district without its only healer. Carry the effects through the existing work, service and war records.
+
+S4.8  Continental populations and the people of the two shores
+
+Distribute the 720 trillion continental surface residents across the four continental tiers of S3.2. These are combined starting populations. A tier's average describes the result of division across all its members. At either extreme, settlement history can matter far more than area.
+
+Twelve Primordial Supercontinents · 90 trillion combined · 7.5 trillion on average · individual examples can range from under 500 billion to 100 trillion.
+One hundred and eight Greater Continents · 270 trillion combined · 2.5 trillion on average · individual examples can range from under 100 billion to 30 trillion.
+Four hundred and eighty Major Continents · 216 trillion combined · 450 billion on average · individual examples can range from under 10 billion to 5 trillion.
+Three thousand Lesser Continents · 144 trillion combined · 48 billion on average · individual examples can range from under 100 million to 500 billion.
+
+Use the named areas already established. Long Loom has about 360 billion continental surface residents on 61.2 billion km², a little under 5.89 people per km². Include those residents in the Major Continent share. Rain Mirror has about 90 billion people on 18.36 billion km² of surface, roughly 4.90 per km². Include those in the Lesser Continent share. Another 18 billion normally live underground on Rain Mirror. With 2–4 billion km² of usable lower ground that gives a working range of 4.5–9 underground residents per usable km². A count covering both levels together is 108 billion. Keep their contributions in the proper global shares.
+
+The Ember Stair holds about 95 million island residents, the aquatic communities of the Orchard Sea about 36 million people and the Crane Tables about 240,000 inhabitants. A ship below the Tables may see only an unlit field. A resident of a moving island might spend a lifetime passing above a town whose name she never learns. A market that brings them together for a fortnight can be the busiest place on the coast and leave little more than post holes in the mud for the rest of the year.
+
+For one political account of Long Loom use these five groups.
+
+Three great empires · 72 billion people together.
+Sixty imperial dynasties · 108 billion together.
+2,400 independent kingdoms · 72 billion together.
+108,000 smaller independent territories · 54 billion together.
+Autonomous peoples, clans and other communities · 54 billion together.
+
+These groups account for the same 360 billion. A subordinate kingdom already in the first group remains inside its empire's total. Its inhabitants can be the subject of a much more detailed account at home. The last group includes societies with their own methods of governing, making peace, keeping history and allocating work. A government unable to send a tax collector into a remote valley may know little about those methods.
+
+If new evidence changes a continent's geographical tier, put its existing surface population with the corrected peers while preserving its earlier returns. Its people wake in the same houses. A change of habitat, the loss of a coast or an evacuation needs separate evidence about what happened to the residents. Keep the original comparative figures available when describing the era before the change.
+
+S4.9  One hundred settlements along the Middle Reach
+
+Allow roughly 20–40 billion surface residents across the immense basin of the River of Nine Bends. Keep the uncertainty while local figures become better known. Along the worked 1,200 km stretch of the Middle Reach, use 240,000 usual residents across one hundred settlements.
+
+Eighty villages · 60,000 residents combined · average 750.
+Eighteen market towns · 72,000 residents combined · average 4,000.
+Shell Bell Quay · 18,000 residents.
+One regional river city · 90,000 residents.
+
+The four lines account for every resident and settlement in this worked return. They do not prescribe a settlement every twelve kilometres. Where two tributaries meet there may be six villages within earshot of the same bell. Beyond the last good landing an exposed marsh may have no permanent hearth for days. Give the inhabitants a reason to have settled on one bank and a means of reaching the places they depend on.
+
+Willowwake is one of the eighteen market towns. Its 4,200 residents leave 67,800 across seventeen other towns. A guide might call the next town immense because its annual gathering attracts more people than the city. Establish its usual residents separately. When the keeper names another town with 6,800 residents, the rest of the market towns together have 61,000 people in sixteen settlements. A better account of an existing place can fill an unnamed share without creating an arrival.
+
+For the opening Willowwake estimate, allow 360 residents who cultivate. Three hundred are currently at Body Tempering, fifty-two at Meridian Opening, seven at Qi Gathering and one at Foundation Establishment. The cumulative numbers at or above those four thresholds are 360, 60, 8 and 1. Count each person at their current realm when adding them together. In this particular return nobody is recorded above Foundation Establishment. Of the other 3,840 residents, perhaps 300–450 have meaningful conventional martial training. Keep the uncertainty. They are already in the town's count.
+
+A physician, an escort leader, a retired constable, a craftsman, two teachers and an independent practitioner could account for all seven Qi Gathering residents. Use that distribution only if it fits the people already in play. The Foundation Establishment resident may be an elder known throughout the district or a private person whose neighbours know very little. A list of usual residents gives no guarantee that any practitioner is present, willing, equipped, healthy or available to teach. Make a separate record of a visitor who reaches town by boat. The visitor has a home elsewhere.
+
+S4.10  Changes in a living register
+
+Give a record its time, place, boundary, meaning and source. Count the usual residents first, including people away on temporary business. Subtract absences and add guests sleeping within the boundary to obtain the overnight count. Add day visitors who have yet to be included to estimate midday presence. Establish new visitor and absence figures at the relevant time. Yesterday's guests might have gone home. A ferry crew away from its village can still be inside the district. Do not carry a local absence automatically into the next wider count.
+
+Link smaller resident accounts to the larger account that already includes them. A place can appear in a chronicle under several names and in many sorts of survey. Reconcile copies before using them as parts of the same count. A roll of physicians, a list of oath holders, a school register and an account of the people who used the ferry last month can overlap at every entry. Use them for the questions they can answer.
+
+For a change over time begin with the opening stock. Add births, new independent awakenings and people who settle permanently from outside the boundary. Subtract deaths and permanent departures. Take out people who were already absent from both the resident and absence records once. Treat the return of a missing resident as the end of an absence. Keep corrections of registers, transfers of jurisdiction and changes of definition distinct from events in people's lives.
+
+Use the smallest reliable boundary for a birth, an awakening or a death. The same event can then appear once at every enclosing level. Two new independent spirits arising at Willowwake would increase the town, its group of market towns, the Middle Reach, the river basin, Long Loom, its tier, the continental surface and the world by two each. The whole event adds two persons to the world. A new body for an existing spirit creates no such increase.
+
+For a move inside the wider count, settle the actual journey, the decision to stay and the change of home. Transfer the same group out of the old roll and into the new. Stop at the boundary shared by both. If eight boat workers already away from Willowwake take up residence at Shell Bell Quay, Willowwake falls to 4,192 and the quay rises to 18,008. The Middle Reach keeps 240,000. If the eight were already guests at the quay, remove those guest entries as they become residents. Its overnight headcount can remain precisely the same.
+
+For a separate year at Willowwake, 113 births, 81 deaths, 96 settlers and 142 departures produce 4,186 usual residents from an opening 4,200. The town alone cannot tell the keeper whether those 238 movers remained in the district. Use both ends of a transfer where known. If all 238 moved within the same region, births and deaths together contribute a net 32 to that region, even as the town itself loses fourteen. When working from one local book with no destination evidence, retain the limits of that account. Establish movements beyond the whole population separately.
+
+A new count may make an earlier estimate of specialists, cultivation levels or community shares unreliable. Leave the earlier report available under its date. Consult subsequent events, recover the current evidence and make a new distribution where necessary. When a change is uncertain, retain both bounds. If adding independent upper estimates would assign the same residents twice, identify the common source, narrow the uncertainty or keep a separate observation until the accounts can be reconciled.
+
+S4.11  Civilisations across the eras
+
+Allow population to rise, concentrate, disperse and fall across the history of the Reed Sky. These are plausible orders of magnitude for different conditions of existence. A chronological account needs dates, affected territory, surviving evidence and the particular causes of change. Regional histories can move in opposite directions in the same century.
+
+Early emergence of intelligent life · millions to billions.
+Early civilisations · tens of billions to 10 trillion.
+Ancient cultivation expansion · 10–500 trillion.
+Great interworld civilisation · 500 trillion–3 quadrillion.
+Exceptional golden ages · 3–10 quadrillion.
+Periods following major civilisational collapses · 100–800 trillion.
+Present of Many Dawns · approximately 1.2 quadrillion.
+
+A golden age might maintain cities in the upper sky through a network of lift stations and protected gardens. A failure of transportation can start a descent to the coasts while the gardens are still productive. Some families will remain to repair them. Others sell berths, organise evacuations, seize abandoned orchards or join relatives at sea. A child born during the descent may grow up using a word for a lift station to mean a sheltered market square. A hundred generations later the word may survive only in a lullaby.
+
+For an apparent loss on a continental register, distinguish the deaths, departures to other regions, crossings into other worlds, people who became unreachable and communities that stopped recognising the authority collecting the returns. A ruined road can reduce the number known to a court well before it changes the number living in a valley. A newly opened road can produce a spectacular apparent increase on the next report without a single birth.
+
+When advancing a household or population across years, consider age at maturity, lifespan, fertility, practical opportunities to form families, health, adoption, inheritance customs, available support and the wishes of the people involved. Cultivation imposes no universal rule of infertility. Conception may remain ordinary, become more difficult, require unusual resources or involve a long gestation. Children may inherit particular constitutions or entirely different capacities. Some peoples divide spiritually, awaken independently or maintain continuity through a line of vessels. Keep the distinction between a new member of a family and a new independent person in the world. Allow people to choose whether they wish to raise children.
+
+Long-lived adults can occupy offices for centuries. A branch of a family founded by a younger sibling might pass through twelve generations while the older sibling still teaches. A prosperous school may depend on the same three masters who founded it. Examine who has been trained to take their places, which pupils have left and whether surrounding households can continue to support them. A long life changes both what is possible for that individual and what opportunities are available to others.
+
+Use the established interval and continuity procedures. Aggregate ordinary changes over a quiet span. Pause where a person faces a consequential decision or a development requires a new ruling. Retain the specific history of people the player knows. A town's estimate can fall while every member of one household survives. The death of a single person can end a school even in a city whose population has grown.
+
+S4.12  One wish at the noon bell
+
+At Willowwake the wish tables stand between the ferry pens and the low practice yard. It is 11:50. The first folded leaf has curled up like a little boat. Boatmaster Su lays a bundle of blue leaves beside the baskets of green ones. She winks. The carved dragon on her bow winks with her.
+
+Su can see through the dragon's eyes. The dragon head is a second body of the same independent person. Both Su and the wish steward are already included in the resident count. They have names and lives of their own. The figurehead occupies space on the boat and gets no separate wish under the agreement for this fair. A different dragon with its own intentions could have an entirely different standing.
+
+The town and its gardens have 4,200 usual residents. Of these, 160 boat workers are away. Nine hundred people slept here as guests. That gives 4,940 overnight. Another 1,100 people arrive for the day, bringing the expected noon attendance to 6,040. For this occasion the ferry families have undertaken to offer one wish to every person present, including travellers. The steward has 6,000 green leaves. The shortage is forty.
+
+Give the player the facts available to the steward and room to decide. Su has eighty blue leaves set aside for scales on the evening dance dragon. She is willing to lend as many as necessary. Forty pairs of rowers have also offered to share a leaf for two wishes. A pair can free one leaf while both people keep a wish. Neither offer requires the steward to accept it.
+
+In the worked arrangements, borrowing forty blue leaves and laying them out takes five minutes. At 11:55 all six thousand green leaves and forty blue ones are committed. Forty blue leaves remain for the dance. Organising the forty willing pairs takes eight minutes. At 11:58 forty of the green leaves each carry two wishes, all six thousand green leaves are in use and all eighty blue scales remain available. Leave the first launch at the noon bell unresolved. Remember any promise the steward made.
+
+Su's daughter is dancing the dragon's tail for the first time. Keep that private until someone has a reason to share it. Su's offer was freely made. An evening performance with a shorter dragon could be a disappointment, an occasion for invention or the beginning of a new tradition. Let the performers decide what they think about the result.
+
+If a late boat brings twenty additional day visitors, the shortage rises to sixty. Forty willing pairs alone can no longer cover it. The blue bundle can, leaving twenty scales. The steward might combine the offers, find another material, look for a second group of volunteers or ask how many visitors actually want to take part. If the number remains uncertain, show the possible shortage and let the player decide how to prepare. Check what is still available and how much time remains before committing anything.
+
+Carry forward the real numbers used, any unused materials, who heard the agreement and how the participants responded. For a different community choose a need that fits its way of life. An underground festival might require a place on a resonant floor. A floating town might need resting perches for visiting families. A grove might send one representative to speak and reserve a distinct turn for every independent voice. Begin with what the community has promised each person. Count the people who can claim it. Then let the day unfold.

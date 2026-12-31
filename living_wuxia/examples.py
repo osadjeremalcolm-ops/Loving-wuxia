@@ -6,6 +6,7 @@ from fractions import Fraction
 from .chronicle import Chronicle
 from .geography import Place, Route
 from .interiors import Habitat
+from .many_dawns import many_dawns
 from .surface import Bearing, REED_GLOBE
 
 
@@ -47,6 +48,7 @@ def reed_sky(*, cosmology: bool = False) -> Chronicle:
         for site in ("willowwake", "white-ox", "quay"):
             ordinary_air(c, site)
         _shores(c)
+        many_dawns(c)
     return c
 
 
