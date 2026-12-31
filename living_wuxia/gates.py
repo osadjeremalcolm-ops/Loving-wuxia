@@ -85,8 +85,17 @@ class Gates:
 
     def _active(self, key):
         route = self._session.passage(key)
-        return all(self._session.interiors.active(world)
+        if (key in self._gates and self.get(key).bypass is None
+                and self._session._skips_layer(route)):
+            return False
+        return all(self._session.cosmos.supported(world)
                    for world in (route.origin, route.destination))
+
+    def between(self, origin: str, destination: str) -> tuple[str, ...]:
+        """Physical gates only. Preview each direction before relying on it."""
+        return tuple(key for key in self._gates
+                     if (route := self._session.passage(key)).origin == origin
+                     and route.destination == destination)
 
     def open(self, key: str, gate: Gate, *, reason: str) -> None:
         key, reason = label(key), label(reason)

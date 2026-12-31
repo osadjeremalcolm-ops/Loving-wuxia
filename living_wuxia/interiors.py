@@ -105,6 +105,10 @@ class Interiors:
         self._session.reading(world)
         return world not in self._history or self.get(world).status != "destroyed"
 
+    def held(self, world: str) -> bool:
+        """A dependent world may have no custodian after a release."""
+        return world in self._history and self.get(world).status == "held"
+
     def _require(self, world):
         if not self.active(world):
             raise ValueError("this world has been destroyed")
@@ -244,6 +248,7 @@ class Interiors:
                             effects=effects)
         self._history[world].append(entry)
         self._log("destroy", world, survivors, losses, effects, entry.cause)
+        self._session.arts._lost_connections(entry.cause)
         return entry
 
     def habitat(self, place: str, habitat: Habitat, *, reason: str) -> HabitatChange:
@@ -265,13 +270,15 @@ class Interiors:
         return tuple(self._habitats.get(place, ()))
 
     def assess(self, place: str, *, needs=(), laws=()) -> Assessment:
-        """Check named prerequisites at this site only. No introductions occur."""
+        """Combine world-wide laws with conditions and workings at this site."""
         place = label(place)
-        self._require(self._session.atlas.place(place).world)
+        world = self._session.atlas.place(place).world
+        self._require(world)
         records = self._habitats.get(place)
         site = records[-1].habitat if records else Habitat()
         required = Habitat(conditions=needs, laws=laws)
         supported = set(site.laws).union(self._session.arts.laws(place))
+        supported.update(self._session.cosmos.laws(world))
         return Assessment(tuple(v for v in required.conditions if v not in site.conditions),
                           tuple(v for v in required.laws if v not in supported),
                           site.occupants)

@@ -32,6 +32,7 @@ from .cliff_bells import cliff_bells
 from .cold_silk import cold_silk
 from .coloured_shadows import coloured_shadows
 from .comb_deer import comb_deer
+from .cosmology import REED_SKY, SCALE, WORLD_CLASSES
 from .crane_tide import crane_tide
 from .crooked_hinge import crooked_hinge
 from .dawn_basket import dawn_basket
@@ -44,6 +45,7 @@ from .empty_oar import empty_oar
 from .empty_scabbard import empty_scabbard
 from .empty_shelf import empty_shelf
 from .examples import reed_sky
+from .fox_stage import fox_stage
 from .expressions import guest_house, last_thread, red_ink, returning_flock, travelling_coat
 from .falling_chestnuts import falling_chestnuts
 from .five_outlines import five_outlines
@@ -207,7 +209,7 @@ def clock_demo() -> Chronicle:
 
 
 def geography_demo() -> Chronicle:
-    session = reed_sky()
+    session = reed_sky(cosmology=True)
     a = session.atlas
     a.locate("Mei", "willowwake", reason="Staying at the ferry market")
     a.report("Mei", "south-road", "Yesterday's road sheet")
@@ -698,9 +700,26 @@ def show_realm(rank: int) -> None:
         print("Towards", realm(rank + 1).name, "—", r.advancement)
 
 
+def show_scale() -> None:
+    print("Unformed Expanse · no confirmed boundary")
+    print("Many Shores · ongoing creation, total unknown")
+    for unit, low, high, typical in reversed(SCALE.references()):
+        print(f"{unit} · {low:,}–{high:,} · reference {typical:,}")
+    print(f"Independent worlds · {SCALE.worlds_per_sea:,} per Star Sea"
+          f" · {SCALE.worlds_per_universe:,} per universe"
+          f" · {SCALE.worlds_per_multiverse:,} per multiverse")
+    print("World classes ·", ", ".join(WORLD_CLASSES))
+    print(f"{REED_SKY.name} · {REED_SKY.classification} World"
+          f" · approximately {SCALE.local_worlds:,} independent worlds in its cluster")
+    print("Subsidiary realms · thousands to billions around a major world")
+    print("A route, a traveller and a return journey each need separate evidence.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
+    examples.add_argument("--cosmos", choices=("fox", "scale"), nargs="?", const="fox",
+                          help="visit the puppet theatre or inspect the keeper's scale")
     examples.add_argument("--geography", action="store_true",
                           help="compare routes and preview a spirit vein in the Reed Sky")
     demos = {"kiln": kiln_demo, "valleys": valleys_demo, "census": census_demo}
@@ -740,13 +759,13 @@ def main() -> None:
     examples.add_argument("--balance", choices=_BALANCE, nargs="?", const="willow",
                           help="open a Phase XVII scene (defaults to the north flag yard)")
     examples.add_argument("--rules", nargs="+", metavar="REF",
-                          help="print all, index, core, a chapter or selected sections")
+                          help="print all, index, core, a chapter, a scale (S1) or sections")
     examples.add_argument("--odds", type=int, metavar="THRESHOLD",
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
                           help="inspect a journal or a verified handover directory")
-    parser.add_argument("--through", type=int, metavar="PHASE",
-                        help="last chapter of a prior private handover, for example 16")
+    parser.add_argument("--through", type=int, metavar="EDITION",
+                        help="last handover chapter, e.g. 17 before scales or 18 with Scale I")
     views = parser.add_mutually_exclusive_group()
     views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
@@ -777,10 +796,12 @@ def main() -> None:
         return
     if args.purse or args.recall is not None or args.record:
         parser.error("choose a saved point with --resume FILE")
-    if args.rules or args.odds is not None:
+    if args.rules or args.odds is not None or args.cosmos == "scale":
         if args.save:
             parser.error("a reference lookup has no session to save")
-        if args.rules:
+        if args.cosmos == "scale":
+            show_scale()
+        elif args.rules:
             try:
                 print(rule_text(*args.rules), end="")
             except (OSError, ValueError) as exc:
@@ -802,7 +823,10 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.balance:
+    if args.cosmos == "fox":
+        session = fox_stage()
+        print(session.scenes.inspect())
+    elif args.balance:
         session = balance_demo(args.balance)
     elif args.live:
         session = live_demo(args.live)

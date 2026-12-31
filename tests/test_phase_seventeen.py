@@ -30,6 +30,7 @@ class RuleBookTests(unittest.TestCase):
         combined = rule_text("all").encode()
         pages = [RULES / "core.txt", *sorted(RULES.glob("phase-*.txt"))]
         self.assertEqual(len(pages), 18)
+        pages.append(RULES / "scale-01.txt")
         end = 0
         for path in pages:
             page = path.read_bytes()
@@ -40,7 +41,9 @@ class RuleBookTests(unittest.TestCase):
         self.assertEqual(end, len(combined))
         headings = rule_text("index").splitlines()
         refs = {s.split()[0].rstrip("."): s for s in headings if s[0].isdigit() or "." in s.split()[0]}
-        self.assertEqual(len(refs), 349)
+        self.assertEqual(len([ref for ref in refs if not ref.startswith("S")]), 349)
+        self.assertEqual({ref for ref in refs if ref.startswith("S")},
+                         {f"S1.{i}" for i in range(1, 13)})
         self.assertEqual(set(str(i) for i in range(1, 53)), {r for r in refs if r.isdecimal()})
         for ref, line in refs.items():
             self.assertEqual(rule_text(ref).splitlines()[0], line)
@@ -85,7 +88,7 @@ class RuleBookTests(unittest.TestCase):
             previous = Path(tmp) / "previous"
             previous.mkdir()
             for page in RULES.glob("*.txt"):
-                if page.name != "phase-17.txt":
+                if page.name != "phase-17.txt" and not page.name.startswith("scale-"):
                     (previous / page.name).write_bytes(page.read_bytes())
             book = Archive(Path(tmp) / "old", "The blue bell", rules="XVI")
             p = book.start(bean_lantern(), handover="A bean is on offer.")

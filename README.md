@@ -8,16 +8,43 @@ Read the [52 original sections](rules/core.txt) together with [Phase I on cosmol
 
 ### Read the complete prompt
 
-The text covers the original 52 sections and 297 sections across seventeen phases. In Python 3.11 or newer, use `python3 -m living_wuxia --rules all` for the unabridged 108,513-word edition. It begins with the original prompt and includes the reading instructions and chapter index. You can also look up related passages together, with no campaign open.
+The original 52 sections and 297 sections across seventeen phases make up the 108,513-word reviewed edition. [Scale Reference I](rules/scale-01.txt) adds twelve sections on the size of existence. In Python 3.11 or newer, use `python3 -m living_wuxia --rules all` for the unabridged 112,369-word edition. It begins with the original prompt and includes the reading instructions and chapter index. You can also look up related passages together, with no campaign open.
 
 ```sh
 python3 -m living_wuxia --rules index
 python3 -m living_wuxia --rules 39 50 XVII.3 XVII.4 XVII.5 XVII.6
 python3 -m living_wuxia --rules XVII
+python3 -m living_wuxia --rules S1
+python3 -m living_wuxia --rules 2 I.2 S1.4 S1.5 VIII.11
 python3 -m living_wuxia --odds 11
 ```
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
+
+## Scale I · Worlds, realms and working roads
+
+In [the puppet courtyard](docs/scale-01.md), Jian insists that the fox worked in Apricot Heaven. The bark seller knows a place called the Hollow Drum. Try the opening with `python3 -m living_wuxia --cosmos`. To see the keeper's numerical references without creating a session, run `python3 -m living_wuxia --cosmos scale`.
+
+Every chronicle has a private [cosmology](living_wuxia/cosmology.py). Use `c.cosmos.reed_sky(world_key)` to associate an existing Reed Sky clock with its place in the Many Shores. A new map with the setting already in place is available below. The geography command uses it too. The older, unqualified Python geography example keeps its original two-chapter journal.
+
+```python
+from living_wuxia import Chronicle, LOCAL_CLUSTER, WorldProfile
+from living_wuxia.examples import reed_sky
+
+c = reed_sky(cosmology=True)
+c.add_world("salt", 3, parent="sky")
+c.cosmos.chart("salt", WorldProfile("Salt Lens", "Broken sea", "Own tides",
+               classification="Fragmented", aliases=("The Low Moon",)),
+               cluster=LOCAL_CLUSTER, reason="The old tidal charts agree.")
+survey = c.cosmos.report()
+assert survey.estimate == 3000
+assert survey.independent == ("salt", "sky")
+assert c.cosmos.shared("sky", "salt") == "World cluster"
+assert c.cosmos.crossings("sky", "salt", mode="body") == ()
+assert Chronicle.loads(c.dumps()).cosmos.report() == survey
+```
+
+A clock parent sets a rate. A supporting world sustains a dependent realm. An independent neighbour can share a rate with the Reed Sky and have no road home. A named world-wide law reaches the existing habitat, discovery and art checks in that world. Local support stays local. A world class grants no personal rank or permission.
 
 ## Run the examples
 
@@ -603,7 +630,7 @@ python3 -m living_wuxia --resume saves/oven.json --recall visitor
 python3 -m living_wuxia --resume saves/oven.json
 ```
 
-The purse shows 17 coppers at 17:10. The final scene still ends on Nan’s question. For Lu Yan, save `--live courier` and inspect it with `--resume saves/yan.json --record narrow` or `--record classic`. Use the matching filename. The CLI also accepts a complete private handover directory from `Archive.transfer_book` with its matching rules. For a handover made before this last phase, use `--resume saves/earlier --through 16` to check that exact set of earlier pages. When a current stopping point is missing, the keeper must recover it from the last reliable exchange. The reader never starts a replacement life.
+The purse shows 17 coppers at 17:10. The final scene still ends on Nan’s question. For Lu Yan, save `--live courier` and inspect it with `--resume saves/yan.json --record narrow` or `--record classic`. Use the matching filename. The CLI also accepts a complete private handover directory from `Archive.transfer_book` with its matching rules. For a handover made before Phase XVII, use `--resume saves/earlier --through 16` to check that exact set of earlier pages. Use `--through 17` for the complete pre-scale edition. The current rule set includes Scale I and is selected by default. When a current stopping point is missing, the keeper must recover it from the last reliable exchange. The reader never starts a replacement life.
 
 The command line shows an opening or an existing view. Continue the conversation with the keeper. Use the guide’s Python operations to settle further choices, save revisions and move a campaign between chats. No fictional time passes between requests.
 
@@ -642,4 +669,4 @@ The private JSON journal contains all established facts, changes and accounts. T
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all seventeen journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records, `lw-11` with institutional, admission, roster, commission or household records, `lw-12` with market, profession, creation or workshop records, `lw-13` with beast, trace, companion, wild habitat or hunt records, `lw-14` with court, justice, diplomatic, district or force records, `lw-15` with survey, lead, expedition, legacy or gathering records, `lw-16` with life, interval, scene or direction records, and `lw-17` with loan, declared load, decision, endurance or practice standard events. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all seventeen earlier journal versions and the new `lw-18` for campaigns with charted worlds. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records, `lw-11` with institutional, admission, roster, commission or household records, `lw-12` with market, profession, creation or workshop records, `lw-13` with beast, trace, companion, wild habitat or hunt records, `lw-14` with court, justice, diplomatic, district or force records, `lw-15` with survey, lead, expedition, legacy or gathering records, `lw-16` with life, interval, scene or direction records, and `lw-17` with loan, declared load, decision, endurance or practice standard events. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
