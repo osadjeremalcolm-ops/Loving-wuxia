@@ -4,10 +4,13 @@ import argparse
 import os
 from pathlib import Path
 
+from .census import Census, Change
 from .chronicle import Chronicle
 from .examples import reed_sky
 from .geography import Claim, Environment
+from .kiln import kiln_yard
 from .routes import Passage
+from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
 
 
@@ -88,14 +91,68 @@ def geography_demo() -> Chronicle:
     return session
 
 
+def kiln_demo() -> Chronicle:
+    session = kiln_yard()
+    p = session.people
+    maker = p.mind("maker")
+    print("The Swallows' Tile Yard at 09:00")
+    print("Qiao Lan is speaking in the yard. Her second body is still",
+          maker.attachment("hands").hold + ".")
+    print("Can she change that grip without shifting attention?", maker.can_direct("hands"))
+    print("Can Lu An act independently?", p.mind("apprentice").can_direct("apprentice"))
+    print("People in the yard and its workshops", len(p.present("yard")))
+    return session
+
+
+def valleys_demo() -> Chronicle:
+    session = six_valleys()
+    p = session.people
+    print("Six Valleys at 08:00")
+    print("Qualified local guides", len(p.specialists(SKILL, residents="valleys")))
+    print("At rehearsal", len(p.specialists(SKILL, present="rehearsal")), "guides and",
+          len(p.specialists(SKILL, present="rehearsal", qualified=False)), "apprentices")
+    print("Frost Gorge — the nearest guide is holding a calf's reflection in place.")
+    for key, trip in sorted(p.responders(SKILL, "herd").items(), key=lambda x: x[1].arrival):
+        hour, minute = divmod(int(trip.arrival), 60)
+        print(key, f"could reach the herd at {hour:02d}:{minute:02d}")
+    future = Chronicle.loads(session.dumps())
+    next_feast(future)
+    select = future.people.specialists
+    print("One possible year later —", len(select(SKILL, residents="valleys")),
+          "qualified locals,", len(select(SKILL, residents="valleys", travelling=True)),
+          "still travelling and", len(select(SKILL, residents="plateau", present="rehearsal")),
+          "visiting guides")
+    return session
+
+
+def census_demo() -> Chronicle:
+    session = reed_sky()
+    session.advance(12 * 60)
+    record = session.censuses.record(
+        "fair", "willowwake", Census(4200, absent=160, overnight_guests=900, day_visitors=1100),
+        boundary="Market town and gardens", meaning="Usual residents and fair visitors",
+        source="Ferry and lodging registers",
+    )
+    print("Willowwake fair —", record.totals.overnight.low, "overnight and",
+          record.totals.midday.low, "at noon")
+    projection = record.totals.project(Change(births=113, deaths=81, settled=96, left=142))
+    print("With the example year's changes —", projection.residents.low, "usual residents")
+    return session
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--geography", action="store_true",
-                        help="compare routes and preview a spirit vein in the Reed Sky")
+    examples = parser.add_mutually_exclusive_group()
+    examples.add_argument("--geography", action="store_true",
+                          help="compare routes and preview a spirit vein in the Reed Sky")
+    demos = {"kiln": kiln_demo, "valleys": valleys_demo, "census": census_demo}
+    examples.add_argument("--people", choices=demos, nargs="?", const="kiln",
+                          help="inspect a Phase III example (defaults to the kiln yard)")
     parser.add_argument("--save", type=Path,
                         help="write a new private example journal, never overwrite one")
     args = parser.parse_args()
-    session = geography_demo() if args.geography else clock_demo()
+    demo = geography_demo if args.geography else demos.get(args.people, clock_demo)
+    session = demo()
     if args.save:
         try:
             save_new(session, args.save)

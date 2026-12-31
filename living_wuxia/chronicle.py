@@ -8,6 +8,8 @@ from fractions import Fraction
 
 from .atlas import Atlas
 from .geography import label as _label
+from .people import People
+from .register import CensusBook
 from .routes import Passage, PassagePreview, minutes
 
 Number = int | Fraction
@@ -64,6 +66,8 @@ class Chronicle:
         self._accounts: dict[str, list[Account]] = {}
         self._journal: list[list] = []
         self.atlas = Atlas(self)
+        self.people = People(self)
+        self.censuses = CensusBook(self)
 
     @property
     def now(self) -> Fraction:
@@ -116,6 +120,7 @@ class Chronicle:
         if duration == 0:
             return
         elapsed = {name: duration * rate for name, rate in self._rates().items()}
+        self.people._advance(elapsed)
         self.atlas._advance(elapsed)
         for name, delta in elapsed.items():
             self._clocks[name].reading += delta
@@ -169,9 +174,20 @@ class Chronicle:
         return tuple(a for a in self._accounts.get(observer, ())
                      if subject is None or a.subject == subject)
 
+    def _inherit_memories(self, original: str | None, new: str) -> None:
+        """Called only during a split. Preserve dates and sources, not GM facts."""
+        if new in self._accounts:
+            raise ValueError("new observer already has personal accounts")
+        self.atlas._inherit_reports(original, new)
+        if original is not None:
+            self._accounts[new] = list(self.known(original))
+
     def dumps(self) -> str:
         """Serialise the private journal, including unresolved testimony."""
-        version = "lw-2" if any(e[0] == "atlas" for e in self._journal) else "lw-1"
+        kinds = {e[0] for e in self._journal}
+        version = "lw-2" if "atlas" in kinds else "lw-1"
+        if kinds.intersection({"people", "census"}):
+            version = "lw-3"
         return json.dumps({"format": version, "events": self._journal},
                           ensure_ascii=False, indent=2, default=_encode) + "\n"
 
@@ -181,7 +197,7 @@ class Chronicle:
         data = json.loads(text, object_pairs_hook=_unique_fields)
         if not isinstance(data, dict) or data.keys() != {"format", "events"}:
             raise ValueError("invalid chronicle")
-        if data["format"] not in ("lw-1", "lw-2") or not isinstance(data["events"], list):
+        if data["format"] not in ("lw-1", "lw-2", "lw-3") or not isinstance(data["events"], list):
             raise ValueError("unsupported chronicle format")
         result = cls()
         for index, event in enumerate(data["events"]):
@@ -205,8 +221,12 @@ class Chronicle:
                         result.establish(subject, fact)
                     case ["tell", observer, subject, source, statement]:
                         result.tell(observer, subject, source, statement)
-                    case ["atlas", *details] if data["format"] == "lw-2":
+                    case ["atlas", *details] if data["format"] in ("lw-2", "lw-3"):
                         result.atlas._replay(details)
+                    case ["people", *details] if data["format"] == "lw-3":
+                        result.people._replay(details)
+                    case ["census", *details] if data["format"] == "lw-3":
+                        result.censuses._replay(details)
                     case _:
                         raise ValueError("unknown event")
             except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:

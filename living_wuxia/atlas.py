@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
 from .geography import (
     Claim, Conditions, Environment, Journey, Leg, Number, Place, Route, earliest, label,
-    mode_values,
+    mode_values, _labels,
 )
 from .routes import minutes
 from .veins import Vein, VeinFlow
@@ -90,6 +90,15 @@ class Atlas:
 
     def place(self, key: str) -> Place:
         return self._places[key]
+
+    def contains(self, area: str, site: str) -> bool:
+        """Include the named area itself and all its nested districts."""
+        self.place(area)
+        while site is not None:
+            if site == area:
+                return True
+            site = self.place(site).parent
+        return False
 
     def revise_place(self, key: str, place: Place, *, reason: str) -> None:
         """Preserve identity and connected records when a settlement changes."""
@@ -210,6 +219,15 @@ class Atlas:
     def reports(self, observer: str, key: str) -> tuple[Report, ...]:
         return tuple(self._reports.get((observer, key), ()))
 
+    def _inherit_reports(self, original: str | None, new: str) -> None:
+        if any(who == new for who, _ in self._reports):
+            raise ValueError("new observer already has route reports")
+        if original is None:
+            return
+        self._reports.update({(new, key): history.copy()
+                              for (who, key), history in self._reports.items()
+                              if who == original})
+
     def copy_report(self, observer: str, key: str, source: str, *,
                     from_observer: str, index: int = -1) -> None:
         """Copy an existing account without inspecting the actual route."""
@@ -240,16 +258,27 @@ class Atlas:
         if self.place(destination).world != world:
             raise ValueError("plan each side of a Passage separately")
         if actor is not None:
+            actor = label(actor)
+            tags = _labels(tags) + self._session.people._travel_tags(actor)
             stored = self.budgets(actor)
             for mode, cap in mode_values(limits).items():
                 stored[mode] = min(stored.get(mode, cap), cap)
             limits = stored
-        return earliest(world, origin, destination, self._session.reading(world), edges,
+        trip = earliest(world, origin, destination, self._session.reading(world), edges,
                         modes=modes, tags=tags, speeds=speeds, limits=limits,
                         allowed_routes=allowed_routes, load=load)
+        if trip is not None and actor is not None:
+            return replace(trip, actor=actor)
+        return trip
+
+    def _retire_body(self, actor: str) -> None:
+        """Part of the loss event. Historical locations stay in the journal."""
+        self._positions.pop(actor)
+        self._budgets.pop(actor, None)
 
     def locate(self, actor: str, place: str, *, reason: str) -> None:
         actor, reason = label(actor), label(reason)
+        self._session.people._check_body(actor)
         self.place(place)
         self._positions[actor] = place
         self._log("locate", actor, place, reason)
@@ -260,6 +289,7 @@ class Atlas:
     def set_budget(self, actor: str, mode: str, remaining: Number, *, reason: str):
         """Set demonstrated minutes of sustained travel. Rest is a GM ruling."""
         actor, mode, reason = label(actor), label(mode), label(reason)
+        self._session.people._check_body(actor)
         value = minutes(remaining, "remaining")
         self._budgets.setdefault(actor, {})[mode] = value
         self._log("budget", actor, mode, str(value), reason)
@@ -273,6 +303,7 @@ class Atlas:
         actor = label(actor)
         if not isinstance(leg, Leg):
             raise TypeError("expected one travel leg")
+        self._session.people._check_travel(actor)
         if self.position(actor) != leg.origin:
             raise ValueError("traveller is elsewhere")
         live = self.plan(leg.origin, leg.destination, modes=(leg.mode,), tags=tags,
