@@ -6,18 +6,23 @@ from pathlib import Path
 
 from .afterlives import song_guest, wrong_house
 from .borrowed_note import borrowed_note
+from .bright_parasols import bright_parasols
 from .cast_antler import cast_antler
 from .census import Census, Change
 from .chronicle import Chronicle
 from .clay_fish import clay_fish
 from .clay_voice import clay_voice
+from .cliff_bells import cliff_bells
+from .comb_deer import comb_deer
 from .dawn_basket import dawn_basket
+from .dawn_plum import dawn_plum
 from .duan_orchards import duan_orchards
 from .dying_star import dying_star
 from .empty_oar import empty_oar
 from .examples import reed_sky
 from .expressions import guest_house, last_thread, red_ink, returning_flock, travelling_coat
 from .falling_chestnuts import falling_chestnuts
+from .five_outlines import five_outlines
 from .frost_broth import frost_broth
 from .furnace import last_coals
 from .geography import Claim, Environment
@@ -26,8 +31,11 @@ from .hush_reed import hush_reed
 from .inner_scenes import funeral_embassy, ordinary_light, red_flakes, winter_sun
 from .kiln import kiln_yard
 from .kiln_heights import kiln_heights
+from .kiln_lion import kiln_lion
+from .lacquer_otters import lacquer_otters
 from .lamp_yard import lamp_yard
 from .lantern_court import lantern_court
+from .lower_stone import lower_stone
 from .missing_reef import missing_reef
 from .moon_pears import moon_pears
 from .mourning_jar import mourning_jar
@@ -36,7 +44,9 @@ from .night_market import night_market
 from .night_watch import night_watch
 from .oar_house import oar_house
 from .opera_mask import opera_mask
+from .orchard_bridge import orchard_bridge
 from .orchard_fire import orchard_fire
+from .pale_hoof import pale_hoof
 from .panels import glazed_panels
 from .quiet_chambers import quiet_chambers
 from .quiet_hills import quiet_hills
@@ -45,25 +55,31 @@ from .rain_wages import rain_wages
 from .realms import REALMS, realm
 from .red_eaves import red_eaves
 from .red_ferry import red_ferry
+from .reed_bell import reed_bell
 from .renewal import last_shelter, long_night, three_islands
 from .river_lamps import river_lamps
 from .routes import Passage
 from .salt_shrine import salt_shrine
 from .seasons import white_moth
 from .seven_poles import seven_poles
+from .shell_kite import shell_kite
 from .singing_clay import singing_clay
 from .sixth_place import sixth_place
 from .sleeping_drum import sleeping_drum
 from .small_bells import small_bells
 from .soft_ladder import soft_ladder
+from .soft_thunder import soft_thunder
 from .south_wall import hundred_lamps, south_wall
 from .spare_hands import spare_hands
 from .split_fruit import split_fruit
+from .storm_perch import storm_perch
 from .summer import little_summer
+from .summer_attendance import summer_attendance
 from .summer_silk import summer_silk
 from .sunset_receipt import sunset_receipt
 from .swollen_sheath import swollen_sheath
 from .travelling_judge import travelling_judge
+from .turning_stars import turning_stars
 from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
 from .western_room import western_room
@@ -71,6 +87,7 @@ from .western_terrace import western_terrace
 from .wet_silk import wet_silk
 from .white_pines import PRIZE, last_bout, white_pines
 from .winter_geese import winter_geese
+from .winter_hound import winter_hound
 from .winter_roads import winter_roads
 from .wooden_voices import wooden_voices
 
@@ -413,6 +430,31 @@ _TRADE = {
 }
 
 
+_BEASTS = {
+    "ash": (kiln_lion, "walker", "The line of ash"),
+    "grotto": (soft_thunder, "child", "The gourd that came home quiet"),
+    "ray": (cliff_bells, "founder", "The tenth tower"),
+    "otters": (lacquer_otters, "scribe", "Four broken circles"),
+    "salt": (pale_hoof, "merchant", "The weight of a step"),
+    "kite": (shell_kite, "flute", "A tail around the wind"),
+    "names": (summer_attendance, "reader", "The short roll"),
+    "bell": (reed_bell, "courier", "A single note"),
+    "shadow": (storm_perch, "host", "One pocket of air"),
+    "seal": (winter_hound, "guide", "The old dam’s blankets"),
+    "fans": (comb_deer, "maker", "The last dry colours"),
+    "plum": (dawn_plum, "musician", "An orchard before waking"),
+    "stone": (lower_stone, "guide", "The road up the wall"),
+    "tide": (orchard_bridge, "ferrier", "Who saved the plum trees?"),
+    "ferry": (bright_parasols, "pilot", "The two parasols"),
+    "bounty": (five_outlines, "hunter", "Five shapes below"),
+    "stars": (turning_stars, "navigator", "The first falling star"),
+}
+
+
+def beast_demo(scene: str) -> Chronicle:
+    return _opening(*_BEASTS[scene])
+
+
 def trade_demo(scene: str) -> Chronicle:
     return _opening(*_TRADE[scene])
 
@@ -488,6 +530,8 @@ def main() -> None:
                           help="open a Phase XI scene (defaults to Red Eaves)")
     examples.add_argument("--trade", choices=_TRADE, nargs="?", const="sword",
                           help="open a Phase XII scene (defaults to the used sword)")
+    examples.add_argument("--beasts", choices=_BEASTS, nargs="?", const="ash",
+                          help="open a Phase XIII scene (defaults to the kiln)")
     examples.add_argument("--realm", type=int, choices=range(1, len(REALMS) + 1), metavar="RANK",
                           help="look up the common realm at a rank from 1 to 20")
     parser.add_argument("--save", type=Path,
@@ -503,7 +547,9 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.trade:
+    if args.beasts:
+        session = beast_demo(args.beasts)
+    elif args.trade:
         session = trade_demo(args.trade)
     elif args.sect:
         session = sect_demo(args.sect)

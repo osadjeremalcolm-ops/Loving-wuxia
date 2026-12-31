@@ -257,6 +257,12 @@ class Harvest:
         return lot.quantity
 
     def reap(self, key: str, crop: Crop) -> Lot:
+        result = self._reap(key, crop)
+        self._log("reap", label(key), asdict(crop))
+        return result
+
+    def _reap(self, key: str, crop: Crop) -> Lot:
+        """A gathering event may own the journal entry for its newly counted lot."""
         key = self._new(key)
         if not isinstance(crop, Crop):
             raise TypeError("expected a Crop")
@@ -265,7 +271,6 @@ class Harvest:
         expiry = None if life is None else self._local(crop.place) + life
         lot = Lot(key, crop.total, crop.holder, crop.place, expiry)
         self._crops[key] = crop
-        self._log("reap", key, asdict(crop))
         return self._record(key, "reap", lot, crop.worked_by)
 
     def allocate(self, source: str, key: str, quantity: int, *, holder: str,

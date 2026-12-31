@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from copy import copy
 from dataclasses import asdict, dataclass, replace
 from fractions import Fraction
 from typing import TYPE_CHECKING
@@ -186,6 +187,15 @@ class Atlas:
     def environments(self, place: str) -> dict[str, Environment]:
         self.place(place)
         return {k: x for k, x in self._effects.items() if x.place == place}
+
+    def preview_without(self, effect: str, origin: str, destination: str, **options):
+        """GM forecast with one obstacle lifted. Travel still checks the live map."""
+        forecast = copy(self)
+        forecast._effects = self._effects.copy()
+        del forecast._effects[label(effect)]
+        if options.get("observer") is not None:
+            raise ValueError("a forecast cannot rewrite a traveller's reports")
+        return forecast.plan(origin, destination, **options)
 
     def set_claim(self, key: str, claim: Claim | None, *, reason: str):
         key, reason = label(key), label(reason)

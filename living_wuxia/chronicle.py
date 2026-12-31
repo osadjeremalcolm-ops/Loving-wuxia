@@ -9,9 +9,11 @@ from fractions import Fraction
 from .admissions import Admissions
 from .arts import Arts
 from .atlas import Atlas
+from .beasts import Beasts
 from .bouts import Bouts
 from .channels import Channels
 from .commissions import Commissions
+from .companions import Companions
 from .creation import FreeCreation
 from .culture import Culture
 from .discoveries import Discoveries
@@ -24,6 +26,7 @@ from .gifts import Gifts
 from .harvest import Harvest
 from .heaven import Heaven
 from .households import Households
+from .hunts import Hunts
 from .institutions import Institutions
 from .interiors import Interiors
 from .karma import Karma
@@ -49,11 +52,13 @@ from .routines import Routines
 from .services import Services
 from .social import Social
 from .souls import Souls
+from .traces import Traces
 from .training import Training
+from .wilds import Wilds
 from .workshops import Workshops
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 13)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 14)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -149,6 +154,11 @@ class Chronicle:
         self.professions = Professions(self)
         self.creation = FreeCreation(self)
         self.workshops = Workshops(self)
+        self.beasts = Beasts(self)
+        self.companions = Companions(self)
+        self.wilds = Wilds(self)
+        self.hunts = Hunts(self)
+        self.traces = Traces(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -194,6 +204,11 @@ class Chronicle:
             "profession": (12, self.professions),
             "creation": (12, self.creation),
             "workshop": (12, self.workshops),
+            "beast": (13, self.beasts),
+            "companion": (13, self.companions),
+            "wild": (13, self.wilds),
+            "hunt": (13, self.hunts),
+            "trace": (13, self.traces),
         }
 
     @property
