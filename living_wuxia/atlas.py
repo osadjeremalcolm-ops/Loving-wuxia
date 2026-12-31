@@ -247,10 +247,14 @@ class Atlas:
         if type(index) is not int or not -len(history) <= index < len(history):
             raise ValueError("missing report to copy")
         previous = history[index]
-        report = Report(self._session.now, source, previous.route, previous.conditions,
-                        previous.survey)
-        self._reports.setdefault((observer, key), []).append(report)
+        self._interpret(observer, key, source, previous, previous.conditions)
         self._log("copy", observer, key, source, owner, index)
+
+    def _interpret(self, observer, key, source, previous, conditions):
+        """Keep the survey origin even when a reader takes a symbol differently."""
+        report = Report(self._session.now, source, previous.route, conditions, previous.survey)
+        self._reports.setdefault((observer, key), []).append(report)
+        return report
 
     def plan(self, origin: str, destination: str, *, modes=("walk",), tags=(),
              speeds=None, limits=None, allowed_routes=None, observer=None,
@@ -319,12 +323,23 @@ class Atlas:
     def budgets(self, actor: str) -> dict[str, Fraction]:
         return self._budgets.get(label(actor), {}).copy()
 
+    def _spend_budget(self, actor: str, mode: str, duration: Number) -> None:
+        """An expedition owns the journal event after validating the whole group."""
+        actor, mode, duration = label(actor), label(mode), minutes(duration)
+        remaining = self.budgets(actor).get(mode)
+        if remaining is not None:
+            if duration > remaining:
+                raise ValueError("insufficient travel budget")
+            self._budgets[actor][mode] = remaining - duration
+
     def travel(self, actor: str, leg: Leg, *, tags=(), speeds=None, limits=None,
                load=1) -> None:
         """Commit one GM-approved uninterrupted leg against the live map."""
         actor = label(actor)
         if not isinstance(leg, Leg):
             raise TypeError("expected one travel leg")
+        if self._session.expeditions.vehicle(leg.route) is not None:
+            raise ValueError("use the expedition manifest for a dedicated craft")
         self._session.people._check_travel(actor)
         if self.position(actor) != leg.origin:
             raise ValueError("traveller is elsewhere")

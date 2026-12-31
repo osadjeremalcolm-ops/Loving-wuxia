@@ -21,10 +21,12 @@ from .diplomacy import Diplomacy
 from .discoveries import Discoveries
 from .districts import Districts
 from .escorts import Escorts
+from .expeditions import Expeditions
 from .folds import Folds
 from .forces import Forces
 from .forms import Forms
 from .gates import Gates
+from .gatherings import Gatherings
 from .geography import label as _label
 from .gifts import Gifts
 from .harvest import Harvest
@@ -36,6 +38,8 @@ from .interiors import Interiors
 from .justice import Justice
 from .karma import Karma
 from .laws import Laws
+from .leads import Leads
+from .legacies import Legacies
 from .letters import Letters
 from .longevity import Longevity
 from .markets import Markets
@@ -57,13 +61,14 @@ from .routines import Routines
 from .services import Services
 from .social import Social
 from .souls import Souls
+from .surveys import Surveys
 from .traces import Traces
 from .training import Training
 from .wilds import Wilds
 from .workshops import Workshops
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 15)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 16)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -169,6 +174,11 @@ class Chronicle:
         self.districts = Districts(self)
         self.forces = Forces(self)
         self.justice = Justice(self)
+        self.expeditions = Expeditions(self)
+        self.legacies = Legacies(self)
+        self.gatherings = Gatherings(self)
+        self.surveys = Surveys(self)
+        self.leads = Leads(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -224,6 +234,11 @@ class Chronicle:
             "district": (14, self.districts),
             "force": (14, self.forces),
             "justice": (14, self.justice),
+            "expedition": (15, self.expeditions),
+            "legacy": (15, self.legacies),
+            "gathering": (15, self.gatherings),
+            "survey": (15, self.surveys),
+            "lead": (15, self.leads),
         }
 
     @property

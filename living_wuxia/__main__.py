@@ -5,9 +5,13 @@ import os
 from pathlib import Path
 
 from .afterlives import song_guest, wrong_house
+from .black_plums import black_plums
 from .blue_tiles import blue_tiles
+from .borrowed_elbow import borrowed_elbow
+from .borrowed_endings import borrowed_endings
 from .borrowed_note import borrowed_note
 from .bright_parasols import bright_parasols
+from .bronze_hooves import bronze_hooves
 from .carved_fish import carved_fish
 from .cast_antler import cast_antler
 from .census import Census, Change
@@ -15,17 +19,22 @@ from .chronicle import Chronicle
 from .clay_fish import clay_fish
 from .clay_voice import clay_voice
 from .cliff_bells import cliff_bells
+from .cold_silk import cold_silk
+from .coloured_shadows import coloured_shadows
 from .comb_deer import comb_deer
+from .crane_tide import crane_tide
 from .dawn_basket import dawn_basket
 from .dawn_plum import dawn_plum
 from .duan_orchards import duan_orchards
 from .dying_star import dying_star
 from .empty_oar import empty_oar
+from .empty_scabbard import empty_scabbard
 from .empty_shelf import empty_shelf
 from .examples import reed_sky
 from .expressions import guest_house, last_thread, red_ink, returning_flock, travelling_coat
 from .falling_chestnuts import falling_chestnuts
 from .five_outlines import five_outlines
+from .flying_sleeves import flying_sleeves
 from .folded_pavilion import folded_pavilion
 from .frost_broth import frost_broth
 from .furnace import last_coals
@@ -40,9 +49,13 @@ from .kiln_lion import kiln_lion
 from .lacquer_otters import lacquer_otters
 from .lamp_yard import lamp_yard
 from .lantern_court import lantern_court
+from .last_court import last_court
 from .last_house import last_house
+from .last_print import last_print
+from .listening_hall import listening_hall
 from .lower_stone import lower_stone
 from .missing_reef import missing_reef
+from .mist_rations import mist_rations
 from .moon_pears import moon_pears
 from .mourning_jar import mourning_jar
 from .moving_pier import moving_pier
@@ -56,6 +69,7 @@ from .orchard_bridge import orchard_bridge
 from .orchard_fire import orchard_fire
 from .pale_hoof import pale_hoof
 from .panels import glazed_panels
+from .pear_skin import pear_skin
 from .pearskin_ford import pearskin_ford
 from .porcelain_keys import porcelain_keys
 from .quiet_chambers import quiet_chambers
@@ -66,12 +80,16 @@ from .realms import REALMS, realm
 from .red_eaves import red_eaves
 from .red_ferry import red_ferry
 from .reed_bell import reed_bell
+from .reed_palace import reed_palace
+from .reed_quarry import reed_quarry
 from .renewal import last_shelter, long_night, three_islands
+from .returning_steam import returning_steam
 from .ribbon_border import ribbon_border
 from .river_lamps import river_lamps
 from .routes import Passage
 from .salt_shrine import salt_shrine
 from .seasons import white_moth
+from .second_frost import second_frost
 from .serpent_dock import serpent_dock
 from .seven_poles import seven_poles
 from .shade_levy import shade_levy
@@ -85,6 +103,7 @@ from .soft_thunder import soft_thunder
 from .south_wall import hundred_lamps, south_wall
 from .spare_hands import spare_hands
 from .split_fruit import split_fruit
+from .starch_fleet import starch_fleet
 from .stepping_hill import stepping_hill
 from .storm_perch import storm_perch
 from .summer import little_summer
@@ -95,12 +114,16 @@ from .sunset_receipt import sunset_receipt
 from .swollen_sheath import swollen_sheath
 from .thaw_minutes import thaw_minutes
 from .third_bowl import third_bowl
+from .three_courts import three_courts
 from .toll_district import toll_district
 from .travelling_judge import travelling_judge
 from .turning_stars import turning_stars
 from .upland_stakes import upland_stakes
 from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
+from .walking_forge import walking_forge
+from .warm_handles import warm_handles
+from .wedding_bark import wedding_bark
 from .western_room import western_room
 from .western_terrace import western_terrace
 from .wet_silk import wet_silk
@@ -495,6 +518,37 @@ _POLITICS = {
 }
 
 
+_EXPLORATION = {
+    "steam": (returning_steam, "visitor", "Where did the towels go?"),
+    "plums": (black_plums, "merchant", "The other side of the mountain"),
+    "horses": (bronze_hooves, "guest", "What the bronze horses drink"),
+    "cups": (warm_handles, "guest", "The last stool in the yard"),
+    "quarry": (reed_quarry, "pilot", "Two mats on the quarry floor"),
+    "cakes": (mist_rations, "porter", "Who eats the mist?"),
+    "gong": (crane_tide, "visitor", "What the cranes sing back"),
+    "wedding": (wedding_bark, "scholar", "The third bark rubbing"),
+    "lip": (empty_scabbard, "pupil", "A crescent in the lacquer"),
+    "reed": (reed_palace, "heir", "The tutor beneath the whistle"),
+    "memory": (borrowed_elbow, "guest", "A memory at the elbow"),
+    "print": (last_print, "buyer", "The printer’s last copy"),
+    "tortoise": (walking_forge, "cousin", "A forge that can walk away"),
+    "frost": (second_frost, "walker", "The Orchard of Second Frost"),
+    "silk": (cold_silk, "walker", "A letter on folded wings"),
+    "pear-skin": (pear_skin, "walker", "Frost on a pear"),
+    "sleeves": (flying_sleeves, "guest", "The button nearest the drummer"),
+    "endings": (borrowed_endings, "brewer", "A spare ending for the prince"),
+    "boats": (starch_fleet, "reed", "The boat named Yesterday"),
+    "screen": (listening_hall, "listener", "A song behind blue silk"),
+    "yards": (three_courts, "pupil", "A lesson worth inviting back"),
+    "shadows": (coloured_shadows, "painter", "A colour that lasts one story"),
+    "board": (last_court, "child", "A bean for the baker"),
+}
+
+
+def explore_demo(scene: str) -> Chronicle:
+    return _opening(*_EXPLORATION[scene])
+
+
 def politics_demo(scene: str) -> Chronicle:
     return _opening(*_POLITICS[scene])
 
@@ -582,6 +636,8 @@ def main() -> None:
                           help="open a Phase XIII scene (defaults to the kiln)")
     examples.add_argument("--politics", choices=_POLITICS, nargs="?", const="stakes",
                           help="open a Phase XIV scene (defaults to the upland warrant)")
+    examples.add_argument("--explore", choices=_EXPLORATION, nargs="?", const="frost",
+                          help="open a Phase XV scene (defaults to Second Frost)")
     examples.add_argument("--realm", type=int, choices=range(1, len(REALMS) + 1), metavar="RANK",
                           help="look up the common realm at a rank from 1 to 20")
     parser.add_argument("--save", type=Path,
@@ -597,7 +653,9 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.politics:
+    if args.explore:
+        session = explore_demo(args.explore)
+    elif args.politics:
         session = politics_demo(args.politics)
     elif args.beasts:
         session = beast_demo(args.beasts)
