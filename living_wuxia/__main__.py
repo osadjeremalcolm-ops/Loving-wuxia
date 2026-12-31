@@ -4,6 +4,7 @@ import argparse
 import os
 from pathlib import Path
 
+from .afterlives import song_guest, wrong_house
 from .census import Census, Change
 from .chronicle import Chronicle
 from .clay_voice import clay_voice
@@ -16,25 +17,33 @@ from .geography import Claim, Environment
 from .green_stones import green_stones
 from .inner_scenes import funeral_embassy, ordinary_light, red_flakes, winter_sun
 from .kiln import kiln_yard
+from .kiln_heights import kiln_heights
 from .moon_pears import moon_pears
 from .night_watch import night_watch
 from .oar_house import oar_house
 from .opera_mask import opera_mask
+from .orchard_fire import orchard_fire
 from .panels import glazed_panels
 from .quiet_hills import quiet_hills
 from .rain_letter import rain_letter
 from .realms import REALMS, realm
+from .red_ferry import red_ferry
 from .renewal import last_shelter, long_night, three_islands
 from .routes import Passage
+from .salt_shrine import salt_shrine
 from .seasons import white_moth
 from .seven_poles import seven_poles
 from .singing_clay import singing_clay
+from .sixth_place import sixth_place
+from .sleeping_drum import sleeping_drum
 from .soft_ladder import soft_ladder
 from .south_wall import hundred_lamps, south_wall
 from .split_fruit import split_fruit
 from .summer import little_summer
+from .travelling_judge import travelling_judge
 from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
+from .western_terrace import western_terrace
 from .white_pines import PRIZE, last_bout, white_pines
 
 
@@ -326,6 +335,24 @@ _DAO = {
 }
 
 
+_HEAVEN = {
+    "terrace": (western_terrace, "cobbler", "Western terrace · The eve of the handover"),
+    "shrine": (salt_shrine, "petitioner", "Salt flats · The first quiet morning"),
+    "orchard": (orchard_fire, "sword", "Pear Orchard · A winter name"),
+    "ferry": (red_ferry, "guide", "Willowwake · Before the first snow"),
+    "drum": (sleeping_drum, "student", "School of the Sleeping Drum · First warning"),
+    "kiln": (kiln_heights, "potter", "Kiln Heights · The evening firing"),
+    "sixth": (sixth_place, "scribe", "The Sixth Place · Supper at Ferry School"),
+    "judge": (travelling_judge, "servant", "Wren Ford · The rope gives way"),
+    "lantern": (wrong_house, "widow", "Chestnut yard · The eighth autumn"),
+    "ghost": (song_guest, "host", "On the wedding raft · A seat for the singer"),
+}
+
+
+def heaven_demo(scene: str) -> Chronicle:
+    return _opening(*_HEAVEN[scene])
+
+
 def dao_demo(scene: str) -> Chronicle:
     return _opening(*_DAO[scene])
 
@@ -383,6 +410,8 @@ def main() -> None:
                           help="open a Phase VIII scene (defaults to the green stones)")
     examples.add_argument("--dao", choices=_DAO, nargs="?", const="ladder",
                           help="open a Phase IX scene (defaults to the Soft Ladder)")
+    examples.add_argument("--heaven", choices=_HEAVEN, nargs="?", const="terrace",
+                          help="open a Phase X scene (defaults to the western terrace)")
     examples.add_argument("--realm", type=int, choices=range(1, len(REALMS) + 1), metavar="RANK",
                           help="look up the common realm at a rank from 1 to 20")
     parser.add_argument("--save", type=Path,
@@ -398,7 +427,9 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.dao:
+    if args.heaven:
+        session = heaven_demo(args.heaven)
+    elif args.dao:
         session = dao_demo(args.dao)
     elif args.inner:
         session = inner_demo(args.inner)

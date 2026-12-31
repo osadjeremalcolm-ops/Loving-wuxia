@@ -102,14 +102,31 @@ class People:
     def add_person(self, key: str, person: Person, body: Body, *, place=None,
                    capacity=1, passive=True, reason="First recorded") -> None:
         key = label(key)
+        self._register(key, person, body, place=place, capacity=capacity, passive=passive,
+                       reason=reason)
+        self._log("person", key, asdict(person), asdict(body), capacity, passive, label(reason))
+
+    def _register(self, key, person, body, *, place, reason, capacity=1, passive=True,
+                  newborn=False):
+        """Validate a complete new life before its registration or birth event."""
         profile = self._entry(person, Person, reason)
         form = self._entry(body, Body, reason)
         mind = Mind((Attachment(key, passive=passive),), (key,), capacity)
-        self._place_body(key, place, profile.reason)
+        if newborn:
+            if key in self._bodies or self._session.atlas.budgets(key):
+                raise ValueError("the new life needs an unused identity")
+            self._session._inherit_memories(None, key)
+            try:
+                self._session.atlas.position(key)
+            except KeyError:
+                self._session.atlas._locate(key, place)
+            else:
+                raise ValueError("the intended vessel is already present")
+        else:
+            self._place_body(key, place, profile.reason)
         self._people[key], self._bodies[key] = [profile], [form]
         self._owners[key] = key
         self._lives[key] = _Life(mind, key)
-        self._log("person", key, asdict(person), asdict(body), capacity, passive, profile.reason)
 
     def person(self, key: str) -> Person:
         return self._people[key][-1].record
@@ -154,6 +171,8 @@ class People:
     def _prepare_attachment(self, owner, key, body, reason, passive):
         if key in self._bodies:
             raise ValueError("body already registered")
+        if self._session.souls.tracked(owner) and self._lives[owner].state == "ended":
+            raise ValueError("resolve this person's return before attaching a new body")
         entry = self._entry(body, Body, reason)
         return entry, self._lives[owner].mind.attach(Attachment(key, passive=passive))
 
@@ -248,9 +267,15 @@ class People:
         reason = label(reason)
         if state not in ("active", "dormant", "ended"):
             raise ValueError("unknown state")
+        if self._session.souls.tracked(key) and (state == "ended" or
+                                                 self.experience(key).state == "ended"):
+            raise ValueError("resolve the tracked death or return through Souls")
+        self._set_state(key, state)
+        self._log("state", key, state, reason)
+
+    def _set_state(self, key, state):
         self._lives[key].state = state
         self._session.arts._attention_changed(key)
-        self._log("state", key, state, reason)
 
     def set_clock_body(self, key: str, body: str, *, reason: str) -> None:
         reason = label(reason)

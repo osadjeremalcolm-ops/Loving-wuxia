@@ -4,7 +4,7 @@ A text RPG about martial lives in a world of cultivation. The game master invent
 
 ## Rules
 
-Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt), [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt), [Phase VIII on Inner Worlds, civilisations and interaction between worlds](rules/phase-08.txt) and [Phase IX on Dao, laws, supernatural abilities, manifestations and transformations](rules/phase-09.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
+Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt), [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt), [Phase VIII on Inner Worlds, civilisations and interaction between worlds](rules/phase-08.txt), [Phase IX on Dao, laws, supernatural abilities, manifestations and transformations](rules/phase-09.txt) and [Phase X on Heaven, tribulations, karma, souls and reincarnation](rules/phase-10.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
 
 ## Run the examples
 
@@ -52,6 +52,16 @@ python3 -m living_wuxia --dao flock
 python3 -m living_wuxia --dao guest
 python3 -m living_wuxia --dao star
 python3 -m living_wuxia --dao thread
+python3 -m living_wuxia --heaven terrace
+python3 -m living_wuxia --heaven shrine
+python3 -m living_wuxia --heaven orchard
+python3 -m living_wuxia --heaven ferry
+python3 -m living_wuxia --heaven drum
+python3 -m living_wuxia --heaven kiln
+python3 -m living_wuxia --heaven sixth
+python3 -m living_wuxia --heaven judge
+python3 -m living_wuxia --heaven lantern
+python3 -m living_wuxia --heaven ghost
 python3 -m living_wuxia --realm 8
 python3 -m unittest discover -s tests
 ```
@@ -271,10 +281,29 @@ The [Phase IX guide](docs/phase-09.md) follows ten independent openings from the
 
 `paths` records how practitioners reached their interpretations and what a lesson conveyed. `arts` checks a body's real means and preserves each working. `forms` tracks changes, returns, costs and additional vessels. `laws` records the exact point of conflict, the keeper's ruling and any interrupted work. Technique mastery, personal understanding, public recognition and realm remain separate.
 
+## Phase X · Heaven, tribulations, karma, souls and reincarnation
+
+Read the [Phase X guide](docs/phase-10.md) for the review, alternative histories and worked continuations. Each opening shows only what one person knows. The guide includes the keeper's answers.
+
+| Command | Opening |
+|---|---|
+| `--heaven terrace` | An old god has been invited to dance. Someone must listen for falling stone. |
+| `--heaven shrine` | The priest knew the nightmare. The sleeper wakes in peace. The painter comes knocking. |
+| `--heaven orchard` | A swordswoman saved a boy. His grandmother has brought two family seals. |
+| `--heaven ferry` | Two diviners see an empty boat. They disagree about the passengers. |
+| `--heaven drum` | A canopy can turn aside every strike. The clay bell still needs the sound. |
+| `--heaven kiln` | Twelve kilns cool in time with a potter's first attempt to form a World Core. |
+| `--heaven sixth` | A dead teacher sets out a sixth bowl. Four hands have written “traitor” in the ledger. |
+| `--heaven judge` | A ferry rope snaps. A deckhand reaches for the last dry fold of a spirit's fan. |
+| `--heaven lantern` | The widow's lamp has found the same noodle shop for eight years. Tonight a boy takes it inside. |
+| `--heaven ghost` | A voice under the wedding raft asks for a proper seat and a singer's wage. |
+
+`heaven` keeps offices, petitions, hearings and signs. `karma` follows the people affected by a deed, the rights they can use and the terms of supernatural bonds. `readings` separates an image from its interpretation and traces common sources. `ordeals` tracks danger, timing and the conditions of transformation. `souls` follows an established continuity, the actual means of intervention and the memories a new life can carry. The keeper resolves the causes and the player chooses whom to follow.
+
 ## Preserve a session
 
 The private JSON journal contains all established facts, changes and accounts. The keeper can inspect any of them. Give a player only the appropriate account text. The observer view is a storytelling aid in trusted code. Access control remains the host’s responsibility. Use a neutral subject name for reports. Give later facts new keys to preserve earlier events.
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all nine journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, and `lw-9` with path, art, form or law records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all ten journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, and `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.

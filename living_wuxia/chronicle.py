@@ -19,16 +19,20 @@ from .gates import Gates
 from .geography import label as _label
 from .gifts import Gifts
 from .harvest import Harvest
+from .heaven import Heaven
 from .interiors import Interiors
+from .karma import Karma
 from .laws import Laws
 from .letters import Letters
 from .longevity import Longevity
 from .martial import Martial
 from .meetings import Meetings
+from .ordeals import Ordeals
 from .pastimes import Pastimes
 from .paths import Paths
 from .people import People
 from .progression import Progression
+from .readings import Readings
 from .register import CensusBook
 from .reserves import Reserves
 from .roots import Roots
@@ -36,10 +40,11 @@ from .routes import Passage, PassagePreview, minutes
 from .routines import Routines
 from .services import Services
 from .social import Social
+from .souls import Souls
 from .training import Training
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 10)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 11)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -121,6 +126,11 @@ class Chronicle:
         self.laws = Laws(self)
         self.forms = Forms(self)
         self.paths = Paths(self)
+        self.heaven = Heaven(self)
+        self.karma = Karma(self)
+        self.readings = Readings(self)
+        self.ordeals = Ordeals(self)
+        self.souls = Souls(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -152,6 +162,11 @@ class Chronicle:
             "law": (9, self.laws),
             "form": (9, self.forms),
             "path": (9, self.paths),
+            "heaven": (10, self.heaven),
+            "karma": (10, self.karma),
+            "reading": (10, self.readings),
+            "ordeal": (10, self.ordeals),
+            "soul": (10, self.souls),
         }
 
     @property
