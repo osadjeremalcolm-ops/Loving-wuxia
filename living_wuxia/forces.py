@@ -229,9 +229,13 @@ class Forces:
     def assess(self, key, answer, *, reason, consequence) -> Turn:
         """Record what the keeper resolved. Reports to participants are separate events."""
         key, answer, reason, consequence = map(label, (key, answer, reason, consequence))
+        turn = self._assess(key, answer, reason, consequence)
+        self._log("assess", key, answer, reason, consequence)
+        return turn
+
+    def _assess(self, key, answer, reason, consequence):
         turn = Turn(self._session.now, answer, reason, consequence)
         self._turns[key].append(turn)
-        self._log("assess", key, answer, reason, consequence)
         return turn
 
     def history(self, key):

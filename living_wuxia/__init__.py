@@ -79,6 +79,13 @@ from .tempo import (STYLES, TEMPOS, CombatPace, ReserveStyle, Tempo, preview_tem
 from .practitioners import Match, Practitioners
 from .realm_map import (HEAVENLY_DOMAIN, MARTIAL_SPLIT, PREVALENCE, REED_SKY as REED_SKY_REALMS,
                         cultivation_estimate, rarity)
+from .musters import (FORMATIONS, KINGDOM_ARMY, MILITARY_RATES, ArmyRoll, Formation,
+                      military, military_roll, formation, invoke_formation)
+from .organisation_scale import (AFFILIATIONS, KINGDOM_AFFILIATIONS, ORGANISATIONS, SECT_ROLLS,
+                                 SECT_SCALES, WILLOWWAKE_PRESENCE, organisation_bands,
+                                 primary_affiliations, sect_bands, sect_estimate, sect_scale)
+from .organisations import IntakeReport, MemberGroup, Organisations, IntakeSupport
+from .world_pacts import WorldPact, WorldPacts
 from .population import Breakdown, Demand, Membership, Population, PopulationReport
 from .demography import (CONTINENT_TOTALS, HABITATS, LAND_BANDS, LAND_DENSITY, PEOPLES,
                          SETTLEMENT_TYPES, WORLD_TOTAL, apportion, polity_bands, settlement_bands)
@@ -117,6 +124,11 @@ from .workshops import (FreightDelivery, Investment, ProductionRun, SalesAccount
                         Workshop, Workshops)
 
 __all__ = [
+    "FORMATIONS", "KINGDOM_ARMY", "MILITARY_RATES", "ArmyRoll", "Formation", "military",
+    "military_roll", "formation", "invoke_formation", "AFFILIATIONS", "KINGDOM_AFFILIATIONS",
+    "ORGANISATIONS", "SECT_ROLLS", "SECT_SCALES", "WILLOWWAKE_PRESENCE", "organisation_bands",
+    "primary_affiliations", "sect_bands", "sect_estimate", "sect_scale", "IntakeReport",
+    "MemberGroup", "Organisations", "IntakeSupport", "WorldPact", "WorldPacts",
     "INHABITED_TOTAL", "INNER_RESIDENTS", "INNER_SCALES", "PRIMARY_TOTAL", "PRIMARY_WORLDS",
     "InnerEstimate", "InnerScale", "WorldBand", "estimate_inner_worlds", "inner_scale",
     "InnerFarm", "InnerReport", "InnerSource", "InnerWorlds",

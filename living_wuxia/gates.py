@@ -206,11 +206,16 @@ class Gates:
               reason: str) -> PassagePreview:
         """A directed crossing leaves the body on its source clock through transit."""
         anchor, exit_plan, reason = map(label, (anchor, exit_plan, reason))
+        trip = self._cross(key, body, anchor, exit_plan)
+        self._log("cross", key, body, anchor, exit_plan, reason)
+        return trip
+
+    def _cross(self, key, body, anchor, exit_plan):
+        """The calling event records which authority permitted this journey."""
         gate = self.get(key)
         self._sender(gate, body)
         trip = self._dispatch(key, "body", 1, detail=body, anchor=anchor, exit_plan=exit_plan)
         self._session.atlas._locate(body, gate.destination)
-        self._log("cross", key, body, anchor, exit_plan, reason)
         return trip
 
     def transfer(self, key: str, units: int, *, cargo: str, reason: str,
