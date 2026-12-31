@@ -6,24 +6,30 @@ from pathlib import Path
 
 from .census import Census, Change
 from .chronicle import Chronicle
+from .clay_voice import clay_voice
+from .dying_star import dying_star
 from .empty_oar import empty_oar
 from .examples import reed_sky
+from .expressions import guest_house, last_thread, red_ink, returning_flock, travelling_coat
 from .furnace import last_coals
 from .geography import Claim, Environment
 from .green_stones import green_stones
 from .inner_scenes import funeral_embassy, ordinary_light, red_flakes, winter_sun
 from .kiln import kiln_yard
 from .moon_pears import moon_pears
+from .night_watch import night_watch
 from .oar_house import oar_house
 from .opera_mask import opera_mask
 from .panels import glazed_panels
 from .quiet_hills import quiet_hills
+from .rain_letter import rain_letter
 from .realms import REALMS, realm
 from .renewal import last_shelter, long_night, three_islands
 from .routes import Passage
 from .seasons import white_moth
 from .seven_poles import seven_poles
 from .singing_clay import singing_clay
+from .soft_ladder import soft_ladder
 from .south_wall import hundred_lamps, south_wall
 from .split_fruit import split_fruit
 from .summer import little_summer
@@ -306,6 +312,24 @@ _INTERIORS = {
 }
 
 
+_DAO = {
+    "ladder": (soft_ladder, "student", "Above the dye vats · The suspended plank"),
+    "watch": (night_watch, "captain", "Night watch · The last link"),
+    "rain": (rain_letter, "courier", "The stage door · Twenty minutes to the drum"),
+    "clay": (clay_voice, "captain", "The two ferries · Two minutes to dawn"),
+    "coat": (travelling_coat, "courier", "Half a House · The missing yard"),
+    "ink": (red_ink, "scribe", "Court window · Two letters"),
+    "flock": (returning_flock, "herder", "Last wet ford · An answering cry"),
+    "guest": (guest_house, "guest", "West window · Supper is served"),
+    "star": (dying_star, "caller", "Red sun · Forty-nine hours to the fall"),
+    "thread": (last_thread, "mender", "Sleeve shop · A visitor from the ruined sky"),
+}
+
+
+def dao_demo(scene: str) -> Chronicle:
+    return _opening(*_DAO[scene])
+
+
 def progression_demo(scene: str) -> Chronicle:
     return _opening(*_CROSSINGS[scene])
 
@@ -357,6 +381,8 @@ def main() -> None:
                           help="open a Phase VII scene (defaults to the paper shop)")
     examples.add_argument("--inner", choices=_INTERIORS, nargs="?", const="stones",
                           help="open a Phase VIII scene (defaults to the green stones)")
+    examples.add_argument("--dao", choices=_DAO, nargs="?", const="ladder",
+                          help="open a Phase IX scene (defaults to the Soft Ladder)")
     examples.add_argument("--realm", type=int, choices=range(1, len(REALMS) + 1), metavar="RANK",
                           help="look up the common realm at a rank from 1 to 20")
     parser.add_argument("--save", type=Path,
@@ -372,7 +398,9 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.inner:
+    if args.dao:
+        session = dao_demo(args.dao)
+    elif args.inner:
         session = inner_demo(args.inner)
     elif args.progression:
         session = progression_demo(args.progression)

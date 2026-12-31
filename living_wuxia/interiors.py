@@ -269,8 +269,9 @@ class Interiors:
         records = self._habitats.get(place)
         site = records[-1].habitat if records else Habitat()
         required = Habitat(conditions=needs, laws=laws)
+        supported = set(site.laws).union(self._session.arts.laws(place))
         return Assessment(tuple(v for v in required.conditions if v not in site.conditions),
-                          tuple(v for v in required.laws if v not in site.laws),
+                          tuple(v for v in required.laws if v not in supported),
                           site.occupants)
 
     def _replay(self, event):

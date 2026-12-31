@@ -120,6 +120,8 @@ class Gates:
             raise ValueError("gate is already in this state")
         if opened and not self._active(key):
             raise ValueError("a gate cannot reopen into a destroyed world")
+        if not opened:
+            self._session.arts._cut(key, reason)
         self._changes[key].append(GateChange(self._session.now, opened, reason))
         self._log("reopen" if opened else "close", key, reason)
 

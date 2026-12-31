@@ -6,6 +6,7 @@ import json
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 
+from .arts import Arts
 from .atlas import Atlas
 from .bouts import Bouts
 from .channels import Channels
@@ -13,16 +14,19 @@ from .culture import Culture
 from .discoveries import Discoveries
 from .escorts import Escorts
 from .folds import Folds
+from .forms import Forms
 from .gates import Gates
 from .geography import label as _label
 from .gifts import Gifts
 from .harvest import Harvest
 from .interiors import Interiors
+from .laws import Laws
 from .letters import Letters
 from .longevity import Longevity
 from .martial import Martial
 from .meetings import Meetings
 from .pastimes import Pastimes
+from .paths import Paths
 from .people import People
 from .progression import Progression
 from .register import CensusBook
@@ -35,7 +39,7 @@ from .social import Social
 from .training import Training
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 9)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 10)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -113,6 +117,10 @@ class Chronicle:
         self.harvest = Harvest(self)
         self.interiors = Interiors(self)
         self.discoveries = Discoveries(self)
+        self.arts = Arts(self)
+        self.laws = Laws(self)
+        self.forms = Forms(self)
+        self.paths = Paths(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -140,6 +148,10 @@ class Chronicle:
             "harvest": (8, self.harvest),
             "interior": (8, self.interiors),
             "discovery": (8, self.discoveries),
+            "art": (9, self.arts),
+            "law": (9, self.laws),
+            "form": (9, self.forms),
+            "path": (9, self.paths),
         }
 
     @property
@@ -212,6 +224,7 @@ class Chronicle:
         """Advance all clocks inside a validated operation that owns its journal event."""
         elapsed = {name: duration * rate for name, rate in self._rates().items()}
         self.longevity._advance(elapsed)
+        self.forms._advance(elapsed)
         self.people._advance(elapsed)
         self.atlas._advance(elapsed)
         for name, delta in elapsed.items():

@@ -142,6 +142,8 @@ class Social:
             raise ValueError("unknown decision")
         self._session.people._active(person)
         self._answers[key].append(Answer(self._session.now, person, decision))
+        if decision != "accept":
+            self._session.arts._withdrawn(key)
         self._log("answer", key, person, decision)
 
     def answers(self, key: str) -> tuple[Answer, ...]:
