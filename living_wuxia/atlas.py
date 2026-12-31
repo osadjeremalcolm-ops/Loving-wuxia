@@ -141,6 +141,25 @@ class Atlas:
     def route(self, key: str) -> Route:
         return self._routes[key]
 
+    def add_course(self, key: str, origin: str, destination: str, *, mode: str,
+                   reason: str, **options) -> Route:
+        """A directed great-circle course. Establish actual access separately."""
+        reason = label(reason)
+        survey = self._session.surface
+        distance = survey.course_distance(origin, destination)
+        if "duration" in options or "distance" in options:
+            raise ValueError("use add_route for an authored distance or duration")
+        route = Route(origin, destination, mode=mode, distance=distance, **options)
+        self.add_route(key, route)
+        survey.follow(key, reason=reason)
+        return route
+
+    def _resurvey(self, lengths):
+        """Commit length changes together after validating all the new legs."""
+        updates = {key: replace(self.route(key), distance=distance)
+                   for key, distance in lengths.items()}
+        self._routes.update(updates)
+
     def revise_route(self, key: str, route: Route, *, reason: str) -> None:
         """Retain the identity of a changed road. Add a new key for a new road."""
         reason = label(reason)
@@ -148,6 +167,7 @@ class Atlas:
             raise TypeError("expected a Route")
         if self._world(route) != self._world(self.route(key)):
             raise ValueError("cannot relocate a route across worlds")
+        self._session.surface._detach(key)
         self._routes[key] = route
         self._log("revise", key, asdict(route), reason)
 

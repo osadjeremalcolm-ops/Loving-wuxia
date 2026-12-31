@@ -1,6 +1,7 @@
 """An independent example. Running it without flags changes no files."""
 
 import argparse
+from fractions import Fraction
 import os
 from pathlib import Path
 from sqlite3 import Error as SQLiteError
@@ -116,6 +117,7 @@ from .river_lamps import river_lamps
 from .routes import Passage
 from .rulebook import rule_text
 from .rulings import odds
+from .salt_light import salt_light
 from .salt_shrine import salt_shrine
 from .seasons import white_moth
 from .second_frost import second_frost
@@ -140,6 +142,7 @@ from .storm_perch import storm_perch
 from .summer import little_summer
 from .summer_attendance import summer_attendance
 from .summer_silk import summer_silk
+from .surface import REED_GLOBE
 from .summit_fires import summit_fires
 from .sunset_receipt import sunset_receipt
 from .swollen_sheath import swollen_sheath
@@ -715,11 +718,28 @@ def show_scale() -> None:
     print("A route, a traveller and a return journey each need separate evidence.")
 
 
+def show_surface() -> None:
+    g = REED_GLOBE
+    print(f"{REED_SKY.name} · {int(g.surface_earths):,} Earth surface areas"
+          f" · {int(g.volume_earths):,} Earth volumes")
+    print(f"Mean radius {g.radius_km:,} km · diameter {g.diameter_km:,} km"
+          f" · circumference {g.circumference_km:,.0f} km")
+    print(f"Territory reference {int(g.reference_area_km2):,} km²"
+          f" · smooth sphere {g.area_km2:,.0f} km²")
+    print(f"Ordinary gravity {g.gravity_g} g · {g.day_minutes // 60} hours per day"
+          f" · {g.year_days} days per year")
+    print("Open-water horizon · visibility still depends on conditions and senses")
+    for height in (Fraction(9, 5), 2, 10, 100, 1000, 10000):
+        print(f"{float(height):,g} m above the water · {float(g.horizon(height)):,.3f} km")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
     examples.add_argument("--cosmos", choices=("fox", "scale"), nargs="?", const="fox",
                           help="visit the puppet theatre or inspect the keeper's scale")
+    examples.add_argument("--surface", choices=("light", "scale"), nargs="?", const="light",
+                          help="watch for a light across the bay or measure the Reed Sky")
     examples.add_argument("--geography", action="store_true",
                           help="compare routes and preview a spirit vein in the Reed Sky")
     demos = {"kiln": kiln_demo, "valleys": valleys_demo, "census": census_demo}
@@ -759,13 +779,13 @@ def main() -> None:
     examples.add_argument("--balance", choices=_BALANCE, nargs="?", const="willow",
                           help="open a Phase XVII scene (defaults to the north flag yard)")
     examples.add_argument("--rules", nargs="+", metavar="REF",
-                          help="print all, index, core, a chapter, a scale (S1) or sections")
+                          help="print all, index, core, a chapter, a scale (S1 or S2) or sections")
     examples.add_argument("--odds", type=int, metavar="THRESHOLD",
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
                           help="inspect a journal or a verified handover directory")
     parser.add_argument("--through", type=int, metavar="EDITION",
-                        help="last handover chapter, e.g. 17 before scales or 18 with Scale I")
+                        help="last handover chapter, e.g. 17 before scales, 18 with I or 19 with II")
     views = parser.add_mutually_exclusive_group()
     views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
@@ -796,11 +816,13 @@ def main() -> None:
         return
     if args.purse or args.recall is not None or args.record:
         parser.error("choose a saved point with --resume FILE")
-    if args.rules or args.odds is not None or args.cosmos == "scale":
+    if args.rules or args.odds is not None or args.cosmos == "scale" or args.surface == "scale":
         if args.save:
             parser.error("a reference lookup has no session to save")
         if args.cosmos == "scale":
             show_scale()
+        elif args.surface == "scale":
+            show_surface()
         elif args.rules:
             try:
                 print(rule_text(*args.rules), end="")
@@ -823,7 +845,10 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.cosmos == "fox":
+    if args.surface == "light":
+        session = salt_light()
+        print(session.scenes.inspect())
+    elif args.cosmos == "fox":
         session = fox_stage()
         print(session.scenes.inspect())
     elif args.balance:

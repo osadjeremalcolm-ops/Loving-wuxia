@@ -4,6 +4,15 @@ from fractions import Fraction
 
 from .chronicle import Chronicle
 from .geography import Place, Route
+from .interiors import Habitat
+from .surface import Bearing, REED_GLOBE
+
+
+def ordinary_air(c, place):
+    """Apply only to sites established as ordinary open ground in these examples."""
+    gravity = c.surface.globe(c.atlas.place(place).world).gravity_g
+    c.interiors.habitat(place, Habitat(conditions=("breathable air", f"{gravity} g")),
+                        reason="Open ground with ordinary air and weight.")
 
 
 def reed_sky(*, cosmology: bool = False) -> Chronicle:
@@ -24,6 +33,18 @@ def reed_sky(*, cosmology: bool = False) -> Chronicle:
         c.cosmos.reed_sky("sky")
     _middle_reach(c)
     _rain_mirror(c)
+    if cosmology:
+        c.surface.measure("sky")
+        # An illustrative local equatorial survey. Leave distant shores unplaced.
+        c.surface.pin("willowwake", Bearing(0, 0), reason="The ferry pole marks the origin.")
+        c.surface.pin("white-ox", Bearing(REED_GLOBE.longitude_span(Fraction(3, 5)), 0),
+                      reason="Six hundred metres north across the river.")
+        c.surface.pin("quay", Bearing(0, REED_GLOBE.longitude_span(20)),
+                      reason="The direct flight runs east to Shell Bell Quay.")
+        for key in ("flight", "flight-return"):
+            c.surface.follow(key, reason="A clear direct line between landings.")
+        for site in ("willowwake", "white-ox", "quay"):
+            ordinary_air(c, site)
     return c
 
 
