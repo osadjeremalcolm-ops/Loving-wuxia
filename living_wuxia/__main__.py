@@ -15,9 +15,12 @@ from .oar_house import oar_house
 from .opera_mask import opera_mask
 from .panels import glazed_panels
 from .quiet_hills import quiet_hills
+from .realms import REALMS, realm
+from .renewal import last_shelter, long_night, three_islands
 from .routes import Passage
 from .seven_poles import seven_poles
 from .singing_clay import singing_clay
+from .south_wall import hundred_lamps, south_wall
 from .summer import little_summer
 from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
@@ -277,6 +280,36 @@ def anatomy_demo(scene: str) -> Chronicle:
     return c
 
 
+_CROSSINGS = {
+    "paper": (south_wall, "porter", "South Wall Paper Shop · Second landing · Noon"),
+    "lamps": (hundred_lamps, "maker", "Festival road · Second bridge · 19:30"),
+    "sleep": (long_night, "founder", "Bell Foundry Loft · 21:00"),
+    "islands": (three_islands, "elder", "Harbour watch · First tide · 06:00"),
+    "shelter": (last_shelter, "host", "Inn of Unfinished Evenings · 17:00"),
+}
+
+
+def progression_demo(scene: str) -> Chronicle:
+    build, perspective, opening = _CROSSINGS[scene]
+    c = build()
+    print(opening)
+    for account in c.known(perspective):
+        print(account.source, "—", account.statement)
+    return c
+
+
+def show_realm(rank: int) -> None:
+    r = realm(rank)
+    print(f"{r.section} · {r.name} · {r.family}")
+    print(r.achievement)
+    print("Example —", r.capability)
+    print("Limits —", r.limits)
+    print("Optional Reed Sky guidance —", r.longevity)
+    print(r.question)
+    if r.advancement:
+        print("Towards", realm(rank + 1).name, "—", r.advancement)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
@@ -296,15 +329,29 @@ def main() -> None:
     examples.add_argument("--anatomy", choices=("roads", "clay", "coals", "pearl", "mask"),
                           nargs="?", const="roads",
                           help="open a Phase VI scene (defaults to the Oar House)")
+    examples.add_argument("--progression", choices=_CROSSINGS, nargs="?", const="paper",
+                          help="open a Phase VII scene (defaults to the paper shop)")
+    examples.add_argument("--realm", type=int, choices=range(1, len(REALMS) + 1), metavar="RANK",
+                          help="look up the common realm at a rank from 1 to 20")
     parser.add_argument("--save", type=Path,
                         help="write a new private example journal, never overwrite one")
     args = parser.parse_args()
+    if args.realm is not None:
+        if args.save:
+            parser.error("a realm lookup has no session to save")
+        show_realm(args.realm)
+        return
     demo = geography_demo if args.geography else demos.get(args.people, clock_demo)
     if args.culture:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    session = anatomy_demo(args.anatomy) if args.anatomy else demo()
+    if args.progression:
+        session = progression_demo(args.progression)
+    elif args.anatomy:
+        session = anatomy_demo(args.anatomy)
+    else:
+        session = demo()
     if args.save:
         try:
             save_new(session, args.save)

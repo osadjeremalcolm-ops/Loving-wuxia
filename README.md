@@ -4,7 +4,7 @@ A text RPG about martial lives in a world of cultivation. The game master invent
 
 ## Rules
 
-Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt) and [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
+Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt) and [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
 
 ## Run the examples
 
@@ -29,6 +29,12 @@ python3 -m living_wuxia --anatomy clay
 python3 -m living_wuxia --anatomy coals
 python3 -m living_wuxia --anatomy pearl
 python3 -m living_wuxia --anatomy mask
+python3 -m living_wuxia --progression paper
+python3 -m living_wuxia --progression lamps
+python3 -m living_wuxia --progression sleep
+python3 -m living_wuxia --progression islands
+python3 -m living_wuxia --progression shelter
+python3 -m living_wuxia --realm 8
 python3 -m unittest discover -s tests
 ```
 
@@ -197,10 +203,24 @@ A boatwoman can work a shift without completing her school's circuit. A potter c
 
 Use only the anatomy relevant to the action. The keeper can describe an ordinary shift in a line. For a disputed feat, check current reserves, routes, support and evidence of practice. The examples leave choices, consequences and advancement to the people at the table.
 
+## Phase VII · The twenty realms
+
+Use `python3 -m living_wuxia --realm 8` to look up World Core Formation. Any rank from 1 through 20 gives the central achievement, an example, a limit, lifespan guidance and a question the keeper can ask. This lookup needs no campaign. The [Phase VII guide](docs/phase-07.md) follows five independent lives through different kinds of change.
+
+| Run with | Where the example stops |
+|---|---|
+| `--progression paper` | A porter stops spilling paste and gets an invitation to dance. Will the new balance last away from the shop? |
+| `--progression lamps` | A hundred lamps are burning. A runner needs one light away from the yoke. |
+| `--progression sleep` | Six of eight returns held through a casting. A 152-year-old bell founder would like a night's sleep. |
+| `--progression islands` | Two surviving islands face the first tide. A town occupies the old repair site. |
+| `--progression shelter` | An immortal innkeeper has a door into a slower world. A guest needs to catch the post home. |
+
+Use the training record for work completed and outstanding difficulties. Establish a crossing from what the person can sustain. A temporary seal, impaired structure and genuine loss have different histories. A new lifespan estimate counts the years already lived.
+
 ## Preserve a session
 
 The private JSON journal contains all established facts, changes and accounts. The keeper can inspect any of them. Give a player only the appropriate account text. The observer view is a storytelling aid in trusted code. Access control remains the host’s responsibility. Use a neutral subject name for reports. Give later facts new keys to preserve earlier events.
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all six journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, and `lw-6` with reserves, channels, spiritual roots or gifts. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all seven journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, and `lw-7` with training, advancement or longevity records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
