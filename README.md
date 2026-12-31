@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Let NPCs reconsider their plans
+
+In [**The Paper Bell**](docs/personal-decisions.md), a warning reaches two rivals at the plum stakes. Try `python3 -m living_wuxia --paper-bell trust` and `python3 -m living_wuxia --paper-bell doubt`. Change only Min's opinion of the messenger and see which request reaches the gong keeper first.
+
+Use `c.personality` to give a recurring person several possible aims and reasons to change course. An NPC can act on a relationship, a report they actually heard, a setback, a cultivation result or a new opportunity. These choices share the existing `c.background` schedule, local clocks and campaign records. The [keeper's guide](docs/personal-decisions.md) includes a second playable example at a kiln and shows what each person can know.
+
 ## Run a living world between scenes
 
 [**Moth Rice at the North Ferry**](docs/living-world.md) begins with two measures of rice and three hungry crews. Run `python3 -m living_wuxia --living-world --save ferry.json` to reach the miller's decision. Return to the unanswered offer with `python3 -m living_wuxia --resume ferry.json`.
