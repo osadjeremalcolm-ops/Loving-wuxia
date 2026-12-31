@@ -66,6 +66,11 @@ from .ordeals import Hazard, Ordeal, OrdealStep, Ordeals
 from .pastimes import Beans, Choice, Eaves, Pastimes
 from .paths import Dao, Inquiry, Paths, Transmission
 from .people import Experience, People, Revision
+from .kinetics import KINETICS, Kinetics, kinetics, reaction_window, transit_minutes
+from .power import STAGES, Exertion, Measure, Power, Race, benchmark, opposition, stage_band
+from .reach import REACH, Reach, ReachCheck, reach
+from .tempo import (STYLES, TEMPOS, CombatPace, ReserveStyle, Tempo, preview_tempo,
+                    sustain_tempo, tempo)
 from .practitioners import Match, Practitioners
 from .realm_map import (HEAVENLY_DOMAIN, MARTIAL_SPLIT, PREVALENCE, REED_SKY as REED_SKY_REALMS,
                         cultivation_estimate, rarity)
@@ -107,6 +112,10 @@ from .workshops import (FreightDelivery, Investment, ProductionRun, SalesAccount
                         Workshop, Workshops)
 
 __all__ = [
+    "KINETICS", "Kinetics", "kinetics", "reaction_window", "transit_minutes", "STAGES",
+    "Exertion", "Measure", "Power", "Race", "benchmark", "opposition", "stage_band",
+    "REACH", "Reach", "ReachCheck", "reach", "STYLES", "TEMPOS", "CombatPace", "ReserveStyle",
+    "Tempo", "preview_tempo", "sustain_tempo", "tempo",
     "Match", "Practitioners", "REED_SKY_REALMS", "PREVALENCE", "HEAVENLY_DOMAIN",
     "MARTIAL_SPLIT", "cultivation_estimate", "rarity", "Cohort", "BLOODLINE",
     "CONSTITUTIONS", "GENERATIONS", "ROOTS", "TALENT",

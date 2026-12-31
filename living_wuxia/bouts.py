@@ -168,6 +168,11 @@ class Bouts:
         For win and ruling the actor is the winner. For concede it is the entrant
         who yields. A pause or stop can be recorded after incapacitation.
         """
+        return self._exchange(key, action, detail, actor=actor, position=position,
+                              witnesses=witnesses, log=True)
+
+    def _exchange(self, key, action, detail, *, actor, position, witnesses, log=False):
+        """A measured move can own the journal event for the entire exchange."""
         key, action, detail = map(label, (key, action, detail))
         old = self.get(key)
         if old.status not in ("live", "paused"):
@@ -228,7 +233,8 @@ class Bouts:
                          position=position or old.position, intervals=intervals,
                          exchanges=old.exchanges + (event,), outcome=outcome, winner=winner)
         self._bouts[key] = result
-        self._log("exchange", key, action, detail, actor, position, witnesses)
+        if log:
+            self._log("exchange", key, action, detail, actor, position, witnesses)
         return result
 
     def file(self, key: str):

@@ -107,6 +107,11 @@ from .quiet_chambers import quiet_chambers
 from .quiet_hills import quiet_hills
 from .rain_letter import rain_letter
 from .rain_wages import rain_wages
+from .kinetics import kinetics
+from .power import benchmark
+from .reach import reach
+from .reed_race import reed_race
+from .tempo import tempo
 from .realm_map import (HEAVENLY_DOMAIN, LONG_LOOM, MARTIAL_SPLIT, MIDDLE_REACH, PREVALENCE,
                         REED_SKY as REED_SKY_REALMS, WILLOWWAKE)
 from .realms import REALMS, realm
@@ -820,6 +825,60 @@ def show_cultivators(kind):
                 print(f"  {group} · {n:,}")
 
 
+def _measure(rank, kind, unit):
+    def display(value):
+        return f"{value:,}" if isinstance(value, int) else str(value)
+
+    values = benchmark(rank, kind)
+    if values is None:
+        return "individual"
+    a, b = values
+    return (display(a) if a == b else f"{display(a)}–{display(b)}") + " " + unit
+
+
+def show_power(kind):
+    if kind.isdecimal():
+        rank = int(kind)
+        print(f"{rank} · {realm(rank).name}")
+        for view in ("scale", "reach", "endurance", "authority"):
+            show_power_row(rank, view, combined=True)
+        return
+    for item in REALMS:
+        print(f"{item.rank} · {item.name}")
+        show_power_row(item.rank, kind)
+
+
+def show_power_row(rank, view, *, combined=False):
+    motion, area, pace = kinetics(rank), reach(rank), tempo(rank)
+    if view == "scale":
+        if motion.lift_kg:
+            print("  Lift", _measure(rank, "lift", "kg"), "· reinforced",
+                  _measure(rank, "reinforced", "kg"))
+            print("  Sustained", _measure(rank, "sustained", "km/h"), "· burst",
+                  _measure(rank, "burst", "km/h"), "· response", _measure(rank, "reaction", "µs"))
+        else:
+            print(" ", motion.guidance)
+        print(" ", motion.flight)
+    elif view == "reach":
+        print("  Directed", _measure(rank, "attack", "m"), "· detail",
+              _measure(rank, "detail", "m"), "· disturbance", _measure(rank, "detection", "m"))
+        if area.guidance:
+            print(" ", area.guidance)
+        print("  Technique ·", area.strike)
+        print("  Exceptional effort ·", area.exceptional)
+    elif view == "endurance":
+        print("  Intense ·", pace.intense, "· prolonged ·", pace.prolonged)
+        print("  Defence ·", area.defence)
+        print("  Recovery ·", pace.recovery)
+    else:
+        print(" ", area.authority)
+        if rank >= 4:
+            print("  Concentrated radius", _measure(rank, "domain", "m"),
+                  "· prepared radius", _measure(rank, "prepared", "m"))
+            if area.guidance and not combined:
+                print(" ", area.guidance)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
@@ -833,6 +892,9 @@ def main() -> None:
                           nargs="?", const="fair", help="visit Willowwake fair or inspect population tables")
     examples.add_argument("--cultivators", choices=("lamps", *_ROLLS, "regions", *_COHORTS),
                           nargs="?", const="lamps", help="visit the lamp yard or inspect realm and talent tables")
+    examples.add_argument("--power", choices=("reed", "scale", "reach", "endurance", "authority",
+                                            *(str(item.rank) for item in REALMS)),
+                          nargs="?", const="reed", help="play the red reed spar or inspect a realm from 1 to 20")
     examples.add_argument("--geography", action="store_true",
                           help="compare routes and preview a spirit vein in the Reed Sky")
     demos = {"kiln": kiln_demo, "valleys": valleys_demo, "census": census_demo}
@@ -872,13 +934,13 @@ def main() -> None:
     examples.add_argument("--balance", choices=_BALANCE, nargs="?", const="willow",
                           help="open a Phase XVII scene (defaults to the north flag yard)")
     examples.add_argument("--rules", nargs="+", metavar="REF",
-                          help="print all, index, core, a chapter, a scale (S1 to S5) or sections")
+                          help="print all, index, core, a chapter, a scale (S1 to S6) or sections")
     examples.add_argument("--odds", type=int, metavar="THRESHOLD",
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
                           help="inspect a journal or a verified handover directory")
     parser.add_argument("--through", type=int, metavar="EDITION",
-                        help="last handover chapter, 17 before scales, 18 to 22 for scales I to V")
+                        help="last handover chapter, 17 before scales, 18 to 23 for scales I to VI")
     views = parser.add_mutually_exclusive_group()
     views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
@@ -911,7 +973,7 @@ def main() -> None:
         parser.error("choose a saved point with --resume FILE")
     if (args.rules or args.odds is not None or args.cosmos == "scale" or args.surface == "scale"
             or args.terrain not in (None, "sail") or args.population not in (None, "fair")
-            or args.cultivators not in (None, "lamps")):
+            or args.cultivators not in (None, "lamps") or args.power not in (None, "reed")):
         if args.save:
             parser.error("a reference lookup has no session to save")
         if args.cosmos == "scale":
@@ -924,6 +986,8 @@ def main() -> None:
             show_population(args.population)
         elif args.cultivators:
             show_cultivators(args.cultivators)
+        elif args.power:
+            show_power(args.power)
         elif args.rules:
             try:
                 print(rule_text(*args.rules), end="")
@@ -946,7 +1010,10 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.cultivators == "lamps":
+    if args.power == "reed":
+        session = reed_race()
+        print(session.scenes.inspect())
+    elif args.cultivators == "lamps":
         session = wickfire()
         print(session.scenes.inspect())
     elif args.population == "fair":

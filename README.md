@@ -8,7 +8,7 @@ Read the [52 original sections](rules/core.txt) together with [Phase I on cosmol
 
 ### Read the complete prompt
 
-The original 52 sections and 297 sections across seventeen phases make up the 108,513-word reviewed edition. [Scale Reference I](rules/scale-01.txt) adds twelve sections on the size of existence, bringing the first scale edition to 112,369 words. [Scale Reference II](rules/scale-02.txt) adds twelve sections on the dimensions and everyday geography of the Reed Sky, bringing that edition to 115,518 words. [Scale Reference III](rules/scale-03.txt) adds twelve sections on its continents, oceans and terrain, bringing the third edition to 120,186 words. [Scale Reference IV](rules/scale-04.txt) adds twelve sections on civilisations, population and demographics, bringing the fourth edition to 125,583 words. [Scale Reference V](rules/scale-05.txt) adds twelve sections on cultivator populations, realm distributions, inherited gifts and talent. In Python 3.11 or newer, use `python3 -m living_wuxia --rules all` for the unabridged 130,784-word edition. It begins with the original prompt and includes the reading instructions and chapter index. You can also look up related passages together, with no campaign open.
+The original 52 sections and 297 sections across seventeen phases make up the 108,513-word reviewed edition. [Scale Reference I](rules/scale-01.txt) adds twelve sections on the size of existence, bringing the first scale edition to 112,369 words. [Scale Reference II](rules/scale-02.txt) adds twelve sections on the dimensions and everyday geography of the Reed Sky, bringing that edition to 115,518 words. [Scale Reference III](rules/scale-03.txt) adds twelve sections on its continents, oceans and terrain, bringing the third edition to 120,186 words. [Scale Reference IV](rules/scale-04.txt) adds twelve sections on civilisations, population and demographics, bringing the fourth edition to 125,583 words. [Scale Reference V](rules/scale-05.txt) adds twelve sections on cultivator populations, realm distributions, inherited gifts and talent, bringing the fifth edition to 130,784 words. [Scale Reference VI](rules/scale-06.txt) adds twelve sections on physical capabilities and combat across all twenty realms. In Python 3.11 or newer, use `python3 -m living_wuxia --rules all` for the unabridged 138,169-word edition. It begins with the original prompt and includes the reading instructions and chapter index. You can also look up related passages together, with no campaign open.
 
 ```sh
 python3 -m living_wuxia --rules index
@@ -19,6 +19,8 @@ python3 -m living_wuxia --rules S2
 python3 -m living_wuxia --rules S3
 python3 -m living_wuxia --rules S4
 python3 -m living_wuxia --rules S5
+python3 -m living_wuxia --rules S6
+python3 -m living_wuxia --rules VII.1 S6.3 S6.8 S6.10 S6.12
 python3 -m living_wuxia --rules VI.5 VII.2 S5.3 S5.7 S5.11
 python3 -m living_wuxia --rules III.10 S4.9 S4.10 S4.12
 python3 -m living_wuxia --rules II.3 S3.4 S3.6 S3.12
@@ -117,6 +119,22 @@ assert guild.qualified_population == Count(8)
 assert guild.present == {"yan", "jin"}
 assert guild.away == {"rong"}
 assert guild.visitors == {"jin"}
+```
+
+## Scale VI · First knot on the red reed
+
+Run `python3 -m living_wuxia --power` to play [Fei’s spar with Wen](docs/scale-06.md). Wen is faster. Fei can read the yellow thread on Wen’s heel or spend most of the remaining stamina to cross a loose float. The first person to tie a clean knot wins.
+
+Use `--power 4` to inspect Foundation Establishment, or `--power scale`, `--power reach`, `--power authority` and `--power endurance` to compare all twenty realms. The [measured actions](living_wuxia/power.py) check the current body, abilities, injuries, reserves, course and time. The GM determines what the opening allows.
+
+```python
+from living_wuxia.reed_race import reed_race, straight_race, read_the_heel
+
+c = reed_race()
+assert straight_race(c).margin_us == -22_000
+read_the_heel(c)
+assert c.power.race_result("rush").margin_us == 8_000
+assert c.bouts.get("reed").winner is None
 ```
 
 ## Run the examples
@@ -703,7 +721,7 @@ python3 -m living_wuxia --resume saves/oven.json --recall visitor
 python3 -m living_wuxia --resume saves/oven.json
 ```
 
-The purse shows 17 coppers at 17:10. The final scene still ends on Nan’s question. For Lu Yan, save `--live courier` and inspect it with `--resume saves/yan.json --record narrow` or `--record classic`. Use the matching filename. The CLI also accepts a complete private handover directory from `Archive.transfer_book` with its matching rules. For a handover made before Phase XVII, use `--resume saves/earlier --through 16` to check that exact set of earlier pages. Use `--through 17` for the complete pre-scale edition. Use `--through 18`, `--through 19` or `--through 20` for editions through Scale I, II or III respectively. Use `--through 21` for Scale IV. The current rule set through Scale V is selected by default. When a current stopping point is missing, the keeper must recover it from the last reliable exchange. The reader never starts a replacement life.
+The purse shows 17 coppers at 17:10. The final scene still ends on Nan’s question. For Lu Yan, save `--live courier` and inspect it with `--resume saves/yan.json --record narrow` or `--record classic`. Use the matching filename. The CLI also accepts a complete private handover directory from `Archive.transfer_book` with its matching rules. For a handover made before Phase XVII, use `--resume saves/earlier --through 16` to check that exact set of earlier pages. Use `--through 17` for the complete pre-scale edition. Use `--through 18`, `--through 19` or `--through 20` for editions through Scale I, II or III respectively. Use `--through 21` for Scale IV. Use `--through 22` for Scale V. The current rule set through Scale VI is selected by default. When a current stopping point is missing, the keeper must recover it from the last reliable exchange. The reader never starts a replacement life.
 
 The command line shows an opening or an existing view. Continue the conversation with the keeper. Use the guide’s Python operations to settle further choices, save revisions and move a campaign between chats. No fictional time passes between requests.
 
@@ -742,4 +760,4 @@ The private JSON journal contains all established facts, changes and accounts. T
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts the earlier seventeen journal versions, `lw-18` for charted worlds, `lw-19` for measured globes and surveys, `lw-20` for regions and terrain, `lw-21` for linked population records and `lw-22` for practitioner rolls. When reopening an older sealed directory use `--through 17` for Phase XVII, `--through 18` for Scale I, `--through 19` for Scale II or `--through 20` for Scale III. Use `--through 21` for Scale IV. The current edition includes Scale V. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records, `lw-11` with institutional, admission, roster, commission or household records, `lw-12` with market, profession, creation or workshop records, `lw-13` with beast, trace, companion, wild habitat or hunt records, `lw-14` with court, justice, diplomatic, district or force records, `lw-15` with survey, lead, expedition, legacy or gathering records, `lw-16` with life, interval, scene or direction records, and `lw-17` with loan, declared load, decision, endurance or practice standard events. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts the earlier seventeen journal versions, `lw-18` for charted worlds, `lw-19` for measured globes and surveys, `lw-20` for regions and terrain, `lw-21` for linked population records, `lw-22` for practitioner rolls and `lw-23` for measured actions. When reopening an older sealed directory use `--through 17` for Phase XVII, `--through 18` for Scale I, `--through 19` for Scale II or `--through 20` for Scale III. Use `--through 21` for Scale IV. Use `--through 22` for Scale V. The current edition includes Scale VI. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records, `lw-11` with institutional, admission, roster, commission or household records, `lw-12` with market, profession, creation or workshop records, `lw-13` with beast, trace, companion, wild habitat or hunt records, `lw-14` with court, justice, diplomatic, district or force records, `lw-15` with survey, lead, expedition, legacy or gathering records, `lw-16` with life, interval, scene or direction records, and `lw-17` with loan, declared load, decision, endurance or practice standard events. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.

@@ -1,4 +1,4 @@
-"""The keeper's book through Scale V and its earlier editions."""
+"""The keeper's book through Scale VI and its earlier editions."""
 
 from hashlib import sha256
 import json
@@ -37,6 +37,7 @@ class ScaleBookTests(unittest.TestCase):
         third = (RULES / "scale-03.txt").read_bytes()
         fourth = (RULES / "scale-04.txt").read_bytes()
         fifth = (RULES / "scale-05.txt").read_bytes()
+        sixth = (RULES / "scale-06.txt").read_bytes()
         scale_one = previous + b"\n\n" + first
         self.assertEqual(sha256(scale_one).hexdigest(),
                          "d3eadf564fbd12c85376d48ff97605ab44e816ae3a8a23e994bbde23f4cdf20d")
@@ -49,18 +50,23 @@ class ScaleBookTests(unittest.TestCase):
         scale_four = scale_three + b"\n\n" + fourth
         self.assertEqual(sha256(scale_four).hexdigest(),
                          "0a8fbd36dfb80b0cbeafdd509b448dac5f54e0935f934a0c61f77a80dc3576c9")
-        self.assertEqual(rule_text("all").encode(), scale_four + b"\n\n" + fifth)
+        scale_five = scale_four + b"\n\n" + fifth
+        self.assertEqual(sha256(scale_five).hexdigest(),
+                         "23d415685263a489653fde3e3b096b800ff50078b7f5fe01ade2947a569a7148")
+        self.assertEqual(rule_text("all").encode(), scale_five + b"\n\n" + sixth)
         self.assertEqual(rule_text("s1").encode(), first)
         self.assertEqual(rule_text("s2").encode(), second)
         self.assertEqual(rule_text("s3").encode(), third)
         self.assertEqual(rule_text("s4").encode(), fourth)
         self.assertEqual(rule_text("s5").encode(), fifth)
+        self.assertEqual(rule_text("s6").encode(), sixth)
         self.assertEqual(rule_text("I").encode(), (RULES / "phase-01.txt").read_bytes())
         refs = ("2", "I.2", "s1.2", "II.2", "s2.2", "III.2", "s3.2", "IV.2", "s4.2",
-                "V.2", "s5.2")
+                "V.2", "s5.2", "VI.2", "s6.2")
         self.assertEqual(rule_text(*refs), "\n".join(rule_text(ref.upper()) for ref in refs))
         for ref in ("S1.0", "S1.13", "S1.2.1", "S1/../core", "S2.0", "S2.13",
-                    "S3.0", "S3.13", "S4.0", "S4.13", "S5.0", "S5.13", "S6"):
+                    "S3.0", "S3.13", "S4.0", "S4.13", "S5.0", "S5.13", "S6.0",
+                    "S6.13", "S7"):
             with self.assertRaises(ValueError):
                 rule_text(ref)
 
@@ -105,7 +111,12 @@ class ScaleBookTests(unittest.TestCase):
         self.check_transfer(c, self.prior_rules(scales=4), 21)
 
     def test_practitioners_require_scale_five_even_after_a_manifest_change(self):
-        self.check_transfer(reed_sky(cosmology=True), RULES, 22)
+        self.check_transfer(reed_sky(cosmology=True), self.prior_rules(scales=5), 22)
+
+    def test_power_requires_scale_six_even_after_a_manifest_change(self):
+        from living_wuxia.reed_race import reed_race
+
+        self.check_transfer(reed_race(), RULES, 23)
 
     def check_transfer(self, c, rules, edition):
         self.assertEqual(json.loads(c.dumps())["format"], f"lw-{edition}")

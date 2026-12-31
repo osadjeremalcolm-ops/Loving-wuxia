@@ -1,0 +1,439 @@
+SCALE REFERENCE VI — CULTIVATION POWER, PHYSICAL CAPABILITIES AND COMBAT SCALE
+
+S6.1  What can this person actually do?
+
+Begin with the achievement of the realm in §3 and Phase VII. Then ask how that achievement lives in this particular practitioner. A ferryman who knows how to accept the weight of a falling passenger, a sabre fighter who can stop a cut a hair from a moving throat and a mason who can feel the first shift inside a pier may all have tempered their bodies. Give each the benefit of the work they have actually done. Let them retain ordinary skills, bad habits, preferences, old injuries and responsibilities as their powers grow.
+
+Use the following comparisons for a healthy, suitably trained practitioner in favourable conditions under the ordinary gravity and local time of the Reed Sky. The first sixteen realms admit useful physical comparisons along a common scale. From Dao Lord onward, identify what ordinary measurements still describe, what the cultivated principle changes and which connection carries the effect. One person's arrival at the end of a road before leaving its beginning can tell you a great deal about their Dao and very little about how quickly they can bend a knee.
+
+Distinguish four kinds of exertion.
+
+Passive abilities remain available through the person's established condition. Body changes, enhanced balance and an enduring tolerance of cold may persist in sleep. A sleeping person still needs a means of recognising danger and responding to it.
+
+Sustained abilities can be maintained over a meaningful interval. Establish the rhythm, surroundings, load, reserves, rotation of effort and breaks. Account for a day's travel differently when the traveller has to protect thirty passengers from the wind.
+
+Combat effort concentrates power into a short exchange or a series of repeated releases. Establish the initial position, what each person can perceive, the first opening, the technique used, the cost of bringing it out and how the person can return to guard. Even a clean success can leave the practitioner poorly placed for the next beat.
+
+Extreme effort draws on exceptional techniques, preparation, favourable terrain, combined forces, an established connection, concentrated expenditure or dangerous overexertion. Decide which of these matters. Give a feat a history that would allow someone else to investigate it. Preserve the damage it dealt to the practitioner, the supports it consumed and any conditions under which it might be repeated.
+
+Read S5 when deciding how many such people a place might support. A census reveals very little about who is present at a particular instant, whom they serve and how much power they have left. Do not promote a stranger merely because the protagonist has improved. Nor should a great master become conveniently clumsy the first time a player tests an established strength.
+
+S6.2  Strength, leverage and deliberate reinforcement
+
+Use kilograms of supported mass at ordinary local gravity. One metric tonne is one thousand kilograms. The first band describes a suitably trained body without an active release. The second assumes a method of reinforcement, sound enough channels, adequate reserves and an outlet that can deliver the necessary power in one effort.
+
+Realm                                        Unassisted lift, kg                 Reinforced lift, kg
+ 1  Body Tempering                                       300–500                               500–800
+ 2  Meridian Opening                                   800–1,500                           2,000–4,000
+ 3  Qi Gathering                                     2,000–5,000                          8,000–15,000
+ 4  Foundation Establishment                        8,000–20,000                        40,000–100,000
+ 5  Inner Seed                                     30,000–80,000                       150,000–500,000
+ 6  Inner World Formation                        100,000–300,000                   1,000,000–3,000,000
+ 7  Inner World Expansion                      400,000–1,000,000                  5,000,000–15,000,000
+ 8  World Core Formation                     2,000,000–5,000,000                 25,000,000–75,000,000
+ 9  World Spirit Awakening                  8,000,000–20,000,000               100,000,000–300,000,000
+10  Law Formation                         30,000,000–100,000,000             500,000,000–2,000,000,000
+11  Domain Formation                     150,000,000–500,000,000          2,000,000,000–10,000,000,000
+12  World Manifestation              1,000,000,000–5,000,000,000        10,000,000,000–100,000,000,000
+13  Heavenly Domain                 5,000,000,000–25,000,000,000     100,000,000,000–1,000,000,000,000
+14  Lesser World                  50,000,000,000–250,000,000,000   1,000,000,000,000–10,000,000,000,000
+15  Greater World              500,000,000,000–5,000,000,000,000   10,000,000,000,000–100,000,000,000,000
+16  World Lord               5,000,000,000,000–50,000,000,000,000   100,000,000,000,000–1,000,000,000,000,000
+
+A Dao Lord might begin from the World Lord comparison or exceed it through a cultivated principle. At Dao Sovereign, Immortal and Transcendent, establish an actual lifting feat for the relevant body. A sovereign who allows the mountain to rest on the reflection of a lake has accomplished something beyond the reach of many strong people. Break the reflection and ask again how much the sovereign's hands alone can hold.
+
+A lift needs a grip, a way of receiving the load and something to press against. An adept capable of supporting a stone bridge may drive both feet through the deck of an ordinary punt. A giant bell has a lip that can crack under concentrated pressure. A child caught beneath the bell may need a gap no wider than a hand. Ask how the adept distributes the force, whether the bell must survive and what will happen when the adept lets go.
+
+For a worked comparison, a Foundation practitioner has demonstrated an unassisted lift of 8,000 kg and a reinforced lift of 40,000 kg. Raising a 30,000 kg lintel requires access to the second method or some other arrangement. A reserve of eight measures with a four-measure outlet can pay a three-measure release. It cannot deliver six measures in one release despite holding enough in total. A seal on the reinforcing function can leave the unassisted lift intact. The keeper may establish a brace, a better purchase or a second person doing part of the work. Check the capacity of the brace and the coordination of the helpers.
+
+A body-refinement specialist can exceed an ordinary band considerably. Give the player a concrete comparison. Perhaps the specialist has carried a cauldron up wet steps every morning for twenty years and can lift it even when the mountain's veins go quiet. The herbalist who lives beside those steps has instead learned a wonderfully delicate control of circulation. Neither accomplishment confers the other. Record exceptional strength where it was earned, identify the body in which it survives and revisit the evidence after injury, transformation or regression.
+
+S6.3  Speed, notice and the time to complete an action
+
+The first speed is suited to a sustained method of movement. The second is a short combat burst across a distance the practitioner can actually cover in that way. The final column is the initial response to a cue already perceived. It excludes the subsequent movement of the defending hand, the opening of a formation, the turning of a blade and the decision to take a different action.
+
+Realm                         Sustained km/h     Burst km/h    Response µs
+ 1  Body Tempering                      12             55          90000
+ 2  Meridian Opening                    22            100          50000
+ 3  Qi Gathering                        36            180          25000
+ 4  Foundation Establishment            80            400          12000
+ 5  Inner Seed                         180            900           5000
+ 6  Inner World Formation              400          2,000           2000
+ 7  Inner World Expansion              900          4,500            800
+ 8  World Core Formation             2,000         10,000            400
+ 9  World Spirit Awakening           4,000         20,000            180
+10  Law Formation                    8,000         40,000             80
+11  Domain Formation                16,000         80,000             40
+12  World Manifestation             36,000        180,000             20
+13  Heavenly Domain                 80,000        400,000              8
+14  Lesser World                   180,000        900,000              4
+15  Greater World                  400,000      2,000,000              2
+16  World Lord                   1,000,000      5,000,000            0.8
+
+One thousand microseconds make one millisecond. One million microseconds make a second. Keep the precision that matters to the action. In narration a loosening thread, a blade arriving before the shout that accompanied it or the little cloud of dust where a foot used to be may convey more than a string of numbers.
+
+At 180 km/h a person covers fifty metres in a second. One metre takes twenty milliseconds. A Qi Gathering practitioner whose first response takes twenty-five milliseconds is five milliseconds late if the only warning is the beginning of that one-metre movement. The same person can have ample time if they saw the opponent change grip a moment earlier. A motion that commits the opponent, an unreliable tell, a deliberate feint, an independently acting guard and a shield already in the right place offer different answers. A defender who never receives a cue cannot make use of a finely measured reaction to it.
+
+For two short approaches to one mark, measure from the earliest usable cue. Give the leader the time between cue and launch plus the leader's actual travel time. Give the responder the initial reaction plus the responder's own travel time. Subtract the second total from the first to find the responder's margin. A positive margin leaves that much time before the leader arrives. A negative one marks lateness. Equal arrival establishes a shared instant. Determine separately whether either party can actually finish the intended action. For simultaneous work charge the elapsed time once.
+
+The comparison assumes constant effective speeds over the established courses. Take acceleration, slippery footing, the room needed to turn, a heavy passenger and braking into account when choosing the courses and effective speeds. A five-metre burst provides no evidence of a five-kilometre sprint. A Dao Lord may follow an expression of their path. A Dao Sovereign may change how two places connect. An Immortal may have a method for crossing hostile cosmic distances. A Transcendent may have passed beyond a particular ordering of departures and arrivals. In each case establish what the opponent can interrupt.
+
+S6.4  Flight and the size of a journey
+
+Use these as developments a suitable art might support. A realm by itself supplies no sword, passenger harness, route, portal, navigator or right of passage.
+
+ 1  Body Tempering             Extraordinary jumps and acrobatics.
+ 2  Meridian Opening           Wall running, accelerated leaps and controlled descents.
+ 3  Qi Gathering               Steps on water or air, brief suspension and assisted flight.
+ 4  Foundation Establishment   Reliable flight on a sword or another suitable artefact.
+ 5  Inner Seed                 Independent flight.
+ 6  Inner World Formation      Sustained personal flight with limited room for passengers.
+ 7  Inner World Expansion      Longer flights, tighter manoeuvres and protection from the elements.
+ 8  World Core Formation       High-altitude, long-distance flight.
+ 9  World Spirit Awakening     Responsive flight, delegated control and defensive manoeuvres.
+10  Law Formation              Travel by a specialised law or an established connection.
+11  Domain Formation           Enhanced movement within manifested authority.
+12  World Manifestation        Travel between features of manifested geography.
+13  Heavenly Domain            Large-scale atmospheric transport and sustained sky routes.
+14  Lesser World               Independent spatial crossings.
+15  Greater World              Interworld travel with substantial populations.
+16  World Lord                 Movement between established territories through a world bond.
+17  Dao Lord                   Travel through the cultivated Dao.
+18  Dao Sovereign              New spatial or conceptual connections.
+19  Immortal Realm             Cosmic travel through hostile regions of existence.
+20  Transcendent Realm         Movement beyond a specifically transcended condition.
+
+Use the distance of the actual route under Phase II and S2–3. An open course over water, a pass through the mountains and an approach beneath a protective array can join the same towns at very different cost. Keep scheduled crossings, fixed travel times, access requirements, carrying capacity and restrictions in force. Use a sustained movement speed where the route actually depends on the traveller's speed. A sword capable of carrying its owner through the air may be unable to keep a passenger breathing at altitude.
+
+From Willowwake to Shell Bell Quay the clear direct flight is twenty kilometres. At the Foundation comparison of eighty kilometres per hour that is fifteen local minutes. If the keeper adds a three-minute delay for the crosswind, the trip consumes eighteen minutes of the relevant travel budget. A sword sustained by a borrowed power lasting only twelve minutes needs another plan. An invitation at a ferry crossing somewhere on the route can require a decision before the flight is complete. Resolve that interruption before declaring an arrival.
+
+For a sense of the whole Reed Sky, take the great circle of about 40,030,174 kilometres in S2.2. Pretend for the moment that a traveller has a perfectly clear route and can fly continuously at the sustained comparison. At 80 km/h the journey takes a little over fifty-seven years of 365 days each. At 400 km/h it takes about eleven years and five months. At 8,000 km/h it takes about 208 days and twelve hours. At 80,000 km/h it takes about twenty days and twenty hours. Even one million kilometres per hour requires about forty hours. Half a great circle takes half the corresponding time.
+
+Now put the world back. Where does the traveller sleep, who can repair the sword and how do they learn whether the next sky road is open? Can the group trust the map of last season's moving islands? A school might spend a fortune securing three dependable crossings because the overland alternative occupies much of a disciple's youth. A world bond or a true spatial crossing can transform this problem. Keep the anchors, activation, throughput, destination, tolls and clocks of that crossing under S1 and Phase VIII.
+
+S6.5  A powerful technique and an exceptional undertaking
+
+Read the first line of each entry as an example of what a powerful suitable technique can accomplish. The exceptional undertaking describes the larger consequence a particular working might achieve under supporting circumstances. The defensive comparison identifies a way someone at the realm might survive. Establish the actual training and the point of application.
+
+ 1  Body Tempering
+    Break timber, doors or masonry. Exceptional undertaking — Collapse a small structure.
+    Defence — Resist falls and blunt force. Ordinary weapons can still wound.
+
+ 2  Meridian Opening
+    Shatter stone, reinforced walls or heavy weapons. Exceptional undertaking — Bring down a substantial building.
+    Defence — Reinforce the body or redirect a blow.
+
+ 3  Qi Gathering
+    Breach a fortified gate or devastate a courtyard. Exceptional undertaking — Destroy a fortified compound.
+    Defence — Coat the body in qi against incoming projectiles.
+
+ 4  Foundation Establishment
+    Demolish buildings or fortifications. Exceptional undertaking — Devastate several streets or a small fortress.
+    Defence — Combine bodily reinforcement with a barrier.
+
+ 5  Inner Seed
+    Destroy substantial fortifications. Exceptional undertaking — Devastate a settlement or large fortress.
+    Defence — Absorb force through a cultivated defensive principle.
+
+ 6  Inner World Formation
+    Devastate a town district or military formation. Exceptional undertaking — Destroy a town or small city.
+    Defence — Redirect or distribute an incoming attack.
+
+ 7  Inner World Expansion
+    Ruin a city or fracture a hill. Exceptional undertaking — Destroy a large city or small mountain.
+    Defence — Use several defensive environments.
+
+ 8  World Core Formation
+    Shatter mountain peaks or extensive fortifications. Exceptional undertaking — Destroy a mountain or devastate a metropolitan region.
+    Defence — Maintain persistent barriers and reconstructive circulation.
+
+ 9  World Spirit Awakening
+    Devastate a mountain valley or large territory. Exceptional undertaking — Destroy multiple mountains or a major mountain region.
+    Defence — Coordinate an independent defensive response.
+
+10  Law Formation
+    Reshape extensive landscapes. Exceptional undertaking — Devastate a province or a regional mountain system.
+    Defence — Defend through a particular cultivated law.
+
+11  Domain Formation
+    Overwhelm an extensive territory through external laws. Exceptional undertaking — Ruin a substantial kingdom.
+    Defence — Change the conditions a hostile technique requires.
+
+12  World Manifestation
+    Manifest mountains, seas or destructive internal phenomena. Exceptional undertaking — Devastate multiple kingdoms or a major geographical region.
+    Defence — Manifest protective terrain and barriers.
+
+13  Heavenly Domain
+    Set a self-sustaining regional catastrophe in motion. Exceptional undertaking — Transform or devastate an enormous continental region.
+    Defence — Keep defensive systems renewing themselves.
+
+14  Lesser World
+    Fracture continental territories through world power. Exceptional undertaking — Destroy smaller continents or destabilise a minor world.
+    Defence — Isolate a catastrophe within an independent world.
+
+15  Greater World
+    Destroy extensive continental systems. Exceptional undertaking — Destroy an independent Lesser World.
+    Defence — Distribute a catastrophe among compatible environments.
+
+16  World Lord
+    Manipulate a world's foundations within established authority. Exceptional undertaking — Destroy, preserve or fundamentally transform a world.
+    Defence — Draw protection from a bonded world.
+
+17  Dao Lord
+    Extend a developed principle across worlds. Exceptional undertaking — Devastate multiple connected worlds or stellar systems.
+    Defence — Protect what the cultivated principle sustains.
+
+18  Dao Sovereign
+    Change fundamental relationships between laws. Exceptional undertaking — Destroy numerous worlds or destabilise a Star Sea.
+    Defence — Transform the laws underlying an attack.
+
+19  Immortal Realm
+    Sustain existence through cosmic destruction. Exceptional undertaking — Devastate or reconstruct universal structures with suitable authority.
+    Defence — Preserve continuity through physical destruction.
+
+20  Transcendent Realm
+    Operate beyond a specific fundamental condition of reality. Exceptional undertaking — Create, destroy or transform realities and potentially entire multiverses.
+    Defence — Outlast an attack that depends on an overcome condition.
+
+A World Core practitioner may fracture the ridge above a road. What happens to the army below depends on the direction of the fall, the shape of the valley, warning, shelter and the response of its officers. A mountain peak shattered over a deserted sea and the same expenditure directed into the hinge of a city gate create very different stories. Distinguish the initial blow, what fails because of it, how the consequences spread and whether anyone can arrest them.
+
+Two opponents at the same realm can threaten each other. Trace the attack through the actual defences. A ward facing the ford might arrest every arrow crossing the water while leaving an opening for sound conducted through a mooring chain. An elder able to renew that ward all night may still need a free hand to release the chain. Work out interception, deflection, absorption, penetration, disruption, injury, lost functions and the cost of renewal where each matters. Keep unused defences available. Avoid charging the same blow twice under two descriptions of the same protection.
+
+At the upper realms ask which foundations are exposed. To unmake an inhabited world, establish the means of reaching the foundations, overcoming resistance, sustaining the change and dealing with its independent inhabitants. A person who can ruin a smaller independent world need not be able to do the same to the Reed Sky. An authority able to rescue a world can face equally severe demands. Preserve the survivors, the lost routes, the damage to supporting realms, the testimony of those who escaped and the consequences for every agreement that depended on that world.
+
+S6.6  Reach, attention and discovery
+
+Keep three distances separate. The first describes a reliable directed technique. The second describes the area within which a suitable spiritual sense can examine a selected subject in detail. The third describes the recognition of an exceptional disturbance under favourable conditions. A range in a column describes different effective limits among practitioners. A technique reaching ten metres will usually work at nine unless its method has a minimum distance.
+
+Realm                          Directed attack            Detailed examination        Exceptional detection
+ 1  Body Tempering             Contact                    By method                  Physical senses
+ 2  Meridian Opening           1–5 m                      3–10 m                     30 m
+ 3  Qi Gathering               10–50 m                    20–100 m                   500 m
+ 4  Foundation Establishment   100–500 m                  200 m–1 km                 5 km
+ 5  Inner Seed                 500 m–2 km                 1–5 km                     25 km
+ 6  Inner World Formation      2–10 km                    5–20 km                    100 km
+ 7  Inner World Expansion      10–50 km                   20–100 km                  500 km
+ 8  World Core Formation       50–200 km                  100–500 km                 2,500 km
+ 9  World Spirit Awakening     200–1,000 km               500–2,000 km               By evidence
+10  Law Formation              2,000–10,000 km            2,000–10,000 km            250,000 km
+11  Domain Formation           5,000–20,000 km            10,000–50,000 km           250,000 km
+12  World Manifestation        20,000–100,000 km          50,000–200,000 km          1,000,000 km
+13  Heavenly Domain            100,000–500,000 km         200,000–1,000,000 km       5,000,000 km
+14  Lesser World               500,000–2,000,000 km       1,000,000–5,000,000 km     World disturbances
+15  Greater World              2,000,000–10,000,000 km    5,000,000–20,000,000 km    Between worlds
+
+At Body Tempering, use exceptional physical awareness within the actual limits of the senses. At World Spirit Awakening establish how far this particular spirit can distinguish a major disturbance. A spirit that listens to water may notice the breach of a distant dam across its tributaries and miss the silent removal of a stone immediately behind it. Preserve the limits already demonstrated. Record a measured outer distance if the campaign establishes one.
+
+A World Lord can act across a world through established connections, examine the bonded world and recognise disturbances in connected worlds. Determine the nature and attention of the bond. A Dao Lord can reach multiple worlds, examine relevant expressions of the Dao and recognise disruptions among world clusters. A Dao Sovereign may act through cosmological connections, examine governing principles and sense disruptions across a Star Sea or beyond. An Immortal's cosmic reach and individual means of perception can include phenomena within and between universes. A Transcendent may have access across applicable realities. For each of these record the mechanism, which places it reaches and what prevents its use.
+
+Separate a report of disturbance from knowledge of its cause. A search can narrow to a direction, a stretch of river, an unfamiliar resonance or a known formation that has fallen silent. A second search may reveal a person. Recognition requires prior acquaintance, an identifying sign or other evidence. A name, technique, motive and true allegiance can each require further investigation. Establish who was looking, what distracted them, how concealment worked and whether someone noticed the examination in return.
+
+At Willowwake, the distance to White Ox Landing is six hundred metres. A Foundation practitioner with five kilometres of exceptional detection, two hundred metres of detailed perception and a hundred metres of directed reach may sense a great release across the river and still need a boat, a closer viewpoint or a messenger. One with a kilometre of detailed perception may examine the landing yet have no reliable means of striking it. A formed screen could disguise the sound as a temple bell. A false account might put the person responsible in an entirely different town. Record what each witness received in the knowledge system. Leave the private ground truth alone.
+
+S6.7  Fields, domains and the territory a law can hold
+
+A field projected before Domain Formation can be a protective circulation, a formation tied to posts, a patch of manifested weather or the influence of a cultivated relationship. Give it the properties established by its method. Law Formation establishes a genuine law. Domain Formation brings a personal law to bear on external territory. A field with a measurable radius at Foundation Establishment does not by itself establish either achievement.
+
+Use approximate radii for a compact field and for an extended influence supported by preparation. An extended influence might depend on days of work, boundary stones, maintainers, a circuit of shrines, subsidiary formations or a natural feature carrying an effect. Record the supports and the consequences of losing them.
+
+Realm                          Concentrated field             Extended prepared influence
+ 4  Foundation Establishment   5–30 m                         100–500 m
+ 5  Inner Seed                 20–100 m                       1–5 km
+ 6  Inner World Formation      100–500 m                      5–20 km
+ 7  Inner World Expansion      500 m–2 km                     20–100 km
+ 8  World Core Formation       1–10 km                        100–500 km
+ 9  World Spirit Awakening     5–50 km                        500–2,000 km
+10  Law Formation              10–100 km                      2,000–10,000 km
+11  Domain Formation           50–500 km                      10,000–50,000 km
+12  World Manifestation        200–2,000 km                   50,000–200,000 km
+13  Heavenly Domain            1,000–10,000 km                200,000–2,000,000 km
+14  Lesser World               5,000–50,000 km                Continental territories
+15  Greater World              20,000–200,000 km              Several continents
+16  World Lord                 By method                      Entire bonded world
+17  Dao Lord                   Several worlds                 By the cultivated Dao
+18  Dao Sovereign              World clusters and creations   Cosmic territories
+19  Immortal Realm             Potentially a universe         Universes where supported
+20  Transcendent Realm         Independent realities          Multiple realities or beyond
+
+For the highest realms, a named world, a network of relationships or the extent of a creation can be a better description than a radius. Scope and intensity can differ greatly. A bell may ring in every market in three worlds and still be unable to break a teacup in any one of them.
+
+Begin with the geometry of the technique. A six-metre circle centred four metres from the caster reaches ten metres on the far side. A five-metre limit would include only part of it. If only the near edge of a boat needs shelter, say which edge and why that helps. If the whole crew must be sheltered, do not apply full protection because the mast was in range. For a level circular patch use pi times the squared radius as the nominal area. Doubling the radius then quadruples the area. Follow the actual lay of the ground for steep cliffs, tunnels, islands, layers and planetary distances. Two points directly above each other on the surface chart can be separated by a fortress floor and a kilometre of rock.
+
+At Body Tempering the immediate questions concern footing, balance and the surroundings within reach. Meridian Opening can transmit force along a surface or chosen path. Qi Gathering can affect nearby objects and elements. Foundation Establishment supports controlled external influence. Inner Seed establishes a persistent internal relationship. An Inner World can develop real space, interconnected environments, extensive systems and eventually a spirit able to make independent responses. Determine how any of these can reach outside. A lake created inside its owner's world cannot flood the street until something connects the two.
+
+World Manifestation brings actual features of the Inner World into external play. Heavenly Domain can sustain an external environment that renews itself. Lesser World supports a world of its own. Greater World coordinates multiple environments and laws. World Lord, Dao Lord and Dao Sovereign can act respectively through the bond of a world, a principle expressed across realities and the creation of new governing relationships. Immortal continuity and a Transcendent's particular freedom need their own established terms.
+
+When fields overlap, name the contested effect. One practitioner wants rain to fall. The other forbids anything crossing a roof without permission. The rain may fall on every road in town while the sickroom remains dry. Ask what happens at a broken tile and whether a person beneath it can invite the rain in. Follow the workings, supports, actual laws and rulings of Phase IX. Retain unopposed effects and decide who has to pay for the contest.
+
+S6.8  Reserves, output and the length of a fight
+
+Use four independent questions. How much can the practitioner hold? How much can be released through the usable outlet at one time? What does this particular technique cost them? How much can they recover in the time available, from a source that still works under these conditions?
+
+For three practitioners of the same realm using personal measures of a comparable reserve, consider the following examples.
+
+Practice                 Capacity     Output per release     Cost per ordinary use     Recovery per minute
+Endurance                   2,000                     80                        40                      12
+Explosive                     800                    300                        60                       5
+Control                     1,200                    120                        20                      10
+
+With a full reserve and no recovery the first can make fifty ordinary releases. The second can make thirteen and retain twenty measures. The third can make sixty. Only the second can deliver a single release requiring two hundred measures of output. The third can cover twenty measures every two minutes while the stated recovery holds. Establish how often a person can actually use the technique and whether the required recovery remains possible during the exchange.
+
+For steady exertion, apply simultaneous demand and restoration to the same interval. If the first practitioner maintains a continuous draw equivalent to forty per minute and restores twelve in the same minute, the net loss is twenty-eight. A full store covers seventy-one and three-sevenths minutes at that pace. If a blow cuts the connection after ten minutes, 1,720 remain. With no restoration these support another forty-three minutes of the same draw. A single expensive release still needs its full immediate cost and a suitable outlet. An average over a long period cannot finance a release the practitioner cannot make now.
+
+Compare intense work with prolonged engagement including manoeuvring, periods of lower demand, defensive positions, rotation, attempts to regain supplies and changes in the battlefield. Give both participants their own actual circumstances.
+
+Realm                          Intense combat                          Prolonged engagement
+ 1  Body Tempering             5–15 minutes                            30 minutes–2 hours
+ 2  Meridian Opening           10–30 minutes                           1–4 hours
+ 3  Qi Gathering               20–60 minutes                           2–8 hours
+ 4  Foundation Establishment   1–3 hours                               6–24 hours
+ 5  Inner Seed                 2–5 hours                               12 hours–2 days
+ 6  Inner World Formation      3–8 hours                               1–4 days
+ 7  Inner World Expansion      6–16 hours                              2–7 days
+ 8  World Core Formation       12–36 hours                             4–14 days
+ 9  World Spirit Awakening     1–3 days                                1–4 weeks
+10  Law Formation              2–5 days                                2–8 weeks
+11  Domain Formation           3–10 days                               1–3 months
+12  World Manifestation        1–3 weeks                               2–6 months
+13  Heavenly Domain            2–8 weeks                               6 months–2 years
+14  Lesser World               1–6 months                              Years
+15  Greater World              3–12 months                             Years to decades
+16  World Lord                 Years under favourable conditions       Decades to centuries
+17  Dao Lord                   Dependent on Dao renewal                Centuries to millennia
+18  Dao Sovereign              Dependent on established laws           Millennia or longer
+19  Immortal Realm             Dependent on continuity and renewal     Entire historical ages
+20  Transcendent Realm         Individually established                Potentially beyond ordinary time
+
+These are comparative durations under favourable conditions. The opening exchange can end a duel. A hard pursuit can last longer than the tables suggest if both parties find ways to rest and return. A fight on the scale of centuries can contain entire childhoods, migrations, treaties and changes of allegiance in the territories affected. Ask what the combatants were doing for those years and whose lives would have changed during them.
+
+Use the duration of the relevant local cycle. A Qi Gathering practitioner with a capacity of one hundred measures uses five per local minute at a steady pace that would exhaust the full store in twenty minutes. Beginning with fifty leaves ten minutes under those conditions. With a local clock running twice as fast as the reference clock, five reference minutes pass. If an ally supplies a required function for only three reference minutes, pause after six local minutes with twenty measures left. Reassess at that instant. During a simultaneous defence or joint exertion advance the common clock once. Preserve the state of each participant separately.
+
+S6.9  Regeneration, injury and the possibility of return
+
+Use the following developments when identifying what a restorative art might actually reach. Establish the pattern, resources, time, cooperation and surviving means of renewal before resolving the result.
+
+ 1  Body Tempering             Rapid recovery from ordinary fatigue and minor damage.
+ 2  Meridian Opening           Improved circulation accelerates muscle and tissue recovery.
+ 3  Qi Gathering               Wound stabilisation and qi-assisted healing.
+ 4  Foundation Establishment   Significant tissue repair and restored circulation.
+ 5  Inner Seed                 Preservation of bodily patterns and specialised reconstruction.
+ 6  Inner World Formation      Restorative properties of an internal environment.
+ 7  Inner World Expansion      Regeneration through multiple spiritual and biological cycles.
+ 8  World Core Formation       Reconstruction of damaged channels and severe injuries through intact patterns.
+ 9  World Spirit Awakening     Independently coordinated healing, including during unconsciousness.
+10  Law Formation              Specialised regenerative laws.
+11  Domain Formation           Sustained external and internal restorative environments.
+12  World Manifestation        Manifestation of healing environments and reconstruction of extensive bodily damage.
+13  Heavenly Domain            Self-renewing regenerative systems.
+14  Lesser World               Rebuilding severely damaged bodies through independent world support.
+15  Greater World              Multiple persistent means of reconstruction.
+16  World Lord                 Reconstruction of physical existence through a surviving world bond.
+17  Dao Lord                   Preservation or reconstruction through the cultivated Dao.
+18  Dao Sovereign              Extraordinary renewal and continuity.
+19  Immortal Realm             Return through an established means of surviving physical destruction.
+20  Transcendent Realm         Existence beyond particular survival conditions.
+
+For the loss of a limb, practitioners at Body Tempering, Meridian Opening and Qi Gathering generally need extraordinary assistance, a specialised art, medicine or an unusual constitution to restore it. A dedicated method at Foundation Establishment or Inner Seed may achieve reconstruction through substantial resources and extended treatment. Inner World Formation and Expansion can provide independent regeneration of major physical losses where the internal environment has a compatible restorative function. World Core Formation and World Spirit Awakening make the reconstruction of missing limbs increasingly accessible. At Law Formation and beyond, rebuilding can be exceptionally quick where a suitable pattern and enough power survive.
+
+Record precisely what returned. A new arm may have ordinary strength and sensation while lacking the cultivated channels, the pact mark on the old wrist and the sensitivity to the tension of a silk thread. A second practitioner may recover the channels first and use a sleeve of water as a working hand. A third may prefer an artificial limb made by the companion who carried them home. Let the person decide how to live with a loss.
+
+A shattered meridian, a fractured foundation, lost memory, injury to the soul, a damaged Inner Seed, a collapsed Inner World, a corrupted World Core, an injured World Spirit, a broken fundamental law, a severed Dao connection and the destruction of an anchor of existence can all remain serious at high realms. An arm may return in seconds while restoration of the foundation takes centuries. Some losses persist. Preserve a lost technique until something actually restores it. A filled reservoir is evidence about the reservoir.
+
+For renewal through an Inner World, follow what power is taken from that world, what inhabitants experience, who directs the work and what can continue if the owner loses consciousness. For survival after bodily destruction, use the continuity and soul rules already established in the campaign. Determine whether the same person remains, which memories and obligations survive, what can interrupt the return and whether an apparent second self has an independent will. A powerful name on a gravestone proves very little on its own.
+
+S6.10  Minor stages, specialists and contests across realms
+
+Many schools describe Early, Middle, Late and Peak development within a realm. Newly advanced describes the unsettled entry into that realm. Different faculties can mature at different rates. Use the following percentages to compare a particular demonstrated capability with a suitable reference for that capability.
+
+Newly advanced                      40% to 65%
+Early                               60% to 85%
+Middle                              85% to 120%
+Late                               120% to 180%
+Peak                               180% to 300%
+Exceptional specialist             Potentially considerably higher
+
+The overlaps are deliberate. On a three-hundred-kilogram lifting comparison, Peak suggests 540 to 900 kg for that particular quality. An exceptional body specialist may exceed that. The same person may still have a very small reserve and be learning to recognise an external current. Apply a comparison once. A measured personal result already reflects the person who produced it. Faster response means less delay, so an increase in capability should never blindly increase the number of microseconds a practitioner needs.
+
+Use the following guidance when a contest turns on a disadvantage in cultivation. Consider the minor comparison inside the same realm. Across a major crossing begin with the qualitative difference and then look at the actual maturity on both sides. Avoid awarding the same difference again for every term in an opposed judgement.
+
+Same minor stage. Experience, technique, compatibility, equipment and present condition can be decisive. Who has fought on this ground before? Who recognises the school of the opening cut? Who needs to keep a hand free for something else?
+
+One minor stage. A meaningful advantage can commonly be overcome by a better entry, a counter, control of the distance, a rested body or a more appropriate tool.
+
+Two minor stages. Treat the disadvantage as considerable. Identify what the weaker party can actually contest and which exchange would favour the opponent.
+
+Three minor stages. An outstanding practitioner can do it. Establish the particular excellence and whether they can bring it to bear before the stronger practitioner changes the conditions.
+
+One major realm. A serious disadvantage calls for a credible exceptional advantage. A Peak Body Tempering expert defeating someone newly advanced into Meridian Opening is quite believable if the latter cannot keep the return steady when thrown. A Peak Foundation practitioner defeating an Inner Seed cultivator may have achieved something remarkable. Find out what the seed continued to supply and how that advantage was answered.
+
+Two major realms. An outright victory is extraordinary. Look for substantial counters, preparation or unusual circumstances. A trapped route, a condition the stronger party must maintain and a rare art designed to exploit that condition can all matter. Give the opponent the opportunity to recognise and address the trap.
+
+Three major realms. A direct victory is extremely rare. It depends on exceptional outside advantages or a vulnerability that reaches through the difference in capability. A Law Formation practitioner facing a Heavenly Domain by ordinary force has to account for an environment that can keep renewing itself. Stilling the rain once can mean the practitioner has won a breath. What prevents it from starting again?
+
+Four or more major realms. A direct victory is exceptionally implausible without a specific means of overcoming the difference. Follow the actual means. An old covenant may require the elder to answer a question truthfully. It gives the questioner no protection from a falling mountain. If a lower practitioner has learned to use the covenant to end the siege, give them credit for that achievement.
+
+Establish the objective before calling for any contest. Cutting a captive loose, delaying an envoy until the third bell, surviving one sword stroke, learning how a formation renews and defeating its owner can have very different prospects. For an impossible approach explain the limitation through what is apparent in the scene. Where a real uncertainty remains, use the existing ruling procedure, declare the stake and record what the result changes. Reserve consequential decisions for the player. Rivals can also retreat, negotiate, expend a treasured resource, call for help or learn.
+
+S6.11  Twenty expressions of the Dao of Crossing
+
+Follow one possible life to see how an art can change its nature. Preserve the questions along the way. Another ferryman with the same root could develop a very different Dao.
+
+1. Body Tempering. A child learns to plant a bare foot on the wet gunwale and take a passenger's weight without tipping the boat. Years later the stance holds even when the child sleeps on a moving deck.
+
+2. Meridian Opening. The ferryman guides the shock of a wave from the pole through the back and out through the rear foot. A broken plank beneath that foot can still send both hands into the water.
+
+3. Qi Gathering. A gathered current carries the ferryman along the reed tops for several steps. Each change of direction costs more than going straight. A frightened passenger can disturb the rhythm.
+
+4. Foundation Establishment. The wake holds together beneath the ferryman's feet. A pole laid across it can carry a second person. The ferryman learns to turn upstream while bearing the weight of a stranger.
+
+5. Inner Seed. A small relationship between departure and arrival persists inside the ferryman after the water is gone. On a dry hill the ferryman can still feel the distant pull of the landing.
+
+6. Inner World Formation. A river flows inside. The first two banks are made from remembered mud, and the ferryman can draw a current even in the desert. A drought within has consequences outside.
+
+7. Inner World Expansion. Tributaries, marshes and lakes appear. The ferryman can let a pursuer pass into a backwater while a companion follows a faster channel. A neglected tributary silts up.
+
+8. World Core Formation. A central tide holds the whole watershed together. Releasing its force through the ferryman's pole can break a mountain pass. The inhabitants upstream know exactly what time the pole was used.
+
+9. World Spirit Awakening. The river begins choosing whom to rescue. While the ferryman lies unconscious, a small boat full of children arrives on a bank the ferryman has never visited. Let the river explain itself if it wishes.
+
+10. Law Formation. The ferryman establishes that a true departure retains a relationship with its destination. A torn ticket can lead back to a vanished shore. A person who lied about their destination raises a difficult question.
+
+11. Domain Formation. Within the ferry grounds every path crossing a strip of wet earth can emerge at a different landing. A challenger who has learned the tide marks can still choose where to set a foot.
+
+12. World Manifestation. The inner river appears across a mountain, a battlefield and the streets of a city. Boats can enter. The ferryman now has to account for what the water carries away when the river withdraws.
+
+13. Heavenly Domain. Rain, springs and a rising heavenly river renew the crossing in the ferryman's absence. Local families take up the poles. Who taught them the toll, and who has the right to change it?
+
+14. Lesser World. The river country can sustain its own waterways, weather and inhabitants. It has ferries that have never served the founder. A council refuses to open its busiest harbour to a war fleet.
+
+15. Greater World. Waterways connect incompatible climates and civilisations. One harbour serves people who breathe ice. Another serves spirits who travel as songs. A crossing must preserve the passengers and the conditions of both shores.
+
+16. World Lord. The ferryman can govern departures, passage and arrival throughout a bonded world. Closing every crossing might stop an invasion and keep a hundred million ordinary people from returning home.
+
+17. Dao Lord. Wherever the principle of crossing has an established expression, the ferryman may find a path between worlds. A people who understand travel as an exchange of memories teach the ferryman something the original river never could.
+
+18. Dao Sovereign. A relationship can be created between shores that have never belonged to the same existence. The first crossing establishes a precedent. The people on the far side have their own ideas about the second.
+
+19. Immortal Realm. The ferryman preserves continuity through the act of crossing when the ordinary body and both old banks are gone. Establish what carries the passage, what can end it and who will recognise the person who arrives.
+
+20. Transcendent Realm. At the ending of one reality the ferryman can carry travellers into the beginning of another. Decide which condition has been overcome, what the passengers can bring, whether the new shore can receive them and whose decision it is to board. When the first passenger steps down, the ferryman still knows how to receive their weight.
+
+S6.12  First knot on the red reed
+
+At six in the morning a trough divides two lanes in Willowwake's low practice yard. Wen and Fei each hold a ribbon. Judge Qiu has accepted the terms. First clean knot on the red reed wins. Neither entrant may strike the other. Wen will lead. Fei may anticipate. There are five metres of open ground on Wen's side. Fei can run two metres on dry planks around the end of the trough or take a single metre straight across a loose bamboo float.
+
+The yellow thread tied around Wen's heel has lifted fractionally early in every practice start. Wen sees where Fei is looking.
+
+“You keep looking at my heel. Shall I twitch it?”
+
+Pause here. Let the player answer. Keep the exact measurements with the keeper unless Fei has reason to know them. A teacher might have used a slow mirror to measure the starts. Fei may remember the lift of the thread far better than its duration.
+
+Wen has reached Qi Gathering and has demonstrated a five-metre burst at 180 km/h. The course takes one hundred milliseconds. The release costs two of six measures of qi. Fei is at Meridian Opening. The initial response takes fifty milliseconds. At a demonstrated 100 km/h the two dry metres take another seventy-two milliseconds. If Fei waits for the launch and takes the planks, Wen reaches the reed twenty-two milliseconds earlier. Measure the time through the later arrival if both complete their courses.
+
+If Fei commits to the rising thread, first decide whether it signalled a real launch. In one continuation the mirror confirms that it rose thirty milliseconds before Wen sprang. Fei reaches the reed 122 milliseconds after the cue. Wen reaches it at 130. Fei has eight milliseconds in hand, dry footing and three of four measures of stamina. The same move against a feint could leave Fei committed to the wrong moment. Wen can learn what Fei watched.
+
+If Fei waits for the real launch and pins the float with a current through the ankle, the one metre takes thirty-six milliseconds after the reaction. Fei arrives at eighty-six milliseconds with fourteen to spare. Three measures of stamina went into pinning the bamboo. Only one remains, and the float is rolling back up. An injury that prevents balance, a seal on the ankle return or insufficient strength can remove this option before either person spends anything.
+
+Record one exchange for the rush, one interval of elapsed time and the actual costs to both people. Preserve the place of the judge, the agreed terms, the last words and the particular evidence available to Fei. If an earlier bell, a withdrawal or a change at the yard interrupts the attempt, stop at the relevant point and reassess. The two illustrated continuations leave the knot untied.
+
+Wen's ribbon comes level with yours. The reed bows between your hands. What do you do with the free end?
