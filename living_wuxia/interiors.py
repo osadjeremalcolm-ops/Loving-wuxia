@@ -237,6 +237,8 @@ class Interiors:
             raise ValueError("record distinct fates and the effects of destruction")
         if self._session.people.bodies_in(world):
             raise ValueError("resolve living bodies in the world before its loss")
+        if self._session.souls.in_world(world):
+            raise ValueError("resolve any departing or sheltered souls before loss")
         entry = self._entry(world, "destroy", "Irreversible loss", reason, host="",
                             status="destroyed", survivors=survivors, losses=losses,
                             effects=effects)

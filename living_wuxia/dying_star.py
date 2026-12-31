@@ -179,7 +179,12 @@ def shatter(c: Chronicle, who: str) -> None:
                      "Scattered on the crust.", "Ring an intact bell for three minutes.",
                      return_after=3)
     if not any(c.reserves.get(who, k).amount >= 1 for k in supports):
-        c.people.set_state(who, "ended", reason="No original substance survives the blow.")
+        cause = "No original substance survives the blow."
+        trace = c.souls.trace_for(who)
+        if trace is None:
+            c.people.set_state(who, "ended", reason=cause)
+        else:
+            c.souls.die(trace, cause=cause, remains="No intact means of reconstruction.")
         return
     c.forms.assume(who, form, costs={}, duration=0, reason="The body breaks.", forced=True)
     c.people.set_state(who, "dormant", reason="Only the means of return remains.")
