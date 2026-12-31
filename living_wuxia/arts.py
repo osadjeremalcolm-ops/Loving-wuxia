@@ -228,6 +228,7 @@ class Arts:
                     or not all(self._participating(partner) for partner in partners)):
                 missing.append(a.compact)
         if a.conduit:
+            missing.extend(c.inner_worlds.missing(key))
             trip = c.gates.preview(a.conduit, "power")
             if (c.gates.get(a.conduit).destination != site or trip is None
                     or trip.entry != c.now):
@@ -323,7 +324,8 @@ class Arts:
         for key in tuple(self._standing):
             work = self._works[key]
             gate = self.ability(work.ability).conduit
-            if (gate and not self._session.gates._active(gate)
+            if (gate and (not self._session.gates._active(gate)
+                          or self._session.inner_worlds.missing(work.ability))
                     and self._live(key, check_conduit=False)):
                 self._finish(key, reason)
 

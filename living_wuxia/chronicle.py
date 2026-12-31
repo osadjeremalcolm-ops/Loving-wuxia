@@ -39,6 +39,7 @@ from .households import Households
 from .hunts import Hunts
 from .institutions import Institutions
 from .interiors import Interiors
+from .inner_worlds import InnerWorlds
 from .intervals import Intervals
 from .justice import Justice
 from .karma import Karma
@@ -83,7 +84,7 @@ from .wilds import Wilds
 from .workshops import Workshops
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 24)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 25)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -163,6 +164,7 @@ class Chronicle:
         self.gates = Gates(self)
         self.harvest = Harvest(self)
         self.interiors = Interiors(self)
+        self.inner_worlds = InnerWorlds(self)
         self.cosmos = Cosmos(self)
         self.surface = Surface(self)
         self.regions = Regions(self)
@@ -284,6 +286,7 @@ class Chronicle:
             "population": (21, self.population),
             "practitioners": (22, self.practitioners),
             "power": (23, self.power),
+            "inner": (24, self.inner_worlds),
         }
 
     @property

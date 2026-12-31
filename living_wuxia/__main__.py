@@ -64,6 +64,8 @@ from .green_stones import green_stones
 from .hanging_lake import hanging_lake
 from .heron_register import heron_register
 from .hush_reed import hush_reed
+from .inner_scale import (INHABITED_TOTAL, INNER_RESIDENTS, PRIMARY_TOTAL, PRIMARY_WORLDS,
+                          inner_scale)
 from .inner_scenes import funeral_embassy, ordinary_light, red_flakes, winter_sun
 from .kiln import kiln_yard
 from .kiln_heights import kiln_heights
@@ -879,6 +881,41 @@ def show_power_row(rank, view, *, combined=False):
                 print(" ", area.guidance)
 
 
+def show_worlds(kind):
+    if kind == "people":
+        print("Reed Sky · opening estimates for primary Inner Worlds")
+        print("Interior residents are counted separately. Additional and nested worlds are excluded.")
+        for band in PRIMARY_WORLDS:
+            name = realm(band.rank).name
+            if band.rank == 16:
+                name += " and above"
+            print(f"{band.rank} · {name}")
+            print(f"  {band.primary:,} primary · {band.inhabited:,} permanently inhabited"
+                  f" · {band.share.numerator:,} in {band.share.denominator:,}")
+            print(f"  {band.mean_residents:,} residents per inhabited world on average"
+                  f" · {band.residents:,} residents")
+        print(f"Total · {PRIMARY_TOTAL:,} primary · {INHABITED_TOTAL:,} permanently inhabited"
+              f" · {INNER_RESIDENTS:,} residents")
+        return
+
+    print("Inner Worlds · comparisons only · local time per unit of outside time")
+    for item in REALMS if kind == "scale" else (realm(int(kind)),):
+        row = inner_scale(item.rank)
+        print(f"{item.rank} · {item.name}")
+        if row.area_km2:
+            low, high = row.area_km2
+            start = f"{int(low * 1_000_000):,} m²" if low < 1 else f"{int(low):,}"
+            slow, fast = row.ordinary_rate
+            ordinary = f"{slow:,}" if slow == fast else f"{slow:,}–{fast:,}"
+            print(f"  Area {start}–{int(high):,} km² · ordinary {ordinary}×"
+                  f" · exceptional {row.exceptional_rate:,}×")
+        if row.residents:
+            low, high = row.residents
+            beyond = "+" if item.rank == 16 else ""
+            print(f"  Intelligent residents · {low:,}–{high:,}{beyond}")
+        print(" ", row.guidance)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
@@ -895,6 +932,10 @@ def main() -> None:
     examples.add_argument("--power", choices=("reed", "scale", "reach", "endurance", "authority",
                                             *(str(item.rank) for item in REALMS)),
                           nargs="?", const="reed", help="play the red reed spar or inspect a realm from 1 to 20")
+    examples.add_argument("--worlds", choices=("harvest", "scale", "people",
+                                              *(str(item.rank) for item in REALMS)),
+                          nargs="?", const="harvest",
+                          help="play Six Harvests or inspect Inner Worlds by scale, people or rank")
     examples.add_argument("--geography", action="store_true",
                           help="compare routes and preview a spirit vein in the Reed Sky")
     demos = {"kiln": kiln_demo, "valleys": valleys_demo, "census": census_demo}
@@ -934,13 +975,13 @@ def main() -> None:
     examples.add_argument("--balance", choices=_BALANCE, nargs="?", const="willow",
                           help="open a Phase XVII scene (defaults to the north flag yard)")
     examples.add_argument("--rules", nargs="+", metavar="REF",
-                          help="print all, index, core, a chapter, a scale (S1 to S6) or sections")
+                          help="print all, index, core, a chapter, a scale (S1 to S7) or sections")
     examples.add_argument("--odds", type=int, metavar="THRESHOLD",
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
                           help="inspect a journal or a verified handover directory")
     parser.add_argument("--through", type=int, metavar="EDITION",
-                        help="last handover chapter, 17 before scales, 18 to 23 for scales I to VI")
+                        help="last handover chapter, 17 before scales, 18 to 24 for scales I to VII")
     views = parser.add_mutually_exclusive_group()
     views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
@@ -973,7 +1014,8 @@ def main() -> None:
         parser.error("choose a saved point with --resume FILE")
     if (args.rules or args.odds is not None or args.cosmos == "scale" or args.surface == "scale"
             or args.terrain not in (None, "sail") or args.population not in (None, "fair")
-            or args.cultivators not in (None, "lamps") or args.power not in (None, "reed")):
+            or args.cultivators not in (None, "lamps") or args.power not in (None, "reed")
+            or args.worlds not in (None, "harvest")):
         if args.save:
             parser.error("a reference lookup has no session to save")
         if args.cosmos == "scale":
@@ -988,6 +1030,8 @@ def main() -> None:
             show_cultivators(args.cultivators)
         elif args.power:
             show_power(args.power)
+        elif args.worlds:
+            show_worlds(args.worlds)
         elif args.rules:
             try:
                 print(rule_text(*args.rules), end="")
@@ -1010,7 +1054,11 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.power == "reed":
+    if args.worlds == "harvest":
+        from .six_harvests import six_harvests
+        session = six_harvests()
+        print(session.scenes.inspect())
+    elif args.power == "reed":
         session = reed_race()
         print(session.scenes.inspect())
     elif args.cultivators == "lamps":
