@@ -278,10 +278,15 @@ class Atlas:
 
     def locate(self, actor: str, place: str, *, reason: str) -> None:
         actor, reason = label(actor), label(reason)
-        self._session.people._check_body(actor)
-        self.place(place)
-        self._positions[actor] = place
+        self._locate(actor, place)
         self._log("locate", actor, place, reason)
+
+    def _locate(self, actor: str, place: str) -> None:
+        """Update the position within a location or passage event."""
+        self._session.people._check_body(actor)
+        if not self._session.interiors.active(self.place(place).world):
+            raise ValueError("cannot place a body in a destroyed world")
+        self._positions[actor] = place
 
     def position(self, actor: str) -> str:
         return self._positions[actor]

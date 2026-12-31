@@ -4,7 +4,7 @@ A text RPG about martial lives in a world of cultivation. The game master invent
 
 ## Rules
 
-Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt) and [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
+Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt), [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt) and [Phase VIII on Inner Worlds, civilisations and interaction between worlds](rules/phase-08.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
 
 ## Run the examples
 
@@ -34,6 +34,14 @@ python3 -m living_wuxia --progression lamps
 python3 -m living_wuxia --progression sleep
 python3 -m living_wuxia --progression islands
 python3 -m living_wuxia --progression shelter
+python3 -m living_wuxia --inner stones
+python3 -m living_wuxia --inner pears
+python3 -m living_wuxia --inner moth
+python3 -m living_wuxia --inner vale
+python3 -m living_wuxia --inner flakes
+python3 -m living_wuxia --inner embassy
+python3 -m living_wuxia --inner winter
+python3 -m living_wuxia --inner light
 python3 -m living_wuxia --realm 8
 python3 -m unittest discover -s tests
 ```
@@ -217,10 +225,27 @@ Use `python3 -m living_wuxia --realm 8` to look up World Core Formation. Any ran
 
 Use the training record for work completed and outstanding difficulties. Establish a crossing from what the person can sustain. A temporary seal, impaired structure and genuine loss have different histories. A new lifespan estimate counts the years already lived.
 
+## Phase VIII · Inner Worlds
+
+The [Phase VIII guide](docs/phase-08.md) follows life on both sides of a boundary. Start with one of these eight independent openings. Each prints a single perspective. The guide contains private explanations, alternative histories and examples for continuing a session.
+
+| Opening | Decision |
+|---|---|
+| `--inner stones` | Five quiet evenings remain. Can a millwright make seven pieces of jade sing? |
+| `--inner pears` | Bei promised twenty-four baskets. Only eighteen can leave fresh. |
+| `--inner moth` | Wu Shun is waiting at the quay. The book opens in two inner days. |
+| `--inner vale` | A painter receives an invitation to bring a ferry stitched on her sleeve to the coast. |
+| `--inner flakes` | A warning of uncertain meaning appears on a blade in the middle of a ceremonial bout. |
+| `--inner embassy` | A courier carries gifts, an envoy proposes a border and the tortoise bearing the gate wants to go home. |
+| `--inner winter` | Three generations of farmers have prepared for an alchemist's second withdrawal. |
+| `--inner light` | For the first time in ten festivals the reflection in a tea bowl turns green. |
+
+`interiors` keeps dated changes to a world and its local conditions. `gates` applies directed crossings to existing schedules and attention. `harvest` follows a picking through division, storage, loss and delivery. `discoveries` records who learned a method, what it requires and what survived a trial elsewhere. Changes of host, realm, government and knowledge each need their own evidence.
+
 ## Preserve a session
 
 The private JSON journal contains all established facts, changes and accounts. The keeper can inspect any of them. Give a player only the appropriate account text. The observer view is a storytelling aid in trusted code. Access control remains the host’s responsibility. Use a neutral subject name for reports. Give later facts new keys to preserve earlier events.
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all seven journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, and `lw-7` with training, advancement or longevity records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all eight journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, and `lw-8` with interior, gate, harvest or discovery records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.

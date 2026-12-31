@@ -10,7 +10,10 @@ from .empty_oar import empty_oar
 from .examples import reed_sky
 from .furnace import last_coals
 from .geography import Claim, Environment
+from .green_stones import green_stones
+from .inner_scenes import funeral_embassy, ordinary_light, red_flakes, winter_sun
 from .kiln import kiln_yard
+from .moon_pears import moon_pears
 from .oar_house import oar_house
 from .opera_mask import opera_mask
 from .panels import glazed_panels
@@ -18,9 +21,11 @@ from .quiet_hills import quiet_hills
 from .realms import REALMS, realm
 from .renewal import last_shelter, long_night, three_islands
 from .routes import Passage
+from .seasons import white_moth
 from .seven_poles import seven_poles
 from .singing_clay import singing_clay
 from .south_wall import hundred_lamps, south_wall
+from .split_fruit import split_fruit
 from .summer import little_summer
 from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
@@ -289,8 +294,27 @@ _CROSSINGS = {
 }
 
 
+_INTERIORS = {
+    "stones": (green_stones, "owner", "Mill wheel · First still evening"),
+    "pears": (moon_pears, "keeper", "The Eight Beds · First lift"),
+    "moth": (white_moth, "visitor", "Halls of the White Moth · Eighteen days in silk"),
+    "vale": (split_fruit, "painter", "The Red Scales · A ferry on a sleeve"),
+    "flakes": (red_flakes, "owner", "Blue Jar courtyard · The contest for the fair colour"),
+    "embassy": (funeral_embassy, "escort", "Warm Sand · The bell maker's funeral"),
+    "winter": (winter_sun, "alchemist", "Yellow Ward · The second firing"),
+    "light": (ordinary_light, "owner", "Kettle stone · Ten cups of festival tea"),
+}
+
+
 def progression_demo(scene: str) -> Chronicle:
-    build, perspective, opening = _CROSSINGS[scene]
+    return _opening(*_CROSSINGS[scene])
+
+
+def inner_demo(scene: str) -> Chronicle:
+    return _opening(*_INTERIORS[scene])
+
+
+def _opening(build, perspective, opening) -> Chronicle:
     c = build()
     print(opening)
     for account in c.known(perspective):
@@ -331,6 +355,8 @@ def main() -> None:
                           help="open a Phase VI scene (defaults to the Oar House)")
     examples.add_argument("--progression", choices=_CROSSINGS, nargs="?", const="paper",
                           help="open a Phase VII scene (defaults to the paper shop)")
+    examples.add_argument("--inner", choices=_INTERIORS, nargs="?", const="stones",
+                          help="open a Phase VIII scene (defaults to the green stones)")
     examples.add_argument("--realm", type=int, choices=range(1, len(REALMS) + 1), metavar="RANK",
                           help="look up the common realm at a rank from 1 to 20")
     parser.add_argument("--save", type=Path,
@@ -346,7 +372,9 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.progression:
+    if args.inner:
+        session = inner_demo(args.inner)
+    elif args.progression:
         session = progression_demo(args.progression)
     elif args.anatomy:
         session = anatomy_demo(args.anatomy)
