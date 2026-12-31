@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 _PHASES = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII".split()
-_SCALES = ("S1",)
+_SCALES = ("S1", "S2")
 _RULES = Path(__file__).resolve().parents[1] / "rules"
 _PAGES = {"CORE": "core.txt",
           **{p: f"phase-{n:02}.txt" for n, p in enumerate(_PHASES, 1)},
@@ -12,7 +12,7 @@ _PAGES = {"CORE": "core.txt",
 
 
 def _edition_files(directory, *, through=None):
-    """Ordered filenames for a private transfer. Older editions end at a phase."""
+    """Ordered files for a private transfer ending at a phase or a scale."""
     names = ["core.txt", *sorted(p.name for p in directory.glob("phase-*.txt")),
              *sorted(p.name for p in directory.glob("scale-*.txt"))]
     current = list(_PAGES.values())

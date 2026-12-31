@@ -70,6 +70,7 @@ from .services import Services
 from .social import Social
 from .souls import Souls
 from .standards import Standards
+from .surface import Surface
 from .surveys import Surveys
 from .traces import Traces
 from .training import Training
@@ -77,7 +78,7 @@ from .wilds import Wilds
 from .workshops import Workshops
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 19)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 20)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -155,6 +156,7 @@ class Chronicle:
         self.harvest = Harvest(self)
         self.interiors = Interiors(self)
         self.cosmos = Cosmos(self)
+        self.surface = Surface(self)
         self.discoveries = Discoveries(self)
         self.arts = Arts(self)
         self.laws = Laws(self)
@@ -266,6 +268,7 @@ class Chronicle:
             "endurance": (17, self.endurance),
             "standard": (17, self.standards),
             "cosmos": (18, self.cosmos),
+            "surface": (19, self.surface),
         }
 
     @property

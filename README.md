@@ -8,13 +8,15 @@ Read the [52 original sections](rules/core.txt) together with [Phase I on cosmol
 
 ### Read the complete prompt
 
-The original 52 sections and 297 sections across seventeen phases make up the 108,513-word reviewed edition. [Scale Reference I](rules/scale-01.txt) adds twelve sections on the size of existence. In Python 3.11 or newer, use `python3 -m living_wuxia --rules all` for the unabridged 112,369-word edition. It begins with the original prompt and includes the reading instructions and chapter index. You can also look up related passages together, with no campaign open.
+The original 52 sections and 297 sections across seventeen phases make up the 108,513-word reviewed edition. [Scale Reference I](rules/scale-01.txt) adds twelve sections on the size of existence, bringing the first scale edition to 112,369 words. [Scale Reference II](rules/scale-02.txt) adds twelve sections on the dimensions and everyday geography of the Reed Sky. In Python 3.11 or newer, use `python3 -m living_wuxia --rules all` for the unabridged 115,518-word edition. It begins with the original prompt and includes the reading instructions and chapter index. You can also look up related passages together, with no campaign open.
 
 ```sh
 python3 -m living_wuxia --rules index
 python3 -m living_wuxia --rules 39 50 XVII.3 XVII.4 XVII.5 XVII.6
 python3 -m living_wuxia --rules XVII
 python3 -m living_wuxia --rules S1
+python3 -m living_wuxia --rules S2
+python3 -m living_wuxia --rules II.2 S2.6 S2.7 S2.12
 python3 -m living_wuxia --rules 2 I.2 S1.4 S1.5 VIII.11
 python3 -m living_wuxia --odds 11
 ```
@@ -45,6 +47,21 @@ assert Chronicle.loads(c.dumps()).cosmos.report() == survey
 ```
 
 A clock parent sets a rate. A supporting world sustains a dependent realm. An independent neighbour can share a rate with the Reed Sky and have no road home. A named world-wide law reaches the existing habitat, discovery and art checks in that world. Local support stays local. A world class grants no personal rank or permission.
+
+## Scale II · How far can you see across the bay?
+
+Run `python3 -m living_wuxia --surface` to meet Lan at the salt steps. Two minutes separate her question from a signal across 240 km of water. The [keeper’s guide](docs/scale-02.md) shows how to take the stair, watch from below or change the haze. To inspect the dimensions and horizon table without opening a session, use `python3 -m living_wuxia --surface scale`.
+
+The Reed Sky has one million Earth surface areas. The [survey](living_wuxia/surface.py) works with the atlas, clocks and existing route budgets. On the illustrative map, a 20 km direct flight, a 26 km road and 30 km of winding river connect the same two places.
+
+```python
+from living_wuxia.examples import reed_sky
+
+c = reed_sky(cosmology=True)
+assert c.surface.distance("willowwake", "quay") == 20
+trip = c.atlas.plan("willowwake", "quay", modes=("flight",), speeds={"flight": 40})
+assert trip.arrival - trip.start == 30
+```
 
 ## Run the examples
 
@@ -669,4 +686,4 @@ The private JSON journal contains all established facts, changes and accounts. T
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all seventeen earlier journal versions and the new `lw-18` for campaigns with charted worlds. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records, `lw-11` with institutional, admission, roster, commission or household records, `lw-12` with market, profession, creation or workshop records, `lw-13` with beast, trace, companion, wild habitat or hunt records, `lw-14` with court, justice, diplomatic, district or force records, `lw-15` with survey, lead, expedition, legacy or gathering records, `lw-16` with life, interval, scene or direction records, and `lw-17` with loan, declared load, decision, endurance or practice standard events. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts the earlier seventeen journal versions, `lw-18` for charted worlds and `lw-19` for measured globes and surveys. When reopening an older sealed directory use `--through 17` for Phase XVII or `--through 18` for Scale I. The current edition includes Scale II. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records, `lw-11` with institutional, admission, roster, commission or household records, `lw-12` with market, profession, creation or workshop records, `lw-13` with beast, trace, companion, wild habitat or hunt records, `lw-14` with court, justice, diplomatic, district or force records, `lw-15` with survey, lead, expedition, legacy or gathering records, `lw-16` with life, interval, scene or direction records, and `lw-17` with loan, declared load, decision, endurance or practice standard events. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.

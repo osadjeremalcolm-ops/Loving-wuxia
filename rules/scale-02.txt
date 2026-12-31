@@ -1,0 +1,117 @@
+SCALE REFERENCE II — THE REED SKY AND THE MEASURE OF A GRAND WORLD
+
+S2.1  The ground under a pair of sandals
+
+Use this reference for the Reed Sky of S1.5. Carry forward the origins and eras of Phase I, the routes and living terrain of Phase II, the workings of Inner Worlds in Phase VIII and every established consequence in the campaign. A world can hold an astonishing amount of country and still have just one dry place to take off your shoes at the front of a crowded inn.
+
+Begin with a generally spherical Grand World. Its ordinary surface is continuous. A ship that keeps the same sea on its starboard side can follow a coast past the edge of a merchant's chart into waters mapped by somebody else. Whether the ship has enough food, whether the coast remains navigable and whether the new pilots will come aboard are questions for that particular voyage.
+
+Keep three measurements distinct when choosing a scene. A straight survey between two landing places gives their separation. A road book gives the distance along a particular route. A traveller with a pack, a sore knee and an appointment needs to know when they can expect to arrive. A ferry that sails only twice a day can matter more to that traveller than the width of the entire sea.
+
+Let people be right about the country they use. The child sent to buy ginger knows where the flooded paving begins. A swordsman from a distant court may be the first person here to recognise a star carved under those paving stones. Neither has to become ignorant of one thing for the other to be interesting.
+
+S2.2  Keeper's measures
+
+The Reed Sky has 1,000,000 Earth surface areas. Use an Earth reference radius of 6,371 km. Multiplying the radius by 1,000 multiplies area by 1,000,000 and enclosed volume by 1,000,000,000. Keep the following figures together when making a map, assessing a claim or describing a journey.
+
+Mean radius · 6,371,000 km
+Mean diameter · 12,742,000 km
+Circumference through a great circle · about 40,030,000 km
+Halfway round the surface · about 20,015,087 km
+Conventional area for geographical accounts · 510,000,000,000,000 km²
+Volume enclosed by the reference sphere · 1,000,000,000 Earth volumes
+
+For calculations involving angles use the radius. Twice pi times that radius gives a circumference of about 40,030,174 km. Four times pi times its square gives about 510,064,471,909,788 km². The conventional 510 trillion km² uses the familiar rounded Earth area of 510 million km². Keep one common convention across a set of territorial accounts. The small difference between the conventions supplies no extra unclaimed land.
+
+Measure a mainland, a lake, the bed of a sea and the projection of a floating island with care about overlap. Count each patch of the reference sphere once in the primary total. Record the other surfaces that people can actually inhabit or use in their own right. A figure for enclosed volume says very little about the amount of open cavern, soil, drinkable water or accessible treasure. Establish each from the region in question.
+
+S2.3  Weight, breath and the laws of the ground
+
+The Reed Sky's own laws maintain ordinary weight near inhabited ground. Use approximately one Earth gravity there. Open country at ordinary elevations generally has air that an unassisted human can breathe. The radius alone supplies no reliable estimate of mass, air pressure or the force needed to lift a stone. Running across a courtyard, practising falls, building a timber hall and carrying a sleeping child work at familiar human scales.
+
+Apply a meaningful departure from these conditions where its cause operates. A flooded grotto can lose its last pocket of air at high tide. A shelf of suspended stone may carry comfortable farms on top while loose objects dropped from its lower face fall towards the river. A high road may have thin air for half a day's climb before it enters an old garden whose trees maintain a sheltered atmosphere. Give travellers a way to tell when the conditions change. A donkey plants its feet, a lamp gutters, a water skin draws tight against the stopper.
+
+For a local art, a rescue or a crossing, ask what the body actually needs. A diver who can work under pressure may still have to breathe. A wind adept able to enclose one passenger may be unable to ventilate a hold full of horses. Keep the place's present conditions, the traveller's adaptations and the working of their equipment separate. If a change spoils the air at one end of a bridge, people at the other end have their own conditions and their own information.
+
+S2.4  A year beneath the same sky
+
+Use a 24-hour day of 1,440 minutes and a year of 365 such days, or 525,600 minutes, for ordinary Reed Sky reckoning. Keep local names for months, festival dates, reign years, seasons, market weeks, watches and work bells. People in two ports can disagree about the first day of spring and agree to the minute about the arrival of a convoy.
+
+Where daylight matters across great distances, adopt a reference meridian. One degree east places mean solar time four minutes ahead. One degree west puts it four minutes behind. A quarter turn east adds six hours. At 21:00 on the last day of the reference year the mean solar reading there is 03:00 on the first day of the next. Choose where the local calendar changes date for actual records. Two ledgers on opposite sides of a date boundary can give different dates for a meeting at the same instant.
+
+A solar reading is a guide to the sun's daily cycle. Establish sunrise, weather and the length of a useful working day from local circumstances. A village under a drifting island may see the sun disappear at noon. That may start a shift in the mushroom sheds. The noon boat can still sail by the harbour clock. Retain the clock already used by a timetable, a medicine, a contract or a scheduled scene. Enter any agreed change explicitly. Crossing a meridian consumes only the time spent on the journey.
+
+S2.5  Finding a place again
+
+Choose a meridian that serves the campaign. The first well-surveyed ferry pole will do as well as an imperial tower. Give exact positions only to sites for which a relationship has been established. A coastline several months beyond the last reliable sounding can stay uncertain. Write down who compared the observations and what was used as a reference. An estimate kept by the game master can be much more precise than a fisherman's directions.
+
+One degree of latitude spans roughly 111,195 km. One minute of arc on a great circle spans about 1,853 km. Even one second of arc covers nearly 31 km. A painter who marks a city with a dot the size of a millet grain on a globe may have covered an entire network of tributaries. Give a pilot who needs to find one stair on one bank a local chart with soundings, current marks and a drawing of the pier at low water.
+
+For two positions on ordinary ground use the shorter arc of a great circle as the reference separation. Longitudes just to either side of the map seam are neighbours. Meridians converge near a pole. At opposite ends of a diameter many great circles give equally short arcs. A sea road forced to round a dangerous cape can take the longer way round. Record its actual course in legs. A river that doubles back preserves every bend even if its mouth is in sight of its source.
+
+S2.6  Willowwake under the new measure
+
+Keep the River of Nine Bends, its two roads, the heights of the Cloud Comb hills and all established journeys. In one working survey the ferry pole at Willowwake is the local origin. White Ox Landing lies 600 metres north across the river. Shell Bell Quay lies 20 km east by the direct line. Placing this example along the equator makes the arithmetic easy. An existing campaign can keep its own latitude, bank shape and meridian.
+
+The ferry still takes fifteen minutes on the water. From Willowwake to Shell Bell Quay the south road covers 26 km in six and a half hours on foot. The winding river covers 30 km in four hours downstream. Allow eight hours under tow in the other direction. A traveller able to maintain 40 km/h over the clear 20 km flight needs thirty minutes in the air. A sword that can keep its rider aloft for only ten minutes cannot carry that rider the whole way at that speed. Ask where they can land, who might lend another mount or whether they would prefer the boat.
+
+At nine in the morning the walker can expect to arrive at 15:30. The passenger who waits for the noon departure reaches the quay at 16:00. The rider able to depart at once and sustain the flight arrives at 09:30. The walker may arrive with wet shoes and the full fare still in a pocket. The passenger has three hours in Willowwake in which to do something else. Play the choice the player makes.
+
+S2.7  What rises above the horizon
+
+For a smooth open reach of water, take the height of the observer's eyes above the common water level. With radius R and height h expressed in the same units, the surface distance to the horizon is R times the angle whose cosine is R divided by (R + h), measured in radians. These figures give surface arcs in still conditions before refraction.
+
+Eyes 1.8 m above the water · 151.445 km
+Eyes 2 m above the water · 159.637 km
+Eyes 10 m above the water · 356.959 km
+Eyes 100 m above the water · 1,128.805 km
+Eyes 1 km above the water · 3,569.594 km
+Eyes 10 km above the water · 11,288.039 km
+
+For a high target add the arc from the target's visible top to its own horizon. A sail, the tip of a mast and the deck beneath it can appear at different times. Include the true elevation of a platform once, then the height of the eyes above the platform. Establish a common level before comparing two local elevation marks. A zero on a mine survey may denote the entrance halfway up a mountain.
+
+Check intervening terrain, cloud, spray, haze, smoke, screening arts and available light. Then consider attention, contrast, apparent size, the senses in use and any equipment. A distant white flare on a black sea may be conspicuous where the building that produced it remains quite invisible. Keep what was seen distinct from the identity, intention and truth of the source. Resolve a spiritual sense by the medium, range, interference and cost established for that art.
+
+S2.8  The Return of a Pulse
+
+The world has a circulation of spiritual power through deep veins, shallower branches, living systems and returning currents. The Return of a Pulse described in S1.10 belongs to that larger working. Vast stretches can be poor in usable qi while rich springs run close beneath them. Some regions receive a steady seep. Others receive an abundance so brief that a village raises an entire year's silk in the span between two summer storms.
+
+Follow a working branch from its source to its users. Record what is available now, how much the place can hold, the rate of renewal, the narrowest outlet and any branch already drawing from it. If a spring begins with fifteen measures and receives one each minute while a still draws two, the reserve lasts fifteen minutes given a sufficiently broad outlet. After thirty minutes the still has received forty-five measures of the sixty requested. The keeper of the still must decide what to do with a thin batch. The same half hour might have passed while a courier flew to the quay.
+
+A spent pool can have a healthy deep vein and a broken feeder. A flooded pool can have a poisoned outlet. Let repair, conservation, diversion, theft, migration and negotiation affect the actual connection involved. Establish a path, delay and observable consequence before carrying a disturbance to another region. A cultivator who feels the pulse under one palm learns what that contact can convey. An entire world's circulation grants neither a map of its branches nor an unlimited personal reserve.
+
+S2.9  Countries above, below and within
+
+Keep ordinary land and open water on the continuous surface. Give floating islands, high celestial territories within the sky, submerged settlements and underground countries their own extent, usable space, pressure, light, access and seasons. The projection of a drifting Crane Table can coincide with an orchard, a river tunnel and the sleeping chamber of a deep beast. Four inhabitants can agree on which star stands overhead while being unable to meet.
+
+Measure the accessible path. A shaft requires a depth, a method of descent, places where a load will fit and a means of coming back. A suspended farm might be reached by a rope during a calm week, by invitation aboard a wind barge in autumn and only by an expensive personal art during winter. The shadow of the farm across a highway can move much faster than a traveller on that road. An address in Bell Court still needs a level.
+
+For a folded valley or a spatially expanded territory, record the entrance on the outside map and the usable distance on the inside map. The outside width of a storehouse might be twelve paces. Porters inside may travel two days between the rice and the salt. Ask which direction a spilled grain rolls, where rainwater drains, whether a person beyond the door can hear a call and how those answers change if the workings fail.
+
+Hidden dimensions, pocket worlds, abandoned Inner Worlds and subsidiary worlds need their actual relationship under S1.8. A world with its own clock retains that clock. Give the crossing an endpoint on each side, a capacity and a way to maintain or lose contact. A sealed world can outlive the person who made it. Its inhabitants can have reasons of their own for keeping the door shut.
+
+S2.10  Journeys that outlast their makers
+
+At 40 km/h without stopping, one circuit of a great circle would take a little over a million hours, about 114 years. At 30 km of progress every day the same circuit would take more than 3,650 years. These are comparisons for a keeper. A real company stops for water, changes crews, turns aside for shelter, waits for permission, loses a road, makes friends, acquires obligations and sometimes decides to stay.
+
+A kingdom may know one far coast very well through a single surviving gate and be unable to describe the country beyond its own western mountains. If the gate can move letters and three passengers each month, identify the passengers and whose letters they carry. An expensive thread might support regular trade through such an opening. Feeding a city with grain will require another solution. A school with one teacher abroad may have an excellent account of a foreign sword style and an entirely mistaken belief about who now governs its birthplace.
+
+Give long journeys stages proportionate to the decisions available. Where a route is sound and the company has provisions, advance across quiet intervals. Stop when a change calls for judgement. A charter expires, the river divides around a new island, a guide recognises an old enemy or the only person who knows a song of passage begins to forget the words. During the interval let people at home act on news they could have received. Keep a possible return as a journey with its own circumstances.
+
+S2.11  When maps and ground disagree
+
+A survey can be wrong. A landing can also move. Decide which happened before changing a record. Preserve the old position, the date of the correction and the reason. Recalculate direct courses that actually depend upon those positions. Check which roads, ferries, stairs, folded paths and gate mouths were affected in the world. Give a changed road its own new measure. Leave an unaffected timetable in force.
+
+For example, a pilot had marked the near beacon as the landing. A new sounding places the landing 22 km from Willowwake. The flight now takes thirty-three minutes at 40 km/h. The courier's old chart still promises thirty. A rider with exactly half an hour of power could discover the problem at the near beacon. Give them the evidence available there and the opportunity to act. A player who planned a landing beside the beacon may already have accounted for it.
+
+Check what the correction changes about past events. A successful journey is evidence. Perhaps the previous rider landed by the beacon, caught a favourable wind or used a different route. If the new measurement contradicts an established event and no explanation fits, keep the event and revisit the measurement. A cartographer's revised edition cannot by itself move a passenger, expend a reserve, teach an absent pilot or undo an arrival.
+
+S2.12  Two flashes from the salt pans
+
+At 18:55 by the harbour clock, Lan is tying red paper carp to the hired drums. One has slipped its string and caught on the stair to the net loft. Her sister is competing for a place in the spear final. Two flashes from the Mirror salt pan will be their private signal. The musicians have been paid until seven. Lan asks the watcher for help.
+
+The pan is 240 km across a dark bay. The watcher's eyes stand two metres above the water on the salt steps. The upper drying rail adds eight metres. A steady climb takes two minutes. At 18:57 the same light flares twice close to the water at the pan, wherever the watcher has gone. From the steps it falls below the horizon. From the rail the geometry allows a view. A clear reach of 300 km leaves the light within sight if the watcher notices it. A bank of mist cutting the reach to 180 km conceals it from either height.
+
+Keep the cause private. A shutter over luminous brine has torn loose. The judges are still deliberating. Lan has seen neither the shutter nor the judges. The watcher who makes out two flashes can truthfully report exactly that. Lan may understand something quite different. Leave the decision to speak, to check the signal, to pay for another song or to do something unexpected with the player.
+
+Allow another approach to change the scene. Someone might borrow a fisher's glass, ask who else knows the signal, send a familiar or simply take up a drum. Remember the time spent, the place reached, the remaining hire, what each person learned and any promises actually made. When the true result arrives, let the people who were there remember what they did with those three minutes.

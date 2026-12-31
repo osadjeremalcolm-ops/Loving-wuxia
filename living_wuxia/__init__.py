@@ -88,6 +88,7 @@ from .standards import (PracticeSeason, PracticeStandard, ProgressReport, RealmD
                         Repetition, SchoolCapacity, Standards, WorkEstimate, practice_season,
                         school_capacity, work_forecast)
 from .surveys import Calibration, Chart, Interpretation, Site, SiteChange, Strip, Survey, Surveys
+from .surface import REED_GLOBE, Bearing, Globe, Sight, SolarReading, Surface, SurveyPoint
 from .traces import Search, SignOfPassage, Trace, Traces
 from .training import Obstacle, Setback, Training, Undertaking, Work
 from .veins import Vein, VeinFlow
@@ -96,6 +97,7 @@ from .workshops import (FreightDelivery, Investment, ProductionRun, SalesAccount
                         Workshop, Workshops)
 
 __all__ = [
+    "REED_GLOBE", "Bearing", "Globe", "Sight", "SolarReading", "Surface", "SurveyPoint",
     "LOCAL_CLUSTER", "REED_SKY", "SCALE", "WORLD_CLASSES", "Cluster", "ClusterReport", "CosmicScale",
     "Cosmos", "Placement", "WorldProfile",
     "Ability", "Account", "Act", "Activation", "Address", "Admission", "AdmissionOffer",
