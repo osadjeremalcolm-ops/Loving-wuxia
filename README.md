@@ -4,7 +4,20 @@ A text RPG about martial lives in a world of cultivation. The game master invent
 
 ## Rules
 
-Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt), [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt), [Phase VIII on Inner Worlds, civilisations and interaction between worlds](rules/phase-08.txt), [Phase IX on Dao, laws, supernatural abilities, manifestations and transformations](rules/phase-09.txt), [Phase X on Heaven, tribulations, karma, souls and reincarnation](rules/phase-10.txt), [Phase XI on sects, ancient families, organisations and institutional life](rules/phase-11.txt), [Phase XII on economy, professions, industry and Free Creation](rules/phase-12.txt), [Phase XIII on spirit beasts, supernatural ecology and natural treasures](rules/phase-13.txt), [Phase XIV on politics, kingdoms, warfare and territorial development](rules/phase-14.txt), [Phase XV on exploration, opportunities, inheritances and activities](rules/phase-15.txt) and [Phase XVI on autonomous simulation, continuity, narrative and presentation](rules/phase-16.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
+Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt), [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt), [Phase VIII on Inner Worlds, civilisations and interaction between worlds](rules/phase-08.txt), [Phase IX on Dao, laws, supernatural abilities, manifestations and transformations](rules/phase-09.txt), [Phase X on Heaven, tribulations, karma, souls and reincarnation](rules/phase-10.txt), [Phase XI on sects, ancient families, organisations and institutional life](rules/phase-11.txt), [Phase XII on economy, professions, industry and Free Creation](rules/phase-12.txt), [Phase XIII on spirit beasts, supernatural ecology and natural treasures](rules/phase-13.txt), [Phase XIV on politics, kingdoms, warfare and territorial development](rules/phase-14.txt), [Phase XV on exploration, opportunities, inheritances and activities](rules/phase-15.txt), [Phase XVI on autonomous simulation, continuity, narrative and presentation](rules/phase-16.txt) and [Phase XVII on integration, consistency and progression balance](rules/phase-17.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
+
+### Read the complete prompt
+
+The text covers the original 52 sections and 297 sections across seventeen phases. In Python 3.11 or newer, use `python3 -m living_wuxia --rules all` for the unabridged 108,513-word edition. It begins with the original prompt and includes the reading instructions and chapter index. You can also look up related passages together, with no campaign open.
+
+```sh
+python3 -m living_wuxia --rules index
+python3 -m living_wuxia --rules 39 50 XVII.3 XVII.4 XVII.5 XVII.6
+python3 -m living_wuxia --rules XVII
+python3 -m living_wuxia --odds 11
+```
+
+For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
 ## Run the examples
 
@@ -167,6 +180,24 @@ python3 -m living_wuxia --live plum-wood
 python3 -m living_wuxia --live fare
 python3 -m living_wuxia --live crest
 python3 -m living_wuxia --live lantern
+python3 -m living_wuxia --balance willow
+python3 -m living_wuxia --balance south
+python3 -m living_wuxia --balance block
+python3 -m living_wuxia --balance flag
+python3 -m living_wuxia --balance flood
+python3 -m living_wuxia --balance pin
+python3 -m living_wuxia --balance cord
+python3 -m living_wuxia --balance belt
+python3 -m living_wuxia --balance wind
+python3 -m living_wuxia --balance siege
+python3 -m living_wuxia --balance bell
+python3 -m living_wuxia --balance circuits
+python3 -m living_wuxia --balance returns
+python3 -m living_wuxia --balance herons
+python3 -m living_wuxia --balance anchors
+python3 -m living_wuxia --balance basin
+python3 -m living_wuxia --balance granary
+python3 -m living_wuxia --balance bread
 python3 -m living_wuxia --realm 8
 python3 -m unittest discover -s tests
 ```
@@ -572,9 +603,38 @@ python3 -m living_wuxia --resume saves/oven.json --recall visitor
 python3 -m living_wuxia --resume saves/oven.json
 ```
 
-The purse shows 17 coppers at 17:10. The final scene still ends on Nan’s question. For Lu Yan, save `--live courier` and inspect it with `--resume saves/yan.json --record narrow` or `--record classic`. Use the matching filename. The CLI also accepts a complete private handover directory from `Archive.transfer_book` with its matching rules. When a current stopping point is missing, the keeper must recover it from the last reliable exchange. The reader never starts a replacement life.
+The purse shows 17 coppers at 17:10. The final scene still ends on Nan’s question. For Lu Yan, save `--live courier` and inspect it with `--resume saves/yan.json --record narrow` or `--record classic`. Use the matching filename. The CLI also accepts a complete private handover directory from `Archive.transfer_book` with its matching rules. For a handover made before this last phase, use `--resume saves/earlier --through 16` to check that exact set of earlier pages. When a current stopping point is missing, the keeper must recover it from the last reliable exchange. The reader never starts a replacement life.
 
 The command line shows an opening or an existing view. Continue the conversation with the keeper. Use the guide’s Python operations to settle further choices, save revisions and move a campaign between chats. No fictional time passes between requests.
+
+## Phase XVII · One morning in Willowwake
+
+Your cousin is holding out a wooden blade. Teacher Fang is still rubbing a dusty footprint off her shoulder. You can see the ferry from the yard, and you have somebody else's parcel to take home before noon.
+
+`python3 -m living_wuxia --balance` opens at 09:20. The [full guide](docs/phase-17.md) follows the choices and includes an example that carries the library game through four chapters. These openings are independent. Use `--save` with a fresh filename and `--resume` to inspect the same point later.
+
+| Opening | Where play resumes |
+|---|---|
+| `--balance willow` | At 09:20 a cousin holds out a wooden blade. The ferry leaves in ten minutes. |
+| `--balance south` | The return fare is paid. The staff and parcel are still in your hands. |
+| `--balance block` | Gan has signed for the parcel. His next request is a separate decision. |
+| `--balance flag` | The teacher has agreed to a second demonstration. How do you take the weight? |
+| `--balance flood` | Both ferries stop. The ink seller is still expecting you. |
+| `--balance pin` | The shutter holds, but the pin sticks. Are two eggs worth another hour? |
+| `--balance cord` | A wet grip, a familiar rival and one chance to hook the red cord. |
+| `--balance belt` | A belt caught one thread too far to the left. Who judges tomorrow? |
+| `--balance wind` | Five wind steps remain after a rest. The shoulder still catches. |
+| `--balance siege` | The supply line breaks halfway through a two-hour siege. |
+| `--balance bell` | On the third morning, a singer has to decide what a damaged voice can still do. |
+| `--balance circuits` | Two school standards rise from eight to twelve. Six routes are real. |
+| `--balance returns` | A pupil and teacher count the same twelve landings differently. |
+| `--balance herons` | A school with sixty beds advertises three hundred pupils. |
+| `--balance anchors` | The lake has risen over the next twelve anchor sites. |
+| `--balance basin` | A drowned mill turns in a chipped family rice basin. |
+| `--balance granary` | Stone Aunt has saved the crowd. Who will keep the next roof standing for eighty winters? |
+| `--balance bread` | A game carried from Phase XIV acquires a second rule on the lid of a bean tin. |
+
+When a comparison is warranted, the optional d20 method uses the seven terms in section 39. `--odds 11` means an eleven or better is required for full success. This command counts faces without drawing one. Keep any undisclosed defence and the reasons behind it in the private journal. A different method already agreed for a campaign can continue.
 
 ## Preserve a session
 
@@ -582,4 +642,4 @@ The private JSON journal contains all established facts, changes and accounts. T
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all sixteen journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records, `lw-11` with institutional, admission, roster, commission or household records, `lw-12` with market, profession, creation or workshop records, `lw-13` with beast, trace, companion, wild habitat or hunt records, `lw-14` with court, justice, diplomatic, district or force records, `lw-15` with survey, lead, expedition, legacy or gathering records, and `lw-16` with life, interval, scene or direction records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all seventeen journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records, `lw-11` with institutional, admission, roster, commission or household records, `lw-12` with market, profession, creation or workshop records, `lw-13` with beast, trace, companion, wild habitat or hunt records, `lw-14` with court, justice, diplomatic, district or force records, `lw-15` with survey, lead, expedition, legacy or gathering records, `lw-16` with life, interval, scene or direction records, and `lw-17` with loan, declared load, decision, endurance or practice standard events. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.

@@ -123,6 +123,12 @@ class Training:
     def get(self, key: str) -> Undertaking:
         return self._courses[label(key)]
 
+    def _include_steps(self, key: str, steps: tuple[str, ...]) -> None:
+        """Standards.revise owns the event. Keep earlier named work available as evidence."""
+        course = self.get(key)
+        catalog = tuple(dict.fromkeys((*course.steps, *steps)))
+        self._courses[key] = replace(course, steps=catalog)
+
     def courses(self, person: str) -> tuple[str, ...]:
         """All of this person's undertakings, including long-paused work."""
         person = label(person)

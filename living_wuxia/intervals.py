@@ -198,6 +198,17 @@ class Intervals:
         self._log("end", reason)
         return final
 
+    def intersections(self, duration: Number) -> tuple[Fraction, tuple[str, ...]]:
+        """Earliest pending questions within this many reference minutes, including ties."""
+        c, delay = self._session, minutes(duration)
+        waits = {}
+        rates = c._rates()
+        for key, at in self._pending.items():
+            world = self.get(key).world
+            waits[key] = max(Fraction(), at - c.reading(world)) / rates[world]
+            delay = min(delay, waits[key])
+        return delay, tuple(sorted(k for k, wait in waits.items() if wait == delay))
+
     def preview(self, *, until=None) -> Boundary:
         """Project under the current rates. A shorter request cannot extend permission."""
         c, row = self._session, self._active()
@@ -205,24 +216,22 @@ class Intervals:
         cap = row.until if until is None else minutes(until)
         if cap > row.until or cap < here:
             raise ValueError("stay within the remaining authorised interval")
-        delay = c.reference_duration(row.world, cap - here)
-        waits = {}
-        rates = c._rates()
-        for key, at in self._pending.items():
-            world = self.get(key).world
-            waits[key] = max(Fraction(), at - c.reading(world)) / rates[world]
-            delay = min(delay, waits[key])
-        if row.paused:
-            delay = Fraction()
-        local = here + rates[row.world] * delay
-        return Boundary(c.now + delay, delay, local,
-                        tuple(sorted(k for k in waits if waits[k] == delay)), local == row.until)
+        rate = c._rates()[row.world]
+        delay, due = self.intersections(0 if row.paused else (cap - here) / rate)
+        local = here + rate * delay
+        return Boundary(c.now + delay, delay, local, due, local == row.until)
 
     def step(self, *, until=None) -> Boundary:
         """Stop at the next intersection even if it will be invisible to the player."""
-        c, row = self._session, self._active()
-        until = row.until if until is None else minutes(until)
+        until = self._active().until if until is None else minutes(until)
         point = self.preview(until=until)
+        self._step(point)
+        self._log("step", until, point.when, point.due)
+        return point
+
+    def _step(self, point: Boundary) -> None:
+        """Apply a fresh internal preview inside a single enclosing event."""
+        c, row = self._session, self._active()
         if not point.duration:
             raise ValueError("settle the present, answer a pause or end the interval")
         site = c.atlas.position(row.body)
@@ -232,8 +241,6 @@ class Intervals:
         local = c.reading(row.world)
         c._advance(point.duration)
         self._spans[self._current] = replace(row, elapsed=row.elapsed + point.local - local)
-        self._log("step", until, point.when, point.due)
-        return point
 
     def walk(self, *, until=None):
         """Yield each boundary once. The caller settles all due questions before the next step."""

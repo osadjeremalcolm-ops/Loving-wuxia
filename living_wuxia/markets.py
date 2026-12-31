@@ -310,8 +310,8 @@ class Markets:
         item, c = self.ware(key), self._session
         place = c.atlas.position(body)
         if (key in self._listings or body != item.holder or item.place == place
-                or self._local(body, place) != item.owner):
-            raise ValueError("only an unlisted item with its owner may move")
+                or c.keeping.current(key) or self._local(body, place) != item.owner):
+            raise ValueError("use a declared load for borrowed goods, only owners may move other unlisted goods")
         for event in reversed(c._journal):
             if event[:2] != ["market", "carry"]:
                 break
@@ -352,7 +352,8 @@ class Markets:
             raise ValueError("expected a new listing")
         item = self._held(key, self.ware(key).holder)
         agent = self._local(listing.agent, item.place)
-        if self._session.people.owner(item.holder) != item.owner:
+        if (self._session.keeping.current(key)
+                or self._session.people.owner(item.holder) != item.owner):
             raise ValueError("holder no longer represents this owner")
         if agent == item.owner:
             raise ValueError("use a distinct sales agent")
@@ -422,7 +423,7 @@ class Markets:
         if payer in (payee, item.owner):
             raise ValueError("buyer must be independent")
         listing = self.listing(key)
-        if listing is None and payee != item.owner:
+        if self._session.keeping.current(key) or (listing is None and payee != item.owner):
             raise ValueError("holder no longer represents this owner")
         proceeds, deposit = _count(price), 0
         if listing is not None:
