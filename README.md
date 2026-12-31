@@ -2,22 +2,34 @@
 
 A text RPG about martial lives in a world of cultivation. The game master invents the people and decides what their circumstances allow. The Python package keeps exact time and preserves the difference between what happened and what somebody heard.
 
-## Phase I
+## Rules
 
-Read the [52 original sections](rules/core.txt) together with [cosmology, creation, world structure and history](rules/phase-01.txt). These are the complete texts for this stage of development. The Many Shores is an optional setting. Running the example does not start a campaign or select a setting.
+Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt) and [Phase II on geography, territories and supernatural environments](rules/phase-02.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
 
-## Run the example
+## Run the examples
 
 From this directory, use Python 3.11 or newer. Everything uses the standard library.
 
 ```sh
 python3 -m living_wuxia
+python3 -m living_wuxia --geography
 python3 -m unittest discover -s tests
 ```
 
-After 25 reference minutes the three local readings are 25, 75 and 150. The gate has just closed. Its next opening is minute 80, with arrival at 84. The courier hears a report from the pilot. Only the keeper has the explanation.
+In the first example, after 25 reference minutes the three local readings are 25, 75 and 150. The gate has just closed. Its next opening is minute 80, with arrival at 84. The courier hears a report from the pilot. Only the keeper has the explanation.
 
-## Use a chronicle
+The geography example opens at 09:00 at Willowwake. Mei has an old road sheet. The keeper knows the ford is flooded. Each row below is a preview to Shell Bell Quay.
+
+| Choice | Arrival | What matters |
+|---|---|---|
+| South road on Mei’s map | 15:30 | The road sheet predates the flood. |
+| Walk via Teacup Hollow | 19:00 | Both hill paths are still open. |
+| Midday boat | 16:00 | Three hours remain before boarding. |
+| Direct flight at 40 km/h | 09:30 | The 20 km crossing takes thirty minutes aloft. Ten minutes of endurance will leave the destination out of reach. |
+
+The same example finds three addresses called Bell Court. The lift goes straight past Apricot Walk. A visitor bound for the paper yard can walk along the rim and descend the west stair in 35 minutes.
+
+## Phase I · Use a chronicle
 
 ```python
 from fractions import Fraction
@@ -43,11 +55,79 @@ resumed = Chronicle.loads(c.dumps())
 assert resumed.now == 240
 ```
 
-Use an integer or a Fraction for time. A parent must exist before a dependent clock can be anchored. A rate change takes effect at the current instant and changes the future pace of dependants. A route has its own schedule in reference minutes. The closing instant excludes entry. Admitted travellers can finish crossing. Give the return direction its own route.
+Use an integer or a Fraction for time. A parent must exist before a dependent clock can be anchored. A rate change takes effect at the current instant and changes the future pace of dependants. A passage between worlds has its own schedule in reference minutes. The closing instant excludes entry. Admitted travellers can finish crossing. Give the return direction its own route.
 
-The keeper decides access, cargo, costs, exposure, interruptions and whether to go. Previewing a passage spends nothing. Split an advance at a consequential change. The model covers positive rates and stable schedules. Reversals of history, suspended time, disappearing bridges, unattended simulation, character choices and full combat are outside this first package.
+The keeper decides access, cargo, costs, exposure, interruptions and whether to go. Previewing a passage spends nothing. Split an advance at a consequential change. World clocks run at positive rates. The GM handles interrupted crossings, changes of intention and encounters.
 
 The calendar helpers in [calendar.py](living_wuxia/calendar.py) use signed year labels without a year zero. Negative one immediately precedes year one. The difference between the same anniversary in years 1 and 51 is 50.
+
+## Phase II · Plan and resolve a journey
+
+```python
+from living_wuxia import Environment
+from living_wuxia.examples import reed_sky
+
+c = reed_sky()
+a = c.atlas
+a.locate("Mei", "willowwake", reason="Staying at the ferry market")
+a.report("Mei", "south-road", "Old road sheet")
+c.advance(540)
+a.set_environment("ford", Environment(
+    "willowwake", "Flood", "Blue silt", "A tributary overtopped its banks",
+    ("south-road", "south-road-return"), closed=True,
+), reason="Flood at the ford")
+
+assert a.plan("willowwake", "quay", observer="Mei").arrival == 930
+detour = a.plan("willowwake", "quay")
+assert [leg.route for leg in detour.legs] == ["ridge", "cuttings"]
+assert c.now == 540
+
+# After Mei learns of the flood and chooses the hill path, play to the village.
+a.report("Mei", "south-road", "A soaked carter")
+a.travel("Mei", detour.legs[0])
+assert a.position("Mei") == "hollow"
+assert c.reading("sky") == 780
+```
+
+Each chronicle owns its [atlas](living_wuxia/atlas.py). Use permanent keys for places. A name can match several places. Record landmarks, residents, water, shelter and local knowledge as they become relevant. Use `revise_place` when a place changes and `revise_route` when a connection moves. Update both directions if both change. A bridge or new gate needs its own route.
+
+**Time and distance.** Local routes use local minutes and kilometres. A fixed duration includes ordinary travel conditions. For distance alone, give a demonstrated speed in km/h through `speeds`. Add any approach, landing and recovery separately. A route can leave immediately, follow a finite list of departures, or repeat that list over a period. Boarding at the exact departure time counts. Previewing assumes the current conditions persist and waiting is possible.
+
+**Travel decisions.** Give `plan` the modes the traveller can use and any relevant `tags`, such as `full-width-cart` or `orchard-permission`. Use the same units for `load` and route capacity. The GM handles unusual access, trespass, payment and risk. Use `allowed_routes` to restrict a search. If no itinerary is feasible, the planner returns `None`. The earliest route is one option and never moves anyone.
+
+**Exertion.** Use `set_budget` to record remaining minutes in a mode. Pass `actor` when planning with those reserves. A temporary `limits` value can tighten a stored budget for one request. Each committed leg consumes its travel time including delays. Waiting advances the world without consuming that budget. The keeper records actual recovery. Unspecified budgets impose no limit.
+
+**Movement.** Call `travel` with one uninterrupted leg and the actual tags, speeds, load and temporary limits. It checks the traveller’s position and the live route again. An unavailable leg raises `ValueError` without spending time. It converts waits and travel into reference time once. If a scene intervenes, advance only to the interruption, record the position and exertion, then replan. Plan each side of a world passage separately.
+
+**What people know.** With no observer, the planner sees the keeper’s map. Supply `observer` to use only that person’s latest report for each route. Earlier accounts remain available in `reports`. A default `report` copies the whole route and its current conditions. Supply both a limited `Route` and `Conditions` for an incomplete or mistaken account. Use `copy_report` to pass on an existing version. Copies keep the original survey identifier, so two copies can be recognised as one source. Only narrate what a traveller can actually sense.
+
+**Weather and territory.** Each environment records a perceptible sign and a private cause. Its effects apply to the listed routes. Delays add together and any closure blocks the route. Keep rain and a washed-out ford separate so clearing skies leave the damage in place. Record interests with `set_claim` and look them up by place and layer. A right to collect tolls can coexist with another family’s ownership of the planks. The keeper decides enforcement and records its practical consequences.
+
+## A shared spirit vein
+
+```python
+from dataclasses import replace
+from living_wuxia import Vein
+from living_wuxia.examples import reed_sky
+
+c = reed_sky()
+a = c.atlas
+a.add_vein("mist", "hollow", Vein(reserve=30, capacity=60, renewal=2, outlet=4))
+a.set_draw("mist", {"drying floor": 2, "baths": 1}, reason="The baths open")
+assert a.preview_flow("mist", 60).shortage_at == 30
+c.advance(30)
+assert a.vein("mist").reserve == 0
+assert a.delivered("mist") == {"drying floor": 60, "baths": 30}
+a.revise_vein("mist", replace(a.vein("mist"), renewal=4), reason="Spring thaw")
+c.advance(10)
+assert a.vein("mist").reserve == 10
+```
+
+Use one consistent local unit for a vein. Renewal, outlet and simultaneous draws are rates per local minute. `preview_flow` accepts reference minutes and reports the first shortage as an offset in local minutes. Actual delivery advances with the chronicle, including time spent travelling elsewhere. Excess above capacity spills away. When supply falls short, branches share in proportion to demand. To model priority or negotiated shifts, change draws at each decision. The keeper decides how the qi manifests, which practices it suits and who can recognise the cause of a cold drying floor.
+
+## Assumptions in the optional examples
+
+The [two maps](living_wuxia/examples.py) contain 15 places and 34 directed routes. Minute zero is midnight. The ferry runs from 06:00 through 17:30. The return tow leaves at 06:00. Allow 5 hours 15 minutes down from Dapple Pass and 5 hours down through the orchard. The orchard example assumes open gates. The lift descends on the hour and ascends on the half hour, taking 12 minutes each way. The narrow turn is on the upper stair. For a capable flier the two balconies are directly aligned across a 60 m drop. These choices fill gaps in the examples. The keeper can change them. The maps leave the sea crossing between the two regions unexplored.
 
 ## Preserve a session
 
@@ -55,4 +135,4 @@ The private JSON journal contains all established facts, changes and accounts. T
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-This repository contains the first engineering package. The tests check its arithmetic and persistence. Numerical correctness alone cannot establish the fairness of a campaign.
+Add `--geography` to save the second example at the decision point. Journals with map events use `lw-2`. The current reader also loads Phase I journals and retains `lw-1` until the first map event. The tests cover arithmetic, travel choices and persistence. Campaign balance still needs play at the table.
