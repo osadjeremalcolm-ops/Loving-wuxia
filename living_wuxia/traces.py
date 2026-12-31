@@ -99,6 +99,19 @@ class Traces:
 
     def search(self, body, subject, *, method, senses, examined, context=(), spent=0) -> Search:
         """The keeper selects the ground covered. Judge an uninterrupted look at its end."""
+        row = self._search(body, subject, method=method, senses=senses, examined=examined,
+                           context=context, spent=spent)
+        self._log("search", row.body, row.subject, row.method, row.senses, row.examined,
+                  row.context, row.spent)
+        return row
+
+    def _perceptible(self, key, senses, context):
+        sign = self.get(key).sign
+        return (sign.sense in senses and set(sign.requires) <= set(context)
+                and not set(sign.hidden_by) & set(context))
+
+    def _search(self, body, subject, *, method, senses, examined, context, spent) -> Search:
+        """A survey can own the same observation and its single time debit."""
         body, subject, method = map(label, (body, subject, method))
         senses, examined, context = map(_distinct, (senses, examined, context))
         c = self._session
@@ -117,14 +130,12 @@ class Traces:
         found = []
         for key in examined:
             sign = self.get(key).sign
-            if (self.intact(key) and sign.sense in senses
-                    and set(sign.requires) <= set(context) and not set(sign.hidden_by) & set(context)):
+            if self.intact(key) and self._perceptible(key, senses, context):
                 c._receive(observer, subject, sign.source, sign.detail)
                 found.append(key)
         row = Search(c.now, c.reading(world), observer, body, site, subject, method,
                      senses, context, examined, tuple(found), spent)
         self._visits.append(row)
-        self._log("search", body, subject, method, senses, examined, context, spent)
         return row
 
     def visits(self, observer, subject=None) -> tuple[Search, ...]:
