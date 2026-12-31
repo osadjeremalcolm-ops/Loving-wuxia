@@ -43,6 +43,8 @@ class _Life:
     state: str = "active"
     elapsed: Fraction = Fraction()
     active: Fraction = Fraction()
+    # Only birth and separation give a definite start to this independent person.
+    began: Fraction | None = None
 
 
 class People:
@@ -126,7 +128,7 @@ class People:
             self._place_body(key, place, profile.reason)
         self._people[key], self._bodies[key] = [profile], [form]
         self._owners[key] = key
-        self._lives[key] = _Life(mind, key)
+        self._lives[key] = _Life(mind, key, began=profile.when if newborn else None)
 
     def person(self, key: str) -> Person:
         return self._people[key][-1].record
@@ -213,7 +215,7 @@ class People:
         if life.clock_body == body:
             life.clock_body = owner
         self._people[body] = [entry]
-        self._lives[body] = _Life(new, body)
+        self._lives[body] = _Life(new, body, began=entry.when)
         self._owners[body] = body
         self._session.arts._attention_changed(owner)
         self._log("separate", body, asdict(person), share_memories, entry.reason)

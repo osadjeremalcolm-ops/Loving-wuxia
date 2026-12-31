@@ -31,7 +31,7 @@ class RuleBookTests(unittest.TestCase):
         pages = [RULES / "core.txt", *sorted(RULES.glob("phase-*.txt"))]
         self.assertEqual(len(pages), 18)
         pages.extend(sorted(RULES.glob("scale-*.txt")))
-        self.assertEqual(len(pages), 26)
+        self.assertEqual(len(pages), 27)
         end = 0
         for path in pages:
             page = path.read_bytes()
@@ -46,7 +46,8 @@ class RuleBookTests(unittest.TestCase):
         self.assertEqual({ref for ref in refs if ref.startswith("S")},
                          {f"S{scale}.{i}" for scale in range(1, 7) for i in range(1, 13)}
                          | {f"S7.{i}" for i in range(1, 17)}
-                         | {f"S8.{i}" for i in range(1, 22)})
+                         | {f"S8.{i}" for i in range(1, 22)}
+                         | {f"S9.{i}" for i in range(1, 21)})
         self.assertEqual(set(str(i) for i in range(1, 53)), {r for r in refs if r.isdecimal()})
         for ref, line in refs.items():
             self.assertEqual(rule_text(ref).splitlines()[0], line)

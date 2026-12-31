@@ -270,7 +270,7 @@ class InnerWorlds:
             raise ValueError("name the actual cost of this working")
         _, paid, _, consequence = c.reserves._spend(
             body, costs, reason=support, consequence=consequence)
-        c._clocks[world].rate = speed
+        c._set_rate(world, speed)
         c._journal.append(["inner", "retime", world, speed, body, function,
                            paid, support, consequence])
 

@@ -30,6 +30,11 @@ from .discoveries import Discoveries, Discovery, Origin, Requirements, Trial
 from .districts import (Appropriation, Building, DistrictService, Districts, PublicFund, Stage,
                         Works)
 from .endurance import Effort, Endurance, Flow, Injury, Pace
+from .epoch_scale import (EPOCH_SCALES, GENERATION_LENGTHS, INNER_YEARS, EpochScale,
+                          GenerationWindow, InnerSpan, epoch_scale, inner_span, institution_span)
+from .era_scale import (AGES, ANCHORS, CAMPAIGN_YEAR, COSMIC_YEARS, DAY, ERAS, TIME_UNITS,
+                        WORLD_LIFETIMES, YEAR, Era, ReedDate, era_at, era_candidates,
+                        golden_comparison, reed_date, reed_minutes)
 from .escorts import Cargo, Escort, Escorts, Receipt
 from .expeditions import Expeditions, Manifest, PassageRecord, Provision, Traveller, Trek
 from .folds import Folds, SheetView
@@ -42,6 +47,9 @@ from .geography import Claim, Conditions, Environment, Journey, Leg, Place, Rout
 from .gifts import Gift, GiftChange, Gifts
 from .harvest import Crop, CropBalance, Harvest, Lot, LotChange, Shipment, Store
 from .heaven import Appointment, Hearing, Heaven, Office, Petition, Sign
+from .history import History, LivedSpan, Milestone, TimeReview, WitnessMemory
+from .lifetime_scale import (LIFE_SCALES, SOCIAL_AGES, SPECIES_LIFESPANS, WITNESSES, LifeReport,
+                             LifeScale, assess_lifetime, life_report, life_scale, social_age)
 from .households import Division, FamilyClaim, Households, Kinship, Marriage, Settlement
 from .hunts import Bounty, Haunt, Hunts, Lure, Pursuit, Remains, Sighting, Strike, Trophy
 from .identity import Body, Community, Person, Practice
@@ -124,6 +132,13 @@ from .workshops import (FreightDelivery, Investment, ProductionRun, SalesAccount
                         Workshop, Workshops)
 
 __all__ = [
+    "EPOCH_SCALES", "GENERATION_LENGTHS", "INNER_YEARS", "EpochScale", "GenerationWindow",
+    "InnerSpan", "epoch_scale", "inner_span", "institution_span", "AGES", "ANCHORS",
+    "CAMPAIGN_YEAR", "COSMIC_YEARS", "DAY", "ERAS", "TIME_UNITS", "WORLD_LIFETIMES", "YEAR",
+    "Era", "ReedDate", "era_at", "era_candidates", "golden_comparison", "reed_date", "reed_minutes",
+    "History", "LivedSpan", "Milestone", "TimeReview", "WitnessMemory", "LIFE_SCALES",
+    "SOCIAL_AGES", "SPECIES_LIFESPANS", "WITNESSES", "LifeReport", "LifeScale", "assess_lifetime",
+    "life_report", "life_scale", "social_age",
     "FORMATIONS", "KINGDOM_ARMY", "MILITARY_RATES", "ArmyRoll", "Formation", "military",
     "military_roll", "formation", "invoke_formation", "AFFILIATIONS", "KINGDOM_AFFILIATIONS",
     "ORGANISATIONS", "SECT_ROLLS", "SECT_SCALES", "WILLOWWAKE_PRESENCE", "organisation_bands",

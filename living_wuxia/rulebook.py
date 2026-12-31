@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 _PHASES = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII".split()
-_SCALES = ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8")
+_SCALES = ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9")
 _RULES = Path(__file__).resolve().parents[1] / "rules"
 _PAGES = {"CORE": "core.txt",
           **{p: f"phase-{n:02}.txt" for n, p in enumerate(_PHASES, 1)},
