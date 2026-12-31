@@ -297,11 +297,13 @@ class Archive:
         return copy
 
 
-def open_book(folder, *, rules_dir) -> Checkpoint:
+def open_book(folder, *, rules_dir, through=None) -> Checkpoint:
     """Read a sealed handover against the keeper's matching local edition.
 
     The transfer is an exact point in time. A later session edited in place
     needs a fresh guide, or explicit selection through Archive.load.
+    For an earlier book explicitly select its last chapter. Verify every
+    page of that edition against the unchanged local originals.
     """
     folder, edition = Path(folder), Path(rules_dir)
     data = json.loads((folder / "handover.json").read_text(encoding="utf-8"),
@@ -315,7 +317,12 @@ def open_book(folder, *, rules_dir) -> Checkpoint:
         label(variation)
     _count(data["revision"], zero=True)
     names = ["core.txt"] + sorted(p.name for p in edition.glob("phase-*.txt"))
+    if through is not None:
+        if _count(through) >= len(names):
+            raise ValueError("the requested edition is unavailable")
+        names = names[:through + 1]
     if (len(names) < 2 or data["files"] != names
+            or sorted(p.name for p in (folder / "rules").glob("phase-*.txt")) != names[1:]
             or names[1:] != [f"phase-{n:02}.txt" for n in range(1, len(names))]):
         raise ValueError("recover the matching edition before continuing")
     for name in names:
@@ -325,6 +332,8 @@ def open_book(folder, *, rules_dir) -> Checkpoint:
     archive = Archive(folder / "campaign.db", data["campaign"], rules=data["rules"],
                       branch=data["branch"])
     point = archive.load()
+    if through is not None and int(json.loads(point.journal)["format"].split("-")[1]) > through:
+        raise ValueError("journal contains events from a later edition")
     if (point.revision != data["revision"] or point.stamp != data["stamp"]
             or point.require_handover() != data["handover"]):
         raise ValueError("reconcile the handover and current revision")

@@ -25,6 +25,7 @@ from .directions import Clause, Directions, Instruction, Permission, ResolvedCla
 from .discoveries import Discoveries, Discovery, Origin, Requirements, Trial
 from .districts import (Appropriation, Building, DistrictService, Districts, PublicFund, Stage,
                         Works)
+from .endurance import Effort, Endurance, Flow, Injury, Pace
 from .escorts import Cargo, Escort, Escorts, Receipt
 from .expeditions import Expeditions, Manifest, PassageRecord, Provision, Traveller, Trek
 from .folds import Folds, SheetView
@@ -46,6 +47,7 @@ from .interiors import Assessment, Habitat, HabitatChange, Interior, Interiors, 
 from .intervals import Boundary, Intervals, Reckoning, Span, Turning
 from .justice import Execution, Exhibit, Justice, Suit, Verdict
 from .karma import Binding, Bond, Deed, Invocation, Karma, Merit, Tie
+from .keeping import Keeping, Loan
 from .laws import OUTCOMES, Contest, Laws, Ruling, Score
 from .leads import Closure, Encounter, Interest, Leads, Opportunity, Prospect
 from .legacies import Admission, Bequest, Glimpse, Gloss, Legacies, Legacy, Reconstruction
@@ -73,11 +75,16 @@ from .roots import (POTENTIAL_DOMAINS, ROOT_GRADES, Appraisal, Examination, Pote
 from .rosters import Allocation, Booking, Coverage, Facility, Rosters, Shift
 from .routes import Passage, PassagePreview
 from .routines import Occurrence, Routine, Routines
+from .rulebook import rule_text
+from .rulings import Comparison, Factor, Resolution, Rulings, Spread, odds
 from .scenes import ReadingOfEvents, SceneRecall, Scenes, Speech, Still
 from .seasons import sustain_rate
 from .services import Quote, Service, Services
 from .social import Answer, ChangeOfView, Confidence, Disclosure, Proposal, Social
 from .souls import Recollection, Safeguard, SafeguardUse, SoulStep, Souls, Support
+from .standards import (PracticeSeason, PracticeStandard, ProgressReport, RealmDistribution,
+                        Repetition, SchoolCapacity, Standards, WorkEstimate, practice_season,
+                        school_capacity, work_forecast)
 from .surveys import Calibration, Chart, Interpretation, Site, SiteChange, Strip, Survey, Surveys
 from .traces import Search, SignOfPassage, Trace, Traces
 from .training import Obstacle, Setback, Training, Undertaking, Work
@@ -96,47 +103,50 @@ __all__ = [
     "CareStay", "Cargo", "CashFlow", "Cast", "Census", "CensusBook", "CensusRecord", "Change",
     "ChangeOfView", "ChangePath", "Channel", "ChannelChange", "ChannelUse", "Channels", "Chart",
     "Charter", "Checkpoint", "Choice", "Chronicle", "Circulation", "Claim", "Clause", "Closure",
-    "Command", "Commission", "Commissions", "Community", "Compact", "Companions", "Component",
-    "Conditions", "Confidence", "Contact", "Contest", "Count", "Courts", "Coverage",
+    "Command", "Commission", "Commissions", "Community", "Compact", "Companions", "Comparison",
+    "Component", "Conditions", "Confidence", "Contact", "Contest", "Count", "Courts", "Coverage",
     "CraftLesson", "CraftRecord", "Creation", "Crop", "CropBalance", "Crossing", "Culture",
     "Current", "Custody", "Custom", "Dao", "Decision", "Deed", "Delivery", "Demonstration",
     "Deployment", "Design", "Diplomacy", "Directions", "Disclosure", "Discoveries", "Discovery",
     "Dispatch", "DistrictService", "Districts", "Divergence", "Divination", "Division", "Duty",
-    "Eaves", "Ecology", "Edition", "Embodiment", "Encounter", "Environment", "Escort", "Escorts",
-    "Evidence", "Evolution", "Examination", "Exchange", "Execution", "Exhibit", "Expeditions",
-    "Experience", "Exposure", "Facility", "FamilyClaim", "FieldDuty", "FieldRecord", "FieldTest",
-    "Finding", "Finish", "Folds", "Forces", "Forecast", "FormChange", "Forms", "FreeCreation",
-    "FreightDelivery", "Function", "Gate", "GateChange", "Gates", "Gatherings", "Gift",
-    "GiftChange", "Gifts", "Glimpse", "Gloss", "GuardianRoll", "Habitat", "HabitatChange",
-    "Harvest", "Haunt", "Hazard", "Hearing", "Heat", "Heaven", "Households", "Hunts", "Influence",
-    "Inquiry", "Inspection", "Institution", "Institutions", "Instruction", "Intake", "Interest",
-    "Interior", "Interiors", "Interpretation", "Intervals", "Intervention", "Investment",
-    "Invocation", "Journey", "Justice", "Karma", "Kinship", "Laws", "Leads", "Leg", "Legacies",
-    "Legacy", "Lesson", "Letters", "LifeStage", "Link", "Listing", "Lives", "Longevity", "Lot",
-    "LotChange", "Lure", "MASTERY", "Mandate", "Manifest", "Markets", "Marriage", "Martial",
-    "Material", "Meeting", "Meetings", "Merit", "Mind", "Motion", "Movement", "OUTCOMES",
-    "Objective", "Obligation", "Obstacle", "Occurrence", "Office", "Opening", "Openings",
-    "Opportunity", "Ordeal", "OrdealStep", "Ordeals", "Origin", "POTENTIAL_DOMAINS", "POWER",
-    "Participation", "Passage", "PassagePreview", "PassageRecord", "Pastimes", "Paths", "People",
-    "Permission", "Person", "Petition", "Place", "Polity", "Position", "Potential", "Practice",
-    "Preparation", "Pressure", "Procedure", "ProductionRun", "Professions", "Programme",
-    "Progression", "Proposal", "Prospect", "Provision", "PublicFund", "Pursuit", "PursuitEntry",
-    "QUALITY", "Quote", "REALMS", "ROOT_GRADES", "Readiness", "Reading", "ReadingOfEvents",
-    "Readings", "Realm", "Receipt", "Reckoning", "Recognition", "Recollection", "Reconstruction",
-    "RecordLine", "Reference", "RegisterEntry", "Reign", "Remains", "Renewal", "RenewalChange",
-    "RepertoireChange", "Report", "ReportCopy", "Requirements", "Reserve", "ReserveChange",
-    "Reserves", "ResolvedClause", "Response", "Restriction", "Result", "Revision", "Rite", "Role",
-    "Roll", "RollEntry", "RootChange", "RootReport", "RootTest", "Roots", "Rosters", "Route",
-    "Routine", "Routines", "RoyalWarrant", "Ruling", "STANDINGS", "Safeguard", "SafeguardUse",
-    "SalesAccount", "SceneRecall", "Scenes", "Scope", "Score", "Search", "Selection", "Service",
-    "Services", "Serving", "Setback", "Settlement", "Shape", "SheetView", "Shift", "Shipment",
-    "Sighting", "Sign", "SignOfPassage", "Signature", "Site", "SiteChange", "Sleeves", "Social",
-    "SoulStep", "Souls", "Span", "Species", "Speech", "SpiritRoot", "SpiritStone", "Stage",
-    "Standard", "Standing", "Still", "Store", "Strike", "Strip", "Suit", "SupplyOrder", "Support",
-    "Survey", "Surveys", "Table", "Tally", "Teaching", "Terms", "Tie", "Trace", "Traces",
-    "TradeNote", "Tradition", "Training", "Transmission", "Traveller", "TreasureSource", "Treaty",
-    "Trek", "Trial", "Trophy", "Turn", "Turning", "Undertaking", "Vein", "VeinFlow", "Verdict",
-    "Vessel", "Vote", "WarAim", "Ware", "Warrant", "Wilds", "Withdrawal", "Work", "Working",
-    "Works", "Workshop", "Workshops", "WorldEntry", "YieldSeason", "compare_checkpoints", "open_book",
-    "realm", "sustain_rate",
+    "Eaves", "Ecology", "Edition", "Effort", "Embodiment", "Encounter", "Endurance", "Environment",
+    "Escort", "Escorts", "Evidence", "Evolution", "Examination", "Exchange", "Execution",
+    "Exhibit", "Expeditions", "Experience", "Exposure", "Facility", "Factor", "FamilyClaim",
+    "FieldDuty", "FieldRecord", "FieldTest", "Finding", "Finish", "Flow", "Folds", "Forces",
+    "Forecast", "FormChange", "Forms", "FreeCreation", "FreightDelivery", "Function", "Gate",
+    "GateChange", "Gates", "Gatherings", "Gift", "GiftChange", "Gifts", "Glimpse", "Gloss",
+    "GuardianRoll", "Habitat", "HabitatChange", "Harvest", "Haunt", "Hazard", "Hearing", "Heat",
+    "Heaven", "Households", "Hunts", "Influence", "Injury", "Inquiry", "Inspection", "Institution",
+    "Institutions", "Instruction", "Intake", "Interest", "Interior", "Interiors", "Interpretation",
+    "Intervals", "Intervention", "Investment", "Invocation", "Journey", "Justice", "Karma",
+    "Keeping", "Kinship", "Laws", "Leads", "Leg", "Legacies", "Legacy", "Lesson", "Letters",
+    "LifeStage", "Link", "Listing", "Lives", "Loan", "Longevity", "Lot", "LotChange", "Lure",
+    "MASTERY", "Mandate", "Manifest", "Markets", "Marriage", "Martial", "Material", "Meeting",
+    "Meetings", "Merit", "Mind", "Motion", "Movement", "OUTCOMES", "Objective", "Obligation",
+    "Obstacle", "Occurrence", "Office", "Opening", "Openings", "Opportunity", "Ordeal",
+    "OrdealStep", "Ordeals", "Origin", "POTENTIAL_DOMAINS", "POWER", "Pace", "Participation",
+    "Passage", "PassagePreview", "PassageRecord", "Pastimes", "Paths", "People", "Permission",
+    "Person", "Petition", "Place", "Polity", "Position", "Potential", "Practice", "PracticeSeason",
+    "PracticeStandard", "Preparation", "Pressure", "Procedure", "ProductionRun", "Professions",
+    "Programme", "ProgressReport", "Progression", "Proposal", "Prospect", "Provision",
+    "PublicFund", "Pursuit", "PursuitEntry", "QUALITY", "Quote", "REALMS", "ROOT_GRADES",
+    "Readiness", "Reading", "ReadingOfEvents", "Readings", "Realm", "RealmDistribution", "Receipt",
+    "Reckoning", "Recognition", "Recollection", "Reconstruction", "RecordLine", "Reference",
+    "RegisterEntry", "Reign", "Remains", "Renewal", "RenewalChange", "RepertoireChange",
+    "Repetition", "Report", "ReportCopy", "Requirements", "Reserve", "ReserveChange", "Reserves",
+    "Resolution", "ResolvedClause", "Response", "Restriction", "Result", "Revision", "Rite",
+    "Role", "Roll", "RollEntry", "RootChange", "RootReport", "RootTest", "Roots", "Rosters",
+    "Route", "Routine", "Routines", "RoyalWarrant", "Ruling", "Rulings", "STANDINGS", "Safeguard",
+    "SafeguardUse", "SalesAccount", "SceneRecall", "Scenes", "SchoolCapacity", "Scope", "Score",
+    "Search", "Selection", "Service", "Services", "Serving", "Setback", "Settlement", "Shape",
+    "SheetView", "Shift", "Shipment", "Sighting", "Sign", "SignOfPassage", "Signature", "Site",
+    "SiteChange", "Sleeves", "Social", "SoulStep", "Souls", "Span", "Species", "Speech",
+    "SpiritRoot", "SpiritStone", "Spread", "Stage", "Standard", "Standards", "Standing", "Still",
+    "Store", "Strike", "Strip", "Suit", "SupplyOrder", "Support", "Survey", "Surveys", "Table",
+    "Tally", "Teaching", "Terms", "Tie", "Trace", "Traces", "TradeNote", "Tradition", "Training",
+    "Transmission", "Traveller", "TreasureSource", "Treaty", "Trek", "Trial", "Trophy", "Turn",
+    "Turning", "Undertaking", "Vein", "VeinFlow", "Verdict", "Vessel", "Vote", "WarAim", "Ware",
+    "Warrant", "Wilds", "Withdrawal", "Work", "WorkEstimate", "Working", "Works", "Workshop",
+    "Workshops", "WorldEntry", "YieldSeason", "compare_checkpoints", "odds", "open_book",
+    "practice_season", "realm", "rule_text", "school_capacity", "sustain_rate", "work_forecast",
 ]

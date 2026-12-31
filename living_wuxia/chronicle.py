@@ -21,6 +21,7 @@ from .diplomacy import Diplomacy
 from .directions import Directions
 from .discoveries import Discoveries
 from .districts import Districts
+from .endurance import Endurance
 from .escorts import Escorts
 from .expeditions import Expeditions
 from .folds import Folds
@@ -39,6 +40,7 @@ from .interiors import Interiors
 from .intervals import Intervals
 from .justice import Justice
 from .karma import Karma
+from .keeping import Keeping
 from .laws import Laws
 from .leads import Leads
 from .legacies import Legacies
@@ -61,10 +63,12 @@ from .roots import Roots
 from .rosters import Rosters
 from .routes import Passage, PassagePreview, minutes
 from .routines import Routines
+from .rulings import Rulings
 from .scenes import Scenes
 from .services import Services
 from .social import Social
 from .souls import Souls
+from .standards import Standards
 from .surveys import Surveys
 from .traces import Traces
 from .training import Training
@@ -72,7 +76,7 @@ from .wilds import Wilds
 from .workshops import Workshops
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 17)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 18)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -187,6 +191,10 @@ class Chronicle:
         self.intervals = Intervals(self)
         self.scenes = Scenes(self)
         self.directions = Directions(self)
+        self.keeping = Keeping(self)
+        self.rulings = Rulings(self)
+        self.endurance = Endurance(self)
+        self.standards = Standards(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -251,6 +259,10 @@ class Chronicle:
             "interval": (16, self.intervals),
             "scene": (16, self.scenes),
             "direction": (16, self.directions),
+            "keeping": (17, self.keeping),
+            "ruling": (17, self.rulings),
+            "endurance": (17, self.endurance),
+            "standard": (17, self.standards),
         }
 
     @property

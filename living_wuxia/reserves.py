@@ -153,6 +153,15 @@ class Reserves:
         paid = self._spend(body, costs, reason=reason, consequence=consequence)
         self._log("spend", *paid)
 
+    def _sustain(self, body, key, drawn, restored, reason, consequence):
+        """Commit one prechecked continuous flow inside the enclosing time event."""
+        old = self.get(body, key)
+        pool = replace(old, amount=min(old.capacity, old.amount + restored - drawn))
+        self._history[body, key].append(ReserveChange(
+            self._session.now, "sustain", pool, pool.amount - old.amount, reason, consequence,
+            consumed=drawn, yielded=restored,
+        ))
+
     def source(self, body: str, lot: str) -> Intake:
         return self._lots[label(body), label(lot)]
 

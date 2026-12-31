@@ -11,12 +11,15 @@ from .archives import open_book
 from .ash_case import ash_case
 from .basket_turn import basket_turn
 from .bean_lantern import bean_lantern
+from .bell_returns import bell_returns
+from .bell_silk import bell_silk
 from .black_plums import black_plums
 from .blue_tiles import blue_tiles
 from .borrowed_elbow import borrowed_elbow
 from .borrowed_endings import borrowed_endings
 from .borrowed_note import borrowed_note
 from .both_shoes import both_shoes
+from .bread_rule import bread_rule
 from .bright_parasols import bright_parasols
 from .bronze_hooves import bronze_hooves
 from .carved_fish import carved_fish
@@ -36,6 +39,7 @@ from .dawn_plum import dawn_plum
 from .drum_yard import drum_yard
 from .duan_orchards import duan_orchards
 from .dying_star import dying_star
+from .eighty_winters import eighty_winters
 from .empty_oar import empty_oar
 from .empty_scabbard import empty_scabbard
 from .empty_shelf import empty_shelf
@@ -45,11 +49,13 @@ from .falling_chestnuts import falling_chestnuts
 from .five_outlines import five_outlines
 from .flying_sleeves import flying_sleeves
 from .folded_pavilion import folded_pavilion
+from .forked_reed import forked_reed
 from .frost_broth import frost_broth
 from .furnace import last_coals
 from .geography import Claim, Environment
 from .green_stones import green_stones
 from .hanging_lake import hanging_lake
+from .heron_register import heron_register
 from .hush_reed import hush_reed
 from .inner_scenes import funeral_embassy, ordinary_light, red_flakes, winter_sun
 from .kiln import kiln_yard
@@ -62,7 +68,9 @@ from .last_court import last_court
 from .last_house import last_house
 from .last_lantern import last_lantern
 from .last_print import last_print
+from .laws import OUTCOMES
 from .listening_hall import listening_hall
+from .low_anchors import low_anchors
 from .lower_stone import lower_stone
 from .missing_reef import missing_reef
 from .mist_rations import mist_rations
@@ -97,11 +105,15 @@ from .reed_bell import reed_bell
 from .reed_lottery import reed_lottery
 from .reed_palace import reed_palace
 from .reed_quarry import reed_quarry
+from .reed_screen import reed_screen
 from .renewal import last_shelter, long_night, three_islands
 from .returning_steam import returning_steam
 from .ribbon_border import ribbon_border
+from .rice_basin import rice_basin
 from .river_lamps import river_lamps
 from .routes import Passage
+from .rulebook import rule_text
+from .rulings import odds
 from .salt_shrine import salt_shrine
 from .seasons import white_moth
 from .second_frost import second_frost
@@ -110,6 +122,7 @@ from .seven_lamps import seven_lamps
 from .seven_poles import seven_poles
 from .shade_levy import shade_levy
 from .shell_kite import shell_kite
+from .shutter_pin import shutter_pin
 from .singing_clay import singing_clay
 from .sixth_place import sixth_place
 from .sleeping_drum import sleeping_drum
@@ -144,10 +157,13 @@ from .warm_handles import warm_handles
 from .wedding_bark import wedding_bark
 from .western_room import western_room
 from .western_terrace import western_terrace
+from .wet_cord import belt_only, wet_cord
 from .wet_silk import wet_silk
 from .white_pines import PRIZE, last_bout, white_pines
 from .willow_courier import willow_courier
+from .willow_day import closed_ferry, ink_shop, second_flag, south_bank, willow_day
 from .willow_roll import willow_roll
+from .wind_steps import wind_steps
 from .winter_geese import winter_geese
 from .winter_hound import winter_hound
 from .winter_roads import winter_roads
@@ -585,6 +601,34 @@ _LIVE = {
 }
 
 
+_BALANCE = {
+    "willow": willow_day,
+    "south": south_bank,
+    "block": ink_shop,
+    "flag": second_flag,
+    "flood": closed_ferry,
+    "pin": shutter_pin,
+    "cord": wet_cord,
+    "belt": belt_only,
+    "wind": wind_steps,
+    "siege": reed_screen,
+    "bell": bell_silk,
+    "circuits": forked_reed,
+    "returns": bell_returns,
+    "herons": heron_register,
+    "anchors": low_anchors,
+    "basin": rice_basin,
+    "granary": eighty_winters,
+    "bread": bread_rule,
+}
+
+
+def balance_demo(scene: str) -> Chronicle:
+    c = _BALANCE[scene]()
+    print(c.scenes.inspect())
+    return c
+
+
 def live_demo(scene: str) -> Chronicle:
     build, player, title = _LIVE[scene]
     c = build()
@@ -693,8 +737,16 @@ def main() -> None:
                           help="open a Phase XV scene (defaults to Second Frost)")
     examples.add_argument("--live", choices=_LIVE, nargs="?", const="nan",
                           help="open a Phase XVI scene (defaults to Nan at the oven)")
+    examples.add_argument("--balance", choices=_BALANCE, nargs="?", const="willow",
+                          help="open a Phase XVII scene (defaults to the north flag yard)")
+    examples.add_argument("--rules", nargs="+", metavar="REF",
+                          help="print all, index, core, a chapter or selected sections")
+    examples.add_argument("--odds", type=int, metavar="THRESHOLD",
+                          help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
                           help="inspect a journal or a verified handover directory")
+    parser.add_argument("--through", type=int, metavar="PHASE",
+                        help="last chapter of a prior private handover, for example 16")
     views = parser.add_mutually_exclusive_group()
     views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
@@ -704,13 +756,15 @@ def main() -> None:
     parser.add_argument("--save", type=Path,
                         help="write a new private example journal, never overwrite one")
     args = parser.parse_args()
+    if args.through is not None and (args.resume is None or not args.resume.is_dir()):
+        parser.error("select an earlier edition only for a handover directory")
     if args.resume is not None:
         if args.save:
             parser.error("resuming is read only")
         try:
             if args.resume.is_dir():
                 rules = Path(__file__).resolve().parents[1] / "rules"
-                c = open_book(args.resume, rules_dir=rules).session()
+                c = open_book(args.resume, rules_dir=rules, through=args.through).session()
             else:
                 c = Chronicle.loads(args.resume.read_text(encoding="utf-8"))
             if args.record:
@@ -723,6 +777,21 @@ def main() -> None:
         return
     if args.purse or args.recall is not None or args.record:
         parser.error("choose a saved point with --resume FILE")
+    if args.rules or args.odds is not None:
+        if args.save:
+            parser.error("a reference lookup has no session to save")
+        if args.rules:
+            try:
+                print(rule_text(*args.rules), end="")
+            except (OSError, ValueError) as exc:
+                parser.error(str(exc))
+        else:
+            spread = odds(args.odds)
+            for label, count in zip(OUTCOMES, spread.counts):
+                print(f"{label}  {count}/20  ·  {count * 5}%")
+            print(f"Full or better  {100 * spread.full}%")
+            print(f"Including partial  {100 * spread.at_least_partial}%")
+        return
     if args.realm is not None:
         if args.save:
             parser.error("a realm lookup has no session to save")
@@ -733,7 +802,9 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.live:
+    if args.balance:
+        session = balance_demo(args.balance)
+    elif args.live:
         session = live_demo(args.live)
     elif args.explore:
         session = explore_demo(args.explore)

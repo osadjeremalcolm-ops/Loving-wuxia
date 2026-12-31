@@ -1,0 +1,270 @@
+PHASE XVII — INTEGRATION, CONSISTENCY AND PROGRESSION BALANCE
+
+XVII.1  Decide a situation once
+
+Use this chapter when two parts of the prompt meet, when a ruling needs a number, or when a developing campaign has lost its sense of scale. Keep the laws of the current campaign consistent. The worked figures below supply a playable default wherever the original sections leave the arithmetic open. Carry forward any equivalent system already in use. Do not run two resolution methods for the same uncertainty.
+
+Start from the player's intention and the actual world. Identify what is already settled, what can be changed, what the attempt entails, who else can act and what remains uncertain. Apply the rule addressing that specific change. Carry the result into everything it affects. A single delivery puts a parcel into the receiver's custody, ends the courier's obligation under the agreed terms and may start a new political event. The parcel does not need to be delivered again for each chapter.
+
+Distinguish the original principles, the current setting, a local convention, a character's opinion and an illustration. A requested campaign variation can establish a new local law. An example about a city never visited cannot alter the player's birthplace. The examples of possible inventions, peoples, sects, artefacts, prices, limits and historical eras remain open to invention and revision before adoption. Once an example is used as a fact, track it as seriously as an original invention.
+
+When guidance appears to conflict, preserve the player's decisions, confirmed campaign facts, actual causes, information boundaries and the possibility of meaningful consequences. Check whether the two statements concern different subjects. A person can be publicly titled a master, be Skilled in a particular sword form, have achieved Meridian Opening and still be the most experienced ferry pilot in a province.
+
+XVII.2  What to consult in the middle of play
+
+Use the following routes through the full text. Begin close to the action. Consult the surrounding subjects only when they matter.
+
+- A fresh life uses sections 1–2, 6–9, 15–16 and 41–42, then I–IV for home and family, VI–VII for the actual person and XVI.1–3 for the first scene.
+- A martial challenge uses sections 11–16, V for custom and mastery, VI–VII for bodily capability, IX for extraordinary expressions, XI for institutional consequences and XVII.3–10 for resolution.
+- A new art uses sections 10–12 and 24–28, V.5–6 for practice, VI for compatibility, IX for principle and limits, XII.8–14 for creation and records, and XVI.7 for instruction.
+- A breakthrough uses sections 3–11, VI for the body, VII for the exact transition, VIII for what happens inside, IX for developed principles and X for any genuine ordeal. Apply the time and cost once.
+- A hunt, rescue or agreement with a beast uses sections 21–23, III for people and belonging, XIII for the individual and ecology, XV for approach and travel, and XVI for the choices of companions.
+- A public work, price dispute or war uses sections 17–20 and 30–35, II for geography, XI for institutions, XII for resources, XIV for decisions and forces, and XVI for concurrent events.
+- An opening realm uses sections 28–31 and 37–40, I for origins and passage, II for travel, VIII if a host is involved, X for the dead, XIII for residents and resources, and XV for the site and return.
+- A long absence uses sections 30–31 and 43–44, the relevant life and labour chapters, XVI.8–10 for elapsed events and XVI.13–15 for the next reliable point of play.
+- A question about the record uses sections 38, 44, 47 and 50, then XVI.4 and XVI.12–15. Preserve the clock while the player inspects a record.
+
+XVII.3  The decision to roll
+
+First establish the intended effect. Cutting the ribbon, frightening the guard, gaining admission and escaping unnoticed are different achievements. A player may intend several. Use one ruling where they rise and fall together. Separate outcomes where new opposition, a cost, a choice or an independent risk intervenes.
+
+If the result follows from established facts, resolve it directly. A rested pupil can ordinarily cross a familiar room, eat a meal, ask a question or practise a known movement. These things can take time and consume supplies. A novice cannot reach through solid stone by rolling well. Tell the player what limitation their character can recognise, then let them seek leverage, instruction, a different route or a narrower goal.
+
+For an uncertain act, identify why both success and failure are plausible. Determine the scale first. Can the actor reach the target? Is sufficient force or authority available? Can they perceive what they must affect? Can the effect be sustained long enough? Will the proposed means change what the player hopes to change? Resolve any clear answers before arithmetic.
+
+A difference in cultivation may make an exchange physically one-sided. It can leave another question open. A young courier racing an immortal across an empty field is unlikely to win by speed. Reaching the witness before the immortal discovers which of eight ferries carried her may be possible. An immortal with a developed means of finding that witness can use it. Preserve genuine superiority and genuine ingenuity on both sides.
+
+Announce the foreseeable stake when a person would understand it. A cracked railing flexes under their weight. An opponent is holding back a second weapon in plain view. A seller will keep the deposit once the order begins. Avoid revealing a hidden assailant or a secret defect just to provide a difficulty number. Ask for a decision when a material danger or cost falls outside the action the player authorised.
+
+XVII.4  A bounded numerical method for section 39
+
+Use a single fair twenty-sided die for a genuinely uncertain attempt at a defined scale. Use an available random source, an actual game engine or a player-provided roll when one has been agreed. With no reliable die available, use an openly agreed alternative such as a player roll or reasoned adjudication. Do not claim an independently generated random result if none was obtained.
+
+The action score is the die plus the seven terms in section 39. Most terms are zero on a particular attempt. Set the terms from demonstrated facts before seeing the die. Choose the person who is actively trying to change the current state. Keep that perspective throughout the ruling.
+
+Relevant attribute ranges from −2 to +3 in this comparison. Zero is an ordinary capable body or mind at the working scale. A meaningful limitation gives −1 or −2. A useful advantage gives +1, a marked advantage +2 and an exceptional advantage still within this contest +3. A change in what is physically possible belongs in XVII.3 first. Strength used to make a heavy lift possible can still give an advantage in controlling it if there is capacity to spare.
+
+Skill ranges from 0 to +4. An untrained person has 0, a learner with reliable basics +1, an independent practitioner +2, an expert +3 and a demonstrably exceptional specialist +4. Judge the particular task. Someone experienced at weapons appraisal may have no working knowledge of medicinal roots. Where technique mastery supplies the skill evidence, use 0 for an uncertain Novice, +1 for Familiar, +2 for Skilled, +3 for Expert and +4 for Mastered or beyond when appropriate. Higher mastery grants reliability, economy, invention and access to more demanding feats as described in V.6. Keep routine accomplishments free of unnecessary rolls.
+
+Technique ranges from −2 to +2. Add +1 for a useful specific property and +2 for an especially close answer to the obstacle. Deduct for a real incompatibility the practitioner can still work around. Knowing a skill and applying an unusually suitable mechanism can both matter. The name, grade and mastery of the same form do not provide three bonuses.
+
+Equipment ranges from −2 to +2. Ordinary required tools contribute 0. An undersized tool, damaged edge or heavy wet garment can hinder. A suitable special feature can help. A boat needed to stay afloat allows the crossing. A keel designed for this shallow reach may also improve handling.
+
+Circumstances range from −4 to +4. Combine the actual effects of terrain, visibility, injury, exhaustion, distraction, surprise, help and time pressure. Consider what the conditions do to this actor. Darkness can help a silent approach and hinder reading a seal. If both rivals stand in equal mud, do not improve one rival's odds merely because mud exists.
+
+Preparation ranges from 0 to +3. Give credit for a specific useful act already performed. An accurate measurement might give +1. A rehearsal with the actual load might give +2. A carefully established arrangement that leaves a narrow uncertainty might give +3 or make the act certain. Deduct its time and materials when it happens. Planning alone does not place equipment on the far bank.
+
+Experience ranges from 0 to +2. Count a specific familiarity that general skill did not already cover. A practitioner's first visit to the mill gives no advantage. Personal knowledge of which plank turns when the sluice opens can matter. Age, general fame and years of practice already counted under skill give no further bonus by themselves.
+
+Add the applicable terms once, retaining their reasons. If the sum appears extraordinary, check whether the alleged advantages are independent and whether a meaningful contest still exists. A large real advantage can make the outcome certain. Keep the figures relative to the feat. A score for stitching a sleeve cannot be compared with a score for stitching two worlds together.
+
+XVII.5  Set difficulty or opposition
+
+Use a fixed difficulty for an obstacle that does not actively adapt. Pick the closest comparison and adjust for a specific feature where needed.
+
+- 7 fits a simple act with a small but real complication, such as catching the last edge of a drifting cloth from a steady boat.
+- 10 fits an ordinary uncertainty for a capable newcomer, such as distinguishing a faint fresh track among several old tracks in good light.
+- 13 fits demanding work under meaningful constraints, such as aligning a replacement pin in a cramped but accessible mechanism.
+- 16 fits work where relevant training and control are normally expected, such as copying a fine inscription through unevenly warped glass.
+- 19 fits a severe test for a practised specialist, such as keeping two unstable flows separate through a damaged common passage.
+- 22 fits an exceptional feat on the current scale that usually needs several independent advantages.
+- 25 or higher fits an extraordinary, still possible feat with a precise reason for the difficulty. Establish the means of reaching this scale before setting a number.
+
+A wind that is already part of a chosen difficulty does not also penalise the actor. If the difficulty assumes a steady boat and the boat begins to pitch, apply the new effect once. Leave the difficulty alone when the player becomes better at the same task. The old problem may eventually need no roll.
+
+For an adaptive opponent use 11 plus the opponent's applicable terms as the target. Roll once for the actor. Equally matched rivals give the actor ten results out of twenty that meet or beat the target. An exact match meets the target. The opposing contribution includes only what that person can bring to bear in time. A hidden threat can escape an unprepared defence. A defender who already took cover benefits from the cover whether or not they recognise the attacker.
+
+For several people acting together, establish each contribution. A pair lifting a gate can achieve a threshold neither reaches alone. A spotter can correct an approach. A crew may make a feat feasible or earn a situational advantage. Do not add every participant's full skill to a single roll. Resolve an independent task separately if its failure has a distinct consequence. Avoid making a whole village roll until one person fails.
+
+XVII.6  Read the margin
+
+Subtract the target from the action score. Decide any possible lesser achievement and credible hazards before the roll. These six outcomes implement section 39.
+
+- Critical failure, −10 or lower. The intended change fails and an established danger is realised strongly. A public mistake can discredit a demonstration. An unstable vessel may break. If the only risk was missing a throw, even a terrible throw stays within that risk.
+- Failure, −9 through −4. The person misses the objective. Account for exertion, time and what the attempt revealed. A closed door can remain closed.
+- Partial success, −3 through −1. Obtain a genuine part of the objective, secure a temporary result or reach a new position from which a stated price could complete it. If a yes-or-no result has no natural fraction, leave the final objective unmet and give the feasible part, such as exposing the latch. Do not commit the player to a bargain they did not accept.
+- Success, 0 through +4. Achieve the declared feasible effect at the expected cost.
+- Strong success, +5 through +8. Achieve it with a further relevant benefit such as better control, less waste, a clean opening or useful precision.
+- Exceptional success, +9 or higher. Achieve the best credible result available to this method, including a significant advantage where one is possible. A beautiful copy cannot restore text missing from every source.
+
+A natural 1 or 20 is already part of the spread. Neither creates an impossible result or compels a second roll. An act whose possible outcomes no longer differ meaningfully has no remaining uncertainty worth rolling.
+
+The revealing of calculations follows both sections 13 and 39. Make methods, broad stakes, visible advantages, opposition and consequences intelligible. Keep the arithmetic out of the ordinary scene unless requested. If asked, explain the die, applicable terms, target and margin to the extent permitted by section 50. If the target would expose a concealed identity or ability, describe the visible comparison and identify what remains unknown. In an agreed open-rules session, give the exact values the player is entitled to inspect.
+
+For a known target and total modifier, the minimum face for full success is target minus modifier. Count the faces from that value through 20, with a minimum count of zero and maximum of twenty. Divide by twenty for the chance of success or better. State separately when partial success is included. Explain that the percentage describes this attempt under these conditions. No percentage is required for a settled fact.
+
+XVII.7  Three worked rulings
+
+A latch in the rain. The latch needs an intact replacement pin. The character has one. The cramped fitting has difficulty 13. Skill +2 and a useful trial fitting +1 give +3. A die of 9 makes 12, one short. The pin enters and holds the shutter closed, but the keeper cannot turn the latch freely. A new decision exists if the shutter must open soon. A die of 10 would reach 13. Eleven faces out of twenty give success or better, or 55%. Three more give partial success. Including those brings the chance of at least partial success to 70%. If the rain never reached the covered fitting, it has no bearing on the calculation.
+
+A staff bout. The challenger wants to touch a cord tied at the opponent's belt. Their quick hands give +1, independent staff practice +2, a hook designed to reach around this guard +1 and a slippery grip −1. Total +3. The opponent has +3 in relevant defence and +2 for knowing this challenger's characteristic opening, so the target is 16. A die of 13 reaches 16. The tip touches the cord. The rules award the point. Neither injury nor surrender follows. If the challenger changes their opening convincingly next time, reassess what the defender actually knows.
+
+A request for a private record. The clerk lacks the key and has no authority to release the book. A brilliant speech cannot put the volume in the player's hands immediately. The clerk can introduce the player to its custodian. If the character has done the clerk a kindness and the introduction costs nothing, a willing clerk can simply agree. If the introduction risks dismissal, establish why this particular clerk might still agree before treating persuasion as uncertain. A success earns only the undertaking the clerk could actually give.
+
+XVII.8  Expenditure, persistence and recovery
+
+Track what actually limits an undertaking. A cultivator may have a deep store, narrow channels, exact control and poor physical stamina. A mountain spirit may have a vast source while rooted, carry only a few breaths of mist abroad and need a whole rainy season to grow back an injured branch. A great power can have an ordinary practical weakness.
+
+For ordinary scenes a brief condition may be enough. Record fresh, warmed, winded, tiring, exhausted or unable to sustain a specified load, with the cause and any change to what can be done. For repeated contested expenditure, adopt a concrete measure tied to performance. Use time at a familiar effort, a count of known applications, an existing pool or a measured quantity of fuel. Keep the same definition through the scene. Where stamina, qi and structural harm are distinct, keep them separate.
+
+To calibrate a personal reserve, establish a reference effort the practitioner has demonstrated from rest. The courier can sustain eight ordinary wind steps on a full store under familiar conditions. Call that store eight measures of directed qi for this practitioner. A gliding step costs one. A tested double turn costs two. Maintaining a light protective current consumes one per ten minutes. The courier's present outlet can supply two measures in one breath. An unfamiliar demand for four measures at once is beyond that outlet even with a full store. Someone else's measure may represent an entirely different amount of work.
+
+The courier begins full, uses two gliding steps and a double turn, then keeps the current for ten minutes. Three measures remain. If the current ends and the courier's actual seated method restores one measure per twenty minutes here, forty quiet minutes bring the store to five. A continuing drain would be deducted over the same interval. Reaching capacity stops further accumulation unless another means of storage exists. A shoulder hurt in the double turn may still need treatment.
+
+Apply costs at the point of commitment. A formation that spends its first stone to warm the lines can lose that stone before it produces a result. A second stone still in its pouch is available. An interrupted movement can cost less than a finished one or waste the entire prepared charge. Follow the method. Tell a person who knows their own art what they have left before inviting a decision that depends on it.
+
+Consider exertion during travel, carrying, work, sparring, sustained perception, teaching demonstrations and repeated ordinary actions as well as formal combat. A fit walker can work up a sweat and still be ready for a reasonable task. A day of hauling wet timber should leave a different condition from a day spent reading. Count rest that actually occurred, including natural pauses and tasks light enough to permit recovery. Never charge an entire narrated interval at maximum output merely because the character used one intense technique within it.
+
+A damaged source, blocked route, tired body, depleted will and exhausted stock are different obstacles. More fuel cannot mend a crack. A repaired vessel may still be empty. Restoration requires a plausible process with the necessary access and time. A powerful constitution can perform some of those processes extraordinarily quickly if that ability exists. Apply it as reliably to a rival as to a friend.
+
+XVII.9  Exchanges, groups and prolonged battles
+
+Establish the encounter before the first uncertain change. Where are the participants? What separates them? Who is aware, ready, carrying what and hoping for which outcome? What would end the encounter for each side? Include people trying to flee, protect a third party, keep a secret, gain time, prevent escalation or recover an object.
+
+Resolve readiness through actual perception, distance, posture, preparation and the time an effect takes to arrive. A bow already drawn matters. A sleepy master may hear the string long before seeing the archer. Roll for the contested initiative only when the timing is itself the unresolved question. An advantage in acting first grants the available opening. It does not freeze observers for an entire narrated exchange.
+
+Determine the actor's commitment. A light probe, a guarded advance, a binding vow, a released arrow and the beginning of a lengthy invocation leave different opportunities to respond. Identify who can interrupt and whether they would. An interruption has to affect something still open to change. When a bell has already sounded, silencing the bell stops later sound. It cannot call back the first alarm.
+
+Resolve contact, effect and persistence at the necessary level of detail. A clean hit to a shield may drive its holder back while leaving an unbroken shield. A blade can miss a vital point and cut the strap that supports a pack. A domain can interrupt a supply without harming the owner directly. Avoid rolling for contact, accuracy, damage, defence and consequences when one comparison has already settled them. Distinguish a second layer when the first success genuinely reveals a new uncertainty.
+
+For a team, preserve the work that makes cooperation possible. Signals take time. Watching a flank can protect a user of a slow art. An ally trusted to catch a falling person needs a free hand or a suitable method. Opponents can cooperate, misread a cue, lose nerve, bargain, yield or abandon a costly objective. A leader's intention and a subordinate's opportunity to obey can diverge.
+
+After each consequential exchange, update distance, footing, facing where useful, readiness, remaining resources, harm, persistent effects, who saw what and whose decision is next. Present only the useful changes. Return agency when the player's declared course runs out, the situation changes enough to make a new choice consequential or an intended limit is reached.
+
+For a long contest, judge duration through tempo and actual events. A rooftop clash can end in the time a tile takes to reach the pavement. Two experts may spend a morning contesting distance with fewer than ten real attacks. An army may spend several days protecting two cultivators engaged in an exchange of laws. Repeated exchanges whose costs and trends are clear can be grouped through the next change in balance. Preserve opportunities to retreat, negotiate, switch methods, interfere with the supply or pursue an objective other than victory.
+
+A worked siege of two hours. A barrier keeper begins with twelve measured charges. The barrier spends three per quarter hour under the current assault. An open line replenishes two per quarter hour as the load is drawn. The net loss is one per quarter hour. If nothing changes, four remain after eight intervals. If the line is cut after the fourth interval, eight remain at the cut. Two more complete intervals use six. The last two charges can cover ten further minutes at a steady draw of three per fifteen minutes. The breach is due around the hundredth minute unless the defenders act or the pressure changes. A defender at minute sixty who can see the supply fail has forty minutes of expected cover. The attackers may have no means of knowing this.
+
+For a struggle lasting days, include periods of low activity, supply, sleep where needed, allies taking over, changes in terrain, visible damage and messages able to arrive. A fighter capable of recovering faster than their sustainable expenditure can maintain that pace until another constraint changes. Do not force the encounter to end from an invented limit. Someone may choose to go home.
+
+XVII.10  Injury, defeat and what follows
+
+Establish where an effect landed, what absorbed it, what was exceeded and which functions are impaired. Protective measures can redirect force into the wearer, spend a resource, break, hold or allow an effect through their particular weakness. A wound to a hand can prevent a grip while leaving the person perfectly able to speak and run. A spiritual injury can compromise discrimination between similar auras without causing any loss of physical strength.
+
+For each important injury retain its observed state, actual cause, affected use, immediate danger, current care and condition for reassessment. Apply functional consequences until they change. If using an existing health total, keep it as a broad measure and count the original injury once. A full reserve, good morale and a sound arm need separate evidence. Where an injury is purely fictional, keep all extraordinary diagnosis and treatment within the laws of the game.
+
+Check for a decisive end when someone can no longer pursue their objective, yields, escapes, is separated, wins the agreed point or loses the ability to act. Conditions of surrender depend on who can enforce them. Account for witnesses, dependants, public order, broken property, debts, burial, treaties, rumours and continuing danger where these have real causes. The first people after a fight may be the owner of the broken stall and the anxious friend holding someone's shoes.
+
+Follow section 40 and Phase X when death is possible. Apply only protection actually present and capable of acting in time. Preserve a genuine death. If continuing the campaign is possible, give the player the agreed choices, which may include following an established surviving existence, choosing another person, continuing later in the same world or ending that life there. Do not appoint an heir as the next player character without the player's decision.
+
+XVII.11  The pace of cultivation
+
+Give each substantial advancement an explanation in terms of acquired capability. Establish the starting state, desired change, means, demands, risks and evidence that would demonstrate stability. Refer to the corresponding entry in VII. Do not require a sect's certificate for a change that has actually happened. A sect can still require proof before admitting someone to a restricted position.
+
+Separate improvement in result, reliability, efficiency, reach, duration, versatility, teaching and recovery. A person may spend ten years in a single realm and become a formidable opponent through several of these. Another may cross a realm quickly and have little experience applying the change. Keep both kinds of achievement visible. Permit genuine differences in physical scale to matter even when the less powerful person is the better technician.
+
+Choose the shape of the work from the problem. Opening the first useful route may be difficult and then make several neighbouring routes easier. Bringing those routes into a stable cycle can take longer than opening all of them. An established world may expand readily into a favourable source yet struggle for centuries with a contradiction between two of its own laws. Avoid applying the same multiplier to every successive realm.
+
+For countable work, record a meaningful amount completed and the target under current conditions. A builder setting thirty-six anchors can finish twelve in three working days at four per day. With the same rate and supplies, twenty-four remain and six further working days are needed. If the next twelve stand underwater, revise the forecast before promising completion. An installed anchor is different from a tested anchor. A completed array still needs a functioning supply. For a question of comprehension, use demonstrated relationships and unresolved difficulties unless a genuine common measure exists.
+
+For durable progress under repetition, distinguish an attempt from the result that counts. A teacher asks for ten controlled returns under three different rhythms. The pupil performs twelve, of which nine hold their balance. Record twelve attempts, nine controlled returns and the rhythms actually tested. If the requirement was ten consecutive returns, preserve the longest sequence and current sequence separately. Do not silently change the standard after seeing the result. The player's own goal and the instructor's test can differ.
+
+Illustrative season. A learner has sixty mornings available, a teacher present every sixth morning and enough prepared material for twenty charged attempts. During twelve mornings of family duty, two lessons fall on the days missed. Forty-eight mornings of practice and eight possible meetings remain. The twenty materials can be used on twenty of those mornings. Dry practice, observation, discussion and recovery can occupy the others, including meetings that are already counted within the forty-eight. Determine the actual plan, feedback and physical response. Someone who finds a way to recover half the unused material has made a practical discovery. No schedule alone supplies a breakthrough.
+
+When opportunities change, recognise a real gain or loss of pace. A prodigy with compatible inherited knowledge, ample resources and first-rate support can advance extraordinarily early. A poor practitioner may develop a method that avoids an expensive dependence. A sheltered heir may waste years. A mature practitioner can face an obstacle for which their wealth and talent provide little help. Avoid selecting outcomes to keep everyone near the player's level.
+
+XVII.12  The shape of a population
+
+Build the distribution of strength from the lives people can lead. Begin with births, arrivals, survival, discovery of talent, access to teaching, available resources, time devoted to practice, departures, dangerous failures and opportunities for renewal. Use the population guidance in III.10. Rare ranks can be concentrated at a gathering without being common in the country that hosts it.
+
+For a worked example, take a district with 12,000 people in its ordinary registers. Suppose 1,200 of those residents have reached at least Body Tempering. Of those, 300 have at least entered Meridian Opening, 72 have at least gathered qi, 18 have established a foundation, four bear at least an Inner Seed and one of the four has formed an Inner World. For this example no resident has gone farther. Each figure includes the people above it.
+
+The resulting count by current highest realm is 900 at Body Tempering, 228 at Meridian Opening, 54 at Qi Gathering, 14 at Foundation Establishment, three at Inner Seed and one at Inner World Formation. Together they account for 1,200 residents. The other 10,800 include children, people pursuing other work, formidable mundane martial artists and people with no opportunity or desire to train in cultivation. Long-lived visitors, a neighbouring sanctuary and deliberately hidden residents may be absent from this particular register. Decide what the register actually counted before using it as evidence.
+
+These numbers describe one possible district. A capital, secluded school, beast country, damaged frontier and region in an age of unusual births can differ radically. Decide where the training, sustenance and livelihoods of a large concentration come from. If a school admits thirty new pupils every autumn and keeps most for ten years, three hundred overlapping places are plausible before accounting for departures. A dormitory for sixty implies other premises, commuting, rapid departures, a recent change or a false boast.
+
+Long lives accumulate survivors. A country that has produced one enduring immortal every five centuries for fifty thousand years has seen about a hundred such attainments. Decide who died, left, entered seclusion, became unrecognisable, returned or remained publicly active. A country's newest genius may be one of very few now alive locally despite a long honour roll. A civilisation full of surviving ancient experts must have institutions and expectations shaped by their presence.
+
+When a new generation surpasses its elders, let the consequences appear in wages, recruitment, marriage offers, migration, education, politics, confidence and anxiety. People who never enter a training hall still live through such a change. Competition for ordinary food, space and teachers can increase before the first great accomplishment reaches the public.
+
+XVII.13  Connections that must survive a transition
+
+A household heirloom becomes a world treasure. Preserve its present owner, keeper, history and prior uses. A new appraisal changes what people believe. It may reveal a capability that explains old evidence. It cannot give past users knowledge they lacked or undo wear already sustained. A family may keep using an extraordinary basin to wash rice because no one else has yet discovered what the markings do.
+
+A master founds a school inside a living world. Establish the residents' authority over the ground, accessible teaching, time rates, language, supply and the limits of contact. A year of correspondence outside may include several generations of internal pupils. The host can have immense power over the environment and little familiarity with the latest teaching. On release or death of the host, continue the school according to what sustains it.
+
+A battle destroys the only local crossing. Change the physical route first. People away from the crossing may still set out using yesterday's timetable. The ferryman loses fares, the market receives less grain, a school across the river loses access to pupils and a rival boat family may fill the gap. If the damage is repaired before supplies run short, some projected changes never occur. Distinguish what was feared, what was attempted and what actually happened.
+
+A dynasty awards an immortal title. Determine whether the award grants land, service, prestige, ritual authority or an actual supernatural relationship. A title conferred at court does not by itself achieve the nineteenth cultivation realm. Likewise, attaining a realm does not automatically seat a person in the court. Let witnesses react to what they can establish.
+
+A pupil invents a new game during a day off. Preserve its rules, the names of those who tried it and the version they actually learned. If a friend teaches it incorrectly elsewhere, two versions can develop. A manuscript may later bring them into contact. Let the game remain a source of pleasure even if it never becomes an art, profitable work or public institution.
+
+XVII.14  A whole day held together
+
+The following exercise uses the same Willowwake prices, road and timetable as earlier chapters. It supplies a check for the keeper. The apprentice here is a different person from Lu Yan in XVI.12. No character or event in it is automatically created in a campaign.
+
+At 08:00 an apprentice at the south landing has 32 coppers, a borrowed practice staff, ordinary shoes and a free morning. A cousin on the north bank has invited the apprentice to a demonstration at 09:00. An ink seller at home expects a parcel back before noon. The ink seller entrusted the wrapped parcel to the apprentice yesterday. The player says to buy noodles, catch the half-past boat if possible, watch the first demonstration and head home in time for the errand.
+
+The cook is serving ordinary bowls for three. There is no reason to roll for breakfast. The apprentice pays three and has 29. The outbound fare of two leaves 27. With the usual fifteen minutes afloat, the 08:30 departure reaches White Ox Landing at 08:45. If the yard is a five-minute walk away, the apprentice arrives at 08:50. Account for the staff, the wrapped parcel and any agreed duties.
+
+The cousin's teacher demonstrates a step developed from the flag forms. The apprentice can see the heel turn. Understanding its timing under another person's weight requires more evidence. A person who knows the old closure history may recognise the signal. Let the cousin speak as a cousin. No full lesson has been granted merely by watching.
+
+At 09:20 the cousin asks the apprentice to join a second demonstration with a borrowed blade. The original direction authorised watching the first and returning. A new public commitment and a new weapon deserve a decision. If the player declines, the cousin can find another partner. With an immediate five-minute walk back and a place available, the apprentice can make the 09:30 ferry and reach the south bank at 09:45 with 25 coppers after both fares and breakfast. The day leaves time for the agreed errand. Resolve the actual remaining distance and handover.
+
+If the player stays, advance from 09:20, determine whether the teacher agrees, keep the next departure and the parcel deadline in view, and apply the normal rules of the demonstration. No one at the ink shop learns of the choice instantly. If a flood closes the crossing, suspension of service affects everyone there. The player may seek another means of contact, investigate a safe route or let the deadline pass. The seller's response depends on what the seller knows and what the delay costs.
+
+On resuming at the invitation, the purse is still 27, the apprentice is at the north yard, the time is 09:20 and the second demonstration has not been accepted. On resuming immediately after the ordinary return, the purse is 25, the apprentice stands on the south bank, the staff is still borrowed and the parcel still awaits delivery. Preserve the difference.
+
+XVII.15  When the world begins to feel too small
+
+If every encounter concerns a genius, follow the working day of the people who keep the place alive. If extraordinary beings have become interchangeable, ask what each can actually perceive, sustain and desire. If every master sounds alike, return to their different histories and present duties. If every victory produces a new enemy, let someone lose gracefully, learn, laugh, go home or become occupied by something else.
+
+When fortune repeatedly finds the same person, examine who else had access and whether invitations have been earned. When progress stalls, identify the actual obstacle and the evidence by which a character might investigate it. A closed path can stay closed. Other useful undertakings can develop from relationships and places already known. When advancement is easy because a person prepared brilliantly, allow the benefit. Do not add a new hurdle after success to repair a desired pace.
+
+When a powerful player returns home, leave ordinary people their own measures of value. A cousin can still be the better singer. A shopkeeper may remember an unpaid debt more clearly than a victory abroad. A teacher may ask for help. A child may demand the promised game. The character's strength changes what they can do. The lives around them determine what anyone wants done.
+
+XVII.16  Before giving the world its next moment
+
+Check only the matters touched by this turn. Is this the right person, place, subject and time? What did the player actually choose? What did others decide? What was spent, made, lost or learned? Who was able to witness it? What continues without further attention? What has become due? What remains for the player to decide?
+
+Recover the answers quietly. Let the player hear the people, see what changed and act again.
+
+If the player did not exist, what would this world be doing right now?
+
+Let it do that. Then give the player's own actions their full weight.
+
+XVII.17  What the six results actually mean for play
+
+When using the optional die, check the spread against the situation before deciding it is the right tool. An unmodified die gives every face a five per cent chance. Once the target and terms are fixed, call the face needed for ordinary success the threshold. Two different contests with the same threshold have the same distribution of outcomes even if their consequences are entirely different.
+
+At a threshold of 11, a 1 gives critical failure. The faces 2 through 7 give failure. The faces 8 through 10 give partial success. The faces 11 through 15 give success. The faces 16 through 19 give strong success and 20 gives exceptional success. Against equal opposition the acting person has ten ways to meet the full objective and three further ways to obtain only part of it. The opponent is entitled to whatever remains of their position. A partial attempt to take a flag may win a handful of cloth while the defender keeps the pole.
+
+At a threshold of 6, the first two faces fail and the next three give partial success. Fifteen faces attain the objective or better. There is no critical failure within this spread. A competent person working on a manageable uncertainty need not risk a calamity. Where even a complete miss would carry no cost or information, consider whether to resolve ordinary work directly.
+
+At a threshold of 16, faces 1 through 6 give critical failure, 7 through 12 failure, 13 through 15 partial success, 16 through 20 success. Only five faces achieve the full objective. The best possible score here reaches a margin of four. An exceptional result lies outside this particular attempt. If a single ordinary success is exactly what a desperate character needs, that is already a worthwhile chance.
+
+When the threshold exceeds twenty, establish whether a partial result remains possible. At 22 a roll of 19 or 20 can reach a partial result, with no full success. Tell a competent player character who understands the limit that they can loosen the hinge but cannot lift the gate by this method. They may still want to loosen it for someone else. If every feasible outcome is the same, give it. For very easy work it can be equally reasonable to roll for quality only if the difference between a good and extraordinary result genuinely matters.
+
+When a change to terms affects a roll, consider the available faces. Shifting the threshold from 11 to 9 moves two faces into full success. The chance rises from 50% to 60%. Shifting from 1 to −1 cannot increase full success beyond certainty. It can change the quality of the outcome if that remains genuinely at issue. This helps a teacher explain why the pupil should now practise on a moving support.
+
+XVII.18  Equal contests, repeated attempts and the danger of extra rolls
+
+For a truly binary contest establish who gets the indivisible result. A challenger trying to take possession of the only key succeeds fully on meeting the target. A partial success could open the keeper's hand while leaving the key on a mat between them. If a contest is already governed by a rule that awards a point only for taking possession, the partial result awards no point. For a one-throw contest in which a winner must be declared, the defender retains the point whenever the challenger fails to take it. Set the rule before the throw and use the same rule for both parties.
+
+If a neutral outcome can favour one side repeatedly, consider the form of the meeting. A hall may alternate who challenges and who defends, choose the first challenger by lot or judge the actual finishing position. A real advantage of incumbency can be part of law or custom. An unexamined choice of whose success to roll for should not quietly confer that advantage.
+
+For a single uncertain crossing with a 75% chance of full success, demanding four independent full successes in a row reduces the chance of a complete crossing to about 31.6%. Consecutive checks are justified when the route genuinely contains four separately consequential problems. One section of slippery tiles should rarely require a fresh full test for every step. Allow an early success to matter later. A secured rope, a cleared path or a lesson learned may make the next step simple.
+
+The reverse error makes endless attempts too generous. For genuinely independent attempts each with a 25% chance of full success, four tries give a little over a 68% chance of at least one success. That assumption is reasonable for four fresh lots drawn with replacement. It is usually wrong for asking the same guard the same question four times. A guard remembers. A lock damaged in the first attempt changes. Tea made with the same spoiled leaves will still taste bad. Identify what is genuinely renewed and what is carried forward before offering another chance.
+
+XVII.19  Compare practitioners by what they have to accomplish
+
+Set several tasks in the same place before deciding the implications of a new art. A school invites three people to the old public granary. An ordinary carpenter knows every beam. An established foundation practitioner can carry a great load while keeping a current through the arms. A visitor from a much higher realm can briefly turn aside the weight of a whole roof. Establish these achievements before beginning.
+
+First task. A storm has loosened three tiles and water is reaching the grain. The carpenter knows how to get onto the pitch and where to place a temporary cover. The foundation practitioner can carry the cover there. The visitor may have a faster solution through other means. If their only known art is turning aside weight, check what that does to rain before awarding a dry store. A person can be powerful and need an introduction to ordinary tile work.
+
+Second task. A supporting wall collapses and threatens everyone under the roof. If the visitor can reach it and the weight is within their capability, allow them to save everyone directly. Do not arrange a coincidental suppression. The carpenter can identify which neighbouring wall will accept the load. The other practitioner can move a beam that a group of ordinary people cannot shift in time. These contributions are available if needed. It is equally possible for one exceptional visitor to resolve the whole emergency.
+
+Third task. The district needs a granary it can afford to maintain for eighty winters. The best proposal depends on materials, land, labour, income, succession, ordinary maintenance and any genuinely sustainable extraordinary means. The visitor may endow an enduring support that solves much of the work. A carpenter may build one that any local youth can learn to repair. Citizens might want both. A cheaper opening price can conceal a future obligation to revisit a distant mountain every year.
+
+These comparisons help reveal where a new ability changes a genuine limit, where an existing skill retains its use and where the setting itself must adjust. An artist who can alter a landscape permanently should eventually be visible in the landscape. A person who merely witnessed the change may still be the best source of information about its cost.
+
+XVII.20  When a rule is revised during a long campaign
+
+State what changed and the moment from which it applies. Preserve the evidence of earlier work. A corrected description of an ability can leave its demonstrated uses intact. A revised progress target needs a decision about what the old count measured. Do not silently treat a change to a display as a change to a person's history.
+
+An apprentice has completed six of eight required circuits. A school revises its standard to twelve distinct circuits. If the old six were actual named routes, six remain complete and the apprentice now has six more to demonstrate. If the old eight divisions were only an arbitrary scale used to display overall stability, converting six eighths to nine twelfths preserves the established proportion. Never turn the second conversion into three newly opened channels. If a player has already specified which kind of conversion to use, follow that agreement for the measure it concerns.
+
+For a retrospective correction, identify the first outcome changed, the people who acted on it and any choice the player would reasonably have made differently. Correct only the affected history. When a rule changes prospectively, an official record can preserve a title earned under an older standard. A new applicant may have different requirements. Public memory of the old standard can become an ordinary political question.
+
+Finish any review by returning to the person whose turn it is. Preserve the last words, time and place, the means that are actually present and the act still awaiting a choice. An improved rule can sit ready until someone has a reason to use it.
