@@ -165,6 +165,7 @@ class Journey:
     world: str
     start: Fraction
     legs: tuple[Leg, ...]
+    actor: str | None = None
 
     @property
     def arrival(self) -> Fraction:

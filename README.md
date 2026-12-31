@@ -4,7 +4,7 @@ A text RPG about martial lives in a world of cultivation. The game master invent
 
 ## Rules
 
-Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt) and [Phase II on geography, territories and supernatural environments](rules/phase-02.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
+Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt) and [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
 
 ## Run the examples
 
@@ -13,6 +13,9 @@ From this directory, use Python 3.11 or newer. Everything uses the standard libr
 ```sh
 python3 -m living_wuxia
 python3 -m living_wuxia --geography
+python3 -m living_wuxia --people kiln
+python3 -m living_wuxia --people valleys
+python3 -m living_wuxia --people census
 python3 -m unittest discover -s tests
 ```
 
@@ -129,10 +132,22 @@ Use one consistent local unit for a vein. Renewal, outlet and simultaneous draws
 
 The [two maps](living_wuxia/examples.py) contain 15 places and 34 directed routes. Minute zero is midnight. The ferry runs from 06:00 through 17:30. The return tow leaves at 06:00. Allow 5 hours 15 minutes down from Dapple Pass and 5 hours down through the orchard. The orchard example assumes open gates. The lift descends on the hour and ascends on the half hour, taking 12 minutes each way. The narrow turn is on the upper stair. For a capable flier the two balconies are directly aligned across a 60 m drop. These choices fill gaps in the examples. The keeper can change them. The maps leave the sea crossing between the two regions unexplored.
 
+## Phase III · People, bodies and populations
+
+[The Phase III guide](docs/phase-03.md) includes playable situations, Python examples, and the limits of each ruling. The optional examples stop before the next consequential decision.
+
+| Run with | What the keeper can check |
+|---|---|
+| `--people kiln` | Qiao Lan controls two bodies. While she talks, her clay hands keep their grip. Lu An can act independently. |
+| `--people valleys` | Of 24 qualified local guides, 15 are at rehearsal. Of three in Frost Gorge, one is busy. A deadline of 08:30 leaves one candidate. |
+| `--people census` | Willowwake has 4,200 usual residents, 4,940 people overnight and 6,040 at noon during the fair. |
+
+The atlas owns each body's location. `c.people` keeps the identities, histories, attention, experience and qualifications of named individuals. `c.censuses` records dated estimates or counts for whole populations. A visitor can be present without becoming a resident. A single person can have two homes, three bodies and one place on a regional roll.
+
 ## Preserve a session
 
 The private JSON journal contains all established facts, changes and accounts. The keeper can inspect any of them. Give a player only the appropriate account text. The observer view is a storytelling aid in trusted code. Access control remains the host’s responsibility. Use a neutral subject name for reports. Give later facts new keys to preserve earlier events.
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Add `--geography` to save the second example at the decision point. Journals with map events use `lw-2`. The current reader also loads Phase I journals and retains `lw-1` until the first map event. The tests cover arithmetic, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all three journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears and `lw-3` once people or census records appear. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
