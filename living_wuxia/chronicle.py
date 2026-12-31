@@ -56,6 +56,7 @@ from .ordeals import Ordeals
 from .pastimes import Pastimes
 from .paths import Paths
 from .people import People
+from .population import Population
 from .professions import Professions
 from .progression import Progression
 from .readings import Readings
@@ -80,7 +81,7 @@ from .wilds import Wilds
 from .workshops import Workshops
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 21)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 22)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -136,6 +137,7 @@ class Chronicle:
         self.atlas = Atlas(self)
         self.people = People(self)
         self.censuses = CensusBook(self)
+        self.population = Population(self)
         self.calendar = Routines(self)
         self.games = Pastimes(self)
         self.folds = Folds(self)
@@ -275,6 +277,7 @@ class Chronicle:
             "surface": (19, self.surface),
             "region": (20, self.regions),
             "terrain": (20, self.terrain),
+            "population": (21, self.population),
         }
 
     @property

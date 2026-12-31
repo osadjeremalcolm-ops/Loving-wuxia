@@ -39,6 +39,8 @@ from .crane_tide import crane_tide
 from .crooked_hinge import crooked_hinge
 from .dawn_basket import dawn_basket
 from .dawn_plum import dawn_plum
+from .demography import (CONTINENT_TOTALS, HABITATS, LAND_BANDS, LAND_DENSITY, PEOPLES, POLITIES,
+                         SETTLEMENT_TYPES, SETTLEMENTS, WORLD_TOTAL)
 from .drum_yard import drum_yard
 from .duan_orchards import duan_orchards
 from .dying_star import dying_star
@@ -170,6 +172,7 @@ from .wet_silk import wet_silk
 from .white_pines import PRIZE, last_bout, white_pines
 from .willow_courier import willow_courier
 from .willow_day import closed_ferry, ink_shop, second_flag, south_bank, willow_day
+from .willow_fair import willow_fair
 from .willow_roll import willow_roll
 from .wind_steps import wind_steps
 from .winter_geese import winter_geese
@@ -759,6 +762,26 @@ def show_terrain(kind) -> None:
         print(f"{band.name} · {number(band.low)}{upper}")
 
 
+def show_population(kind) -> None:
+    if kind == "scale":
+        print(f"Present of Many Dawns · {WORLD_TOTAL:,} intelligent inhabitants")
+        for title, rows in (("Primary residence", HABITATS), ("Continental land", CONTINENT_TOTALS),
+                            ("Peoples", PEOPLES), ("Settlement type", SETTLEMENT_TYPES)):
+            print(title)
+            for name, count in rows.items():
+                print(f"  {name} · {count:,}")
+        print(f"Dry land · {float(LAND_DENSITY):.2f} residents/km²")
+        for row in LAND_BANDS:
+            print(f"  {row.name} · {row.residents:,} people · {row.area_km2:,} km²"
+                  f" · {float(row.density):.3f} residents/km²")
+        return
+    print("Usual residents · overlapping descriptions")
+    for b in SETTLEMENTS if kind == "settlements" else POLITIES:
+        high = f"{b.high:,}" if b.high is not None else f"{b.reference_high:,}+"
+        area = "" if b.min_km2 is None else f" · {b.min_km2:,}–{b.max_km2:,} km²"
+        print(f"{b.name} · {b.low:,}–{high}{area}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
@@ -768,6 +791,8 @@ def main() -> None:
                           help="watch for a light across the bay or measure the Reed Sky")
     examples.add_argument("--terrain", choices=("sail", "scale", *LINEAR, *AREAL), nargs="?",
                           const="sail", help="visit the Orchard Sea or inspect a scale table")
+    examples.add_argument("--population", choices=("fair", "scale", "settlements", "polities"),
+                          nargs="?", const="fair", help="visit Willowwake fair or inspect population tables")
     examples.add_argument("--geography", action="store_true",
                           help="compare routes and preview a spirit vein in the Reed Sky")
     demos = {"kiln": kiln_demo, "valleys": valleys_demo, "census": census_demo}
@@ -807,13 +832,13 @@ def main() -> None:
     examples.add_argument("--balance", choices=_BALANCE, nargs="?", const="willow",
                           help="open a Phase XVII scene (defaults to the north flag yard)")
     examples.add_argument("--rules", nargs="+", metavar="REF",
-                          help="print all, index, core, a chapter, a scale (S1 to S3) or sections")
+                          help="print all, index, core, a chapter, a scale (S1 to S4) or sections")
     examples.add_argument("--odds", type=int, metavar="THRESHOLD",
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
                           help="inspect a journal or a verified handover directory")
     parser.add_argument("--through", type=int, metavar="EDITION",
-                        help="last handover chapter, 17 before scales, 18 with I, 19 with II, 20 with III")
+                        help="last handover chapter, 17 before scales, 18 to 21 for scales I to IV")
     views = parser.add_mutually_exclusive_group()
     views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
@@ -845,7 +870,7 @@ def main() -> None:
     if args.purse or args.recall is not None or args.record:
         parser.error("choose a saved point with --resume FILE")
     if (args.rules or args.odds is not None or args.cosmos == "scale" or args.surface == "scale"
-            or args.terrain not in (None, "sail")):
+            or args.terrain not in (None, "sail") or args.population not in (None, "fair")):
         if args.save:
             parser.error("a reference lookup has no session to save")
         if args.cosmos == "scale":
@@ -854,6 +879,8 @@ def main() -> None:
             show_surface()
         elif args.terrain:
             show_terrain(args.terrain)
+        elif args.population:
+            show_population(args.population)
         elif args.rules:
             try:
                 print(rule_text(*args.rules), end="")
@@ -876,7 +903,10 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.terrain == "sail":
+    if args.population == "fair":
+        session = willow_fair()
+        print(session.scenes.inspect())
+    elif args.terrain == "sail":
         session = orchard_sail()
         print(session.scenes.inspect())
     elif args.surface == "light":

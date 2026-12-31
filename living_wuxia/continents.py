@@ -164,6 +164,8 @@ class Regions:
             balances[old.tier] = balances[old.tier]._adjust(-1, -old.area_km2)
         balances[tier] = balances[tier]._adjust(1, area)
         entry = Region(place, tier, area, c.now, reason)
+        if action == "revise":
+            c.population._retier(place, tier, reason)
         self._balances[world] = tuple(balances.values())
         self._history.setdefault(place, []).append(entry)
         c._journal.append(["region", action, place, tier, str(area), reason])

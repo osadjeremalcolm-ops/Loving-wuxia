@@ -49,6 +49,14 @@ class CensusBook:
     def history(self, series: str) -> tuple[CensusRecord, ...]:
         return tuple(self._series.get(label(series), ()))
 
+    def latest(self, series: str) -> CensusRecord:
+        return self._series[label(series)][-1]
+
+    def _store(self, *entries: CensusRecord) -> None:
+        """Apply a validated batch. Only the initiating event goes in the journal."""
+        for entry in entries:
+            self._series.setdefault(entry.series, []).append(entry)
+
     def record(self, series: str, place: str, totals: Census, *, boundary: str,
                meaning: str, source: str) -> CensusRecord:
         """Record a direct observation, establishing a new baseline for this series."""
@@ -75,7 +83,7 @@ class CensusBook:
             event = ["record", series, place, asdict(totals), boundary, meaning, source]
         else:
             event = ["project", series, asdict(change), boundary, source]
-        self._series.setdefault(series, []).append(entry)
+        self._store(entry, *session.population._cascade(entry))
         session._journal.append(["census", *event])
         return entry
 
