@@ -1,0 +1,448 @@
+"""Recurring, keeper-authored ambitions on the campaign's existing local clocks.
+
+Only named participants run. Plans choose among explicit alternatives using the
+current books. An unresolved turning remains a hard boundary across save/load.
+"""
+
+import json
+from dataclasses import asdict, dataclass
+from fractions import Fraction
+
+from .background_careers import ACTIONS as CAREERS, Rehearse, SeekBreakthrough
+from .background_conflicts import ACTIONS as CONFLICTS, Petition, Provision, TakeWatch
+from .background_trade import ACTIONS as TRADE, Contribute, Disburse, Purchase
+from .geography import _fields, label
+from .harvest import _count, _exact
+from .intervals import Turning
+
+
+@dataclass(frozen=True, slots=True)
+class Invite:
+    """A particular speaker makes a local offer. The guest has their own choice."""
+
+    guest: str
+    subject: str
+    words: str
+    source: str
+    review = True
+
+    def __post_init__(self):
+        _fields(self, required=("guest", "subject", "source"))
+        label(self.words)
+
+    def validate(self, c, body, place):
+        if c.people.owner(self.guest) == c.people.owner(body):
+            raise ValueError("invite a different person")
+
+    def blocked(self, c, body, place, protected):
+        try:
+            listener = c.scenes._listener(self.guest, "hearing")
+            if listener == c.people.owner(body) or c.atlas.position(self.guest) != place:
+                return "The intended listener must be here."
+        except (KeyError, ValueError):
+            return "The intended listener cannot hear the offer."
+        return ""
+
+    def claims(self, c, body, place):
+        return (f"person/{c.people.owner(self.guest)}",)
+
+    def apply(self, c, body, place, key, reason):
+        speaker = c.people.owner(body)
+        c.social.propose(key, speaker, (speaker, c.people.owner(self.guest)), self.words)
+        c.social.answer(key, speaker, "accept")
+        c.scenes.say(key, body, self.subject, self.words, source=self.source, to=(self.guest,))
+        return f"Offered {key} to {self.guest}. Await their answer."
+
+
+Action = (Purchase | Contribute | Disburse | Provision | TakeWatch | Petition | Rehearse
+          | SeekBreakthrough | Invite)
+_OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, Invite)}
+
+
+@dataclass(frozen=True, slots=True)
+class Ambition:
+    """Try options in preference order. Only the first choice earns target credit."""
+
+    body: str
+    place: str
+    aim: str
+    options: tuple[Action, ...]
+    target: int | None = None
+    review_after: int | None = None
+
+    def __post_init__(self):
+        _fields(self, required=("body", "place", "aim"))
+        options = tuple(self.options)
+        if not options or any(type(a) not in _OPTIONS.values() for a in options):
+            raise ValueError("choose one or more supported actions")
+        object.__setattr__(self, "options", options)
+        for count in (self.target, self.review_after):
+            if count is not None:
+                _count(count)
+
+    def _record(self):
+        data = asdict(self)
+        data["options"] = [[type(a).__name__, asdict(a)] for a in self.options]
+        return data
+
+    @classmethod
+    def _read(cls, record):
+        fields = dict(record)
+        fields["options"] = tuple(_OPTIONS[name](**data) for name, data in fields["options"])
+        return cls(**fields)
+
+
+@dataclass(frozen=True, slots=True)
+class Revision:
+    when: Fraction
+    owner: str
+    ambition: Ambition
+    reason: str
+    contacts: tuple[str | None, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Choice:
+    index: int | None
+    action: Action | None
+    obstacles: tuple[str, ...]
+    claims: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Decision:
+    key: str
+    event: str
+    when: Fraction
+    local: Fraction
+    revision: int
+    choice: Choice
+    outcome: str
+    reason: str
+    successes: int
+    stalled: int
+    review: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Appointment:
+    key: str
+    owner: str
+    aim: str
+    world: str
+    at: Fraction
+    projected: Fraction
+    review: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Batch:
+    reason: str
+    when: Fraction
+    decisions: tuple[Decision, ...]
+    due: tuple[str, ...]
+    reassess: tuple[str, ...] = ()
+    disputed: tuple[str, ...] = ()
+
+
+def _contact(action):
+    for name in ("guest", "tutor", "seller"):
+        if body := getattr(action, name, ""):
+            return body
+    return None
+
+
+def _wire(data):
+    return json.dumps(data, default=str, sort_keys=True, ensure_ascii=False)
+
+
+class Background:
+    def __init__(self, session):
+        self._session = session
+        self._protected = set()
+        self._plans = {}
+        self._decisions = {}
+        self._cleared = None
+
+    def _log(self, first, *details):
+        # One undo/replay boundary covers the decision and every resulting entry.
+        journal = self._session._journal
+        journal[first:] = [["background", *details, journal[first:]]]
+
+    def protect(self, *people):
+        """Reserve additional protagonists, including all their present and future bodies."""
+        c = self._session
+        keys = tuple(map(label, people))
+        if not keys:
+            raise ValueError("name the people who retain control")
+        for person in keys:
+            c.people.person(person)
+        self._protected.update(keys)
+        self._log(len(c._journal), "protect", keys)
+
+    def protected(self):
+        c = self._session
+        people = self._protected.copy()
+        if span := c.intervals.current():
+            people.add(span.person)
+        if c.scenes._stops:
+            people.add(c.scenes._stops[-1][1])
+        return frozenset(people)
+
+    def agenda(self, *, owner=None, place=None):
+        """Keeper view of active plans and unanswered reviews under today's clock rates."""
+        c, rows = self._session, []
+        rates = c._rates()
+        for key, changes in self._plans.items():
+            row = changes[-1]
+            if owner is not None and row.owner != owner:
+                continue
+            if place is not None and row.ambition.place != place:
+                continue
+            world = c.intervals.get(key).world
+            decisions = self._decisions[key]
+            review = decisions[-1].review if decisions else None
+            if review and c.intervals.next_at(review) is None:
+                review = None
+            at = c.intervals.next_at(review or key)
+            if at is not None:
+                delay = max(Fraction(), at - c.reading(world)) / rates[world]
+                rows.append(Appointment(key, row.owner, row.ambition.aim, world,
+                                        at, c.now + delay, review))
+        return tuple(sorted(rows, key=lambda x: (x.projected, x.key)))
+
+    def revisions(self, key):
+        return tuple(self._plans[label(key)])
+
+    def history(self, key):
+        return tuple(self._decisions[label(key)])
+
+    def _revision(self, ambition, reason):
+        c = self._session
+        if type(ambition) is not Ambition:
+            raise TypeError("supply an ambition")
+        owner = c.people.owner(ambition.body)
+        if owner in self.protected():
+            raise ValueError("this person retains their decisions")
+        contacts = []
+        for action in ambition.options:
+            action.validate(c, ambition.body, ambition.place)
+            other = _contact(action)
+            contacts.append(c.people.owner(other) if other else None)
+        return Revision(c.now, owner, ambition, label(reason), tuple(contacts))
+
+    def plan(self, key, ambition, *, first, reason, period=None, through=None):
+        """First date and optional recurrence are absolute/local to the named site."""
+        c, key = self._session, label(key)
+        row = self._revision(ambition, reason)
+        world = c.atlas.place(ambition.place).world
+        turning = Turning(world, first, ambition.aim, "Which course remains open?", period, through)
+        start = len(c._journal)
+        c.intervals.schedule(key, turning)
+        self._plans[key] = [row]
+        self._decisions[key] = []
+        self._log(start, "plan", key, ambition._record(), turning.at, turning.period,
+                  turning.through, row.reason, row.owner, row.contacts)
+        return row
+
+    def revise(self, key, ambition, *, reason):
+        """Change priorities for an outstanding plan. Preserve its dates and prior history."""
+        c, key = self._session, label(key)
+        old = self._plans[key][-1]
+        if c.intervals.next_at(key) is None:
+            raise ValueError("the plan has ended")
+        row = self._revision(ambition, reason)
+        if (row.owner, ambition.body, ambition.place) != (
+                old.owner, old.ambition.body, old.ambition.place):
+            raise ValueError("use a new plan after a change of actor or site")
+        self._plans[key].append(row)
+        self._log(len(c._journal), "revise", key, ambition._record(), row.reason,
+                  row.owner, row.contacts)
+        return row
+
+    def cancel(self, key, *, reason):
+        key = label(key)
+        if key not in self._plans:
+            raise KeyError(key)
+        start = len(self._session._journal)
+        self._session.intervals.withdraw(key, reason=reason)
+        self._log(start, "cancel", key, label(reason))
+
+    def _unavailable(self, row, protected):
+        c, a = self._session, row.ambition
+        if row.owner in protected:
+            return "This person retains their decisions."
+        try:
+            if c.people.owner(a.body) != row.owner:
+                return "This body has a different owner."
+            c.harvest._present(a.body, a.place)
+        except (KeyError, ValueError):
+            return "The actor cannot act here in this body."
+        world = c.atlas.place(a.place).world
+        now = c.reading(world)
+        if any(book.busy(row.owner, world, now, now + 1)
+               for book in (c.calendar, c.forces, c.rosters, c.districts)):
+            return "Another obligation or recovery occupies this person."
+        return ""
+
+    def preview(self, key):
+        """What would happen here and now? Never step time or reserve resources."""
+        c, row = self._session, self._plans[label(key)][-1]
+        a, protected = row.ambition, self.protected()
+        if issue := self._unavailable(row, protected):
+            return Choice(None, None, (issue,), ())
+        claims = {f"person/{row.owner}"}
+        obstacles = []
+        for i, action in enumerate(a.options):
+            body = _contact(action)
+            if body and c.people._owners.get(body) != row.contacts[i]:
+                obstacles.append("The intended participant has lost or left this body.")
+                continue
+            # Even an unavailable first choice can change when another plan pays
+            # a supplier or spends from the same purse at this exact instant.
+            if hasattr(action, "claims"):
+                claims.update(action.claims(c, a.body, a.place))
+            if issue := action.blocked(c, a.body, a.place, protected):
+                obstacles.append(issue)
+                continue
+            return Choice(i, action, tuple(obstacles), tuple(sorted(claims)))
+        return Choice(None, None, tuple(obstacles), tuple(sorted(claims)))
+
+    def _progress(self, key, index):
+        decisions = self._decisions[key]
+        successes = stalled = 0
+        if decisions and decisions[-1].revision == len(self._plans[key]):
+            successes, stalled = decisions[-1].successes, decisions[-1].stalled
+        return successes + (index == 0), stalled + 1 if index is None else 0
+
+    def _check_keys(self, action, event, review):
+        c = self._session
+        if review and review in c.intervals._turnings:
+            raise ValueError("a turning already uses the review key")
+        if isinstance(action, Purchase):
+            c.harvest._new(event)
+        if isinstance(action, Rehearse):
+            if f"background/lesson/{event}" in c.calendar._versions:
+                raise ValueError("a routine already uses the lesson key")
+        if isinstance(action, Invite):
+            c.scenes.unused(event)
+            if event in c.social._proposals:
+                raise ValueError("the invitation already exists")
+        if isinstance(action, SeekBreakthrough):
+            if event in c.progression._attempts or f"crossing/{event}" in c.social._proposals:
+                raise ValueError("the crossing key is taken")
+        if isinstance(action, Petition) and event in c.courts._motions:
+            raise ValueError("the motion key is taken")
+
+    def act(self, key, *, reason):
+        """Give one due ambition precedence by a keeper's explicit, recorded ruling."""
+        return self._act(label(key), label(reason))
+
+    def _act(self, key, priority):
+        c, row = self._session, self._plans[key][-1]
+        span = c.intervals._active()
+        world = c.intervals.get(key).world
+        now = c.reading(world)
+        if ((span.paused and priority is None) or c.reading(span.world) > span.until
+                or c.intervals.next_at(key) != now):
+            raise ValueError("act at the due instant of an authorised interval")
+        if priority is None:
+            due = c.intervals.due()
+            if (key != due[0] or self._stop(due) or self._disputes(due)):
+                raise ValueError("a ruling is needed before automatic action")
+        a, choice = row.ambition, self.preview(key)
+        number = len(c.intervals._outcomes[key]) + 1
+        event = f"activity/{key}/{number}"
+        successes, stalled = self._progress(key, choice.index)
+        completed = successes == a.target
+        needs_answer = getattr(choice.action, "review", False)
+        review = None
+        if needs_answer or (stalled and a.review_after and stalled % a.review_after == 0):
+            review = f"review/{key}/{number}"
+        self._check_keys(choice.action, event, review)
+        reason = row.reason if priority is None else priority
+        start = len(c._journal)
+        if choice.action is None:
+            outcome = " ".join(choice.obstacles)
+        else:
+            outcome = choice.action.apply(c, a.body, a.place, event, reason)
+        c.intervals.resolve(key, outcome)
+        if review:
+            c.intervals.schedule(review, Turning(world, now, a.aim, outcome))
+        if (completed or needs_answer) and c.intervals.next_at(key) is not None:
+            c.intervals.withdraw(key, reason="Target met." if completed else "Await a fresh decision.")
+        decision = Decision(key, event, c.now, now, len(self._plans[key]), choice, outcome,
+                            reason, successes, stalled, review)
+        self._decisions[key].append(decision)
+        self._log(start, "act", key, priority, asdict(decision))
+        # Every remaining claim in this tie was disjoint. A new entry (including
+        # a manual ruling) or a changed due set invalidates that fact. Recheck
+        # each action itself against the live books even on a cleared tie.
+        self._cleared = (len(c._journal), due[1:]) if priority is None else None
+        return decision
+
+    def _stop(self, due):
+        c = self._session
+        if any(c.intervals.next_at(k) < c.reading(c.intervals.get(k).world) for k in due):
+            return "overdue"
+        if any(k not in self._plans for k in due):
+            return "question"
+        return ""
+
+    def _disputes(self, due):
+        if len(due) < 2 or self._cleared == (len(self._session._journal), due):
+            return ()
+        seen, shared = set(), set()
+        for key in due:
+            claims = self.preview(key).claims
+            shared.update(seen.intersection(claims))
+            seen.update(claims)
+        return tuple(sorted(shared))
+
+    def run(self, *, watch=(), limit=256):
+        """Process authorised time up to the first question, conflict, forecast or cap."""
+        _count(limit)
+        c, decisions = self._session, []
+        if isinstance(watch, str):
+            raise TypeError("give a collection of bodies to watch")
+        watch = tuple(watch)
+        while True:
+            span = c.intervals._active()
+            due = c.intervals.due()
+            if span.paused:
+                return Batch("paused", c.now, tuple(decisions), due)
+            if c.reading(span.world) > span.until:
+                raise ValueError("the authorised interval has passed")
+            if reason := self._stop(due):
+                return Batch(reason, c.now, tuple(decisions), due)
+            at_cap = len(decisions) >= limit
+            point = c.history.review(watch=watch, proceed=not at_cap)
+            if point.reassess and point.boundary.when == c.now:
+                return Batch("lifespan", c.now, tuple(decisions), c.intervals.due(), point.reassess)
+            if point.boundary.duration and not at_cap:
+                continue
+            if not due and c.reading(span.world) == span.until:
+                return Batch("endpoint", c.now, tuple(decisions), ())
+            if at_cap:
+                return Batch("limit", c.now, tuple(decisions), due)
+            if disputed := self._disputes(due):
+                return Batch("conflict", c.now, tuple(decisions), due, disputed=disputed)
+            decisions.append(self._act(due[0], None))
+
+    def _replay(self, details):
+        match details:
+            case ["protect", list() as people, _]:
+                self.protect(*people)
+            case ["plan", key, dict() as record, first, period, through, reason, _, _, _]:
+                self.plan(key, Ambition._read(record), first=_exact(first),
+                          period=_exact(period), through=_exact(through), reason=reason)
+            case ["revise", key, dict() as record, reason, _, _, _]:
+                self.revise(key, Ambition._read(record), reason=reason)
+            case ["cancel", key, reason, _]:
+                self.cancel(key, reason=reason)
+            case ["act", key, priority, _, _]:
+                self._act(label(key), None if priority is None else label(priority))
+            case _:
+                raise ValueError("unknown background event")
+        if _wire(self._session._journal[-1][1:]) != _wire(details):
+            raise ValueError("the recorded decision or its consequences disagree with the books")

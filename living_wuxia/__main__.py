@@ -922,6 +922,8 @@ def show_worlds(kind):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
+    examples.add_argument("--living-world", action="store_true",
+                          help="run Moth Rice at the North Ferry up to a player decision")
     examples.add_argument("--centuries", choices=(*FORD_PATHS, "compare"), nargs="?", const="stores",
                           help="play Warm Ford after 240 years or compare five local histories")
     parser.add_argument("--blight", action="store_true",
@@ -1076,7 +1078,11 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.centuries:
+    if args.living_world:
+        from .moth_rice import moth_rice
+        session = moth_rice()
+        print(session.scenes.inspect())
+    elif args.centuries:
         seed = FORD_SEED if args.weather is None else args.weather
         if args.centuries == "compare":
             if args.save:

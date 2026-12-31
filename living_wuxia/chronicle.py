@@ -9,6 +9,7 @@ from fractions import Fraction
 from .admissions import Admissions
 from .arts import Arts
 from .atlas import Atlas
+from .background import Background
 from .beasts import Beasts
 from .bouts import Bouts
 from .channels import Channels
@@ -87,7 +88,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 27)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 28)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -217,6 +218,7 @@ class Chronicle:
         self.rulings = Rulings(self)
         self.endurance = Endurance(self)
         self.standards = Standards(self)
+        self.background = Background(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -296,6 +298,7 @@ class Chronicle:
             "organisation": (25, self.organisations),
             "pact": (25, self.pacts),
             "history": (26, self.history),
+            "background": (27, self.background),
         }
 
     @property
