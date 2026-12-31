@@ -10,13 +10,13 @@ from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
-import re
 import sqlite3
 from uuid import uuid4
 
 from .chronicle import Chronicle, _unique_fields
 from .geography import label
 from .harvest import _count
+from .rulebook import _edition_files
 
 
 @dataclass(frozen=True, slots=True)
@@ -259,16 +259,9 @@ class Archive:
         for change in variations:
             label(change)
         source, folder = Path(rules_dir), Path(destination)
-        phases = []
-        for path in source.glob("phase-*.txt"):
-            match = re.fullmatch(r"phase-([0-9]+)\.txt", path.name)
-            if match:
-                phases.append((int(match[1]), path))
-        phases.sort()
-        if not phases or any(i != n for i, (n, _) in enumerate(phases, 1)):
-            raise ValueError("supply one complete numbered sequence of phase texts")
         texts = {}
-        for path in [source / "core.txt", *(p for _, p in phases)]:
+        for name in _edition_files(source):
+            path = source / name
             if path.is_symlink() or not path.is_file():
                 raise ValueError("supply the original rule files")
             raw = path.read_bytes()
@@ -302,8 +295,9 @@ def open_book(folder, *, rules_dir, through=None) -> Checkpoint:
 
     The transfer is an exact point in time. A later session edited in place
     needs a fresh guide, or explicit selection through Archive.load.
-    For an earlier book explicitly select its last chapter. Verify every
-    page of that edition against the unchanged local originals.
+    For an earlier book explicitly select its last chapter. The original
+    seventeen phases precede the scale references, so 17 selects the last
+    pre-scale edition. Verify every page against the unchanged local originals.
     """
     folder, edition = Path(folder), Path(rules_dir)
     data = json.loads((folder / "handover.json").read_text(encoding="utf-8"),
@@ -316,23 +310,20 @@ def open_book(folder, *, rules_dir, through=None) -> Checkpoint:
     for variation in data["variations"]:
         label(variation)
     _count(data["revision"], zero=True)
-    names = ["core.txt"] + sorted(p.name for p in edition.glob("phase-*.txt"))
-    if through is not None:
-        if _count(through) >= len(names):
-            raise ValueError("the requested edition is unavailable")
-        names = names[:through + 1]
-    if (len(names) < 2 or data["files"] != names
-            or sorted(p.name for p in (folder / "rules").glob("phase-*.txt")) != names[1:]
-            or names[1:] != [f"phase-{n:02}.txt" for n in range(1, len(names))]):
+    names = _edition_files(edition, through=through)
+    pages = folder / "rules"
+    if (data["files"] != names or pages.is_symlink() or not pages.is_dir()
+            or {p.name for p in pages.iterdir()} != set(names)):
         raise ValueError("recover the matching edition before continuing")
     for name in names:
-        page = folder / "rules" / name
-        if page.is_symlink() or page.read_bytes() != (edition / name).read_bytes():
+        page, original = pages / name, edition / name
+        if (page.is_symlink() or not page.is_file() or original.is_symlink()
+                or not original.is_file() or page.read_bytes() != original.read_bytes()):
             raise ValueError("the transferred rules differ from this edition")
     archive = Archive(folder / "campaign.db", data["campaign"], rules=data["rules"],
                       branch=data["branch"])
     point = archive.load()
-    if through is not None and int(json.loads(point.journal)["format"].split("-")[1]) > through:
+    if int(json.loads(point.journal)["format"].split("-")[1]) >= len(names):
         raise ValueError("journal contains events from a later edition")
     if (point.revision != data["revision"] or point.stamp != data["stamp"]
             or point.require_handover() != data["handover"]):

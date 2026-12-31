@@ -4,7 +4,27 @@ from pathlib import Path
 import re
 
 _PHASES = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII".split()
+_SCALES = ("S1",)
 _RULES = Path(__file__).resolve().parents[1] / "rules"
+_PAGES = {"CORE": "core.txt",
+          **{p: f"phase-{n:02}.txt" for n, p in enumerate(_PHASES, 1)},
+          **{s: f"scale-{n:02}.txt" for n, s in enumerate(_SCALES, 1)}}
+
+
+def _edition_files(directory, *, through=None):
+    """Ordered filenames for a private transfer. Older editions end at a phase."""
+    names = ["core.txt", *sorted(p.name for p in directory.glob("phase-*.txt")),
+             *sorted(p.name for p in directory.glob("scale-*.txt"))]
+    current = list(_PAGES.values())
+    if len(names) < 2 or names != current[:len(names)]:
+        raise ValueError("supply the numbered phase texts followed by the scale references")
+    if through is not None:
+        if type(through) is not int or not 1 <= through < len(names):
+            raise ValueError("the requested edition is unavailable")
+        return names[:through + 1]
+    if directory.resolve() == _RULES and names != current:
+        raise ValueError("recover the full set of rule texts")
+    return names
 
 
 def _complete(original, *chapters):
@@ -40,18 +60,25 @@ def _sections(chapter, page):
 
 
 def rule_text(*references: str, rules_dir=_RULES) -> str:
-    """Use 'all', 'index', 'core', a Roman numeral, or one or more section references."""
+    """Use 'all', 'index', 'core', a phase (I), a scale (S1), or section references."""
     if not references or any(not isinstance(ref, str) for ref in references):
         raise ValueError("supply at least one rule reference")
     names = [ref.strip().upper() for ref in references]
-    paths = {"CORE": "core.txt", **{phase: f"phase-{n:02}.txt"
-                                   for n, phase in enumerate(_PHASES, 1)}}
+    directory = Path(rules_dir)
+    paths = _PAGES
+    if names in (["ALL"], ["INDEX"]):
+        paths = dict(zip(_PAGES, _edition_files(directory)))
     if names == ["ALL"]:
-        return _complete(*((Path(rules_dir) / f).read_bytes().decode("utf-8") for f in paths.values()))
+        # Keep the original chapter index and all of the reviewed text intact.
+        pages = [(directory / f).read_bytes().decode("utf-8") for f in paths.values()]
+        split = 1 + len(_PHASES)
+        if len(pages) < split:
+            raise ValueError("the expanded edition requires all seventeen phases")
+        return "\n\n".join((_complete(*pages[:split]), *pages[split:]))
     if names == ["INDEX"]:
         headings = []
         for chapter, path in paths.items():
-            page = (Path(rules_dir) / path).read_bytes().decode("utf-8")
+            page = (directory / path).read_bytes().decode("utf-8")
             headings.append(page.splitlines()[0])
             headings.extend(text.splitlines()[0] for _, text in _sections(chapter, page))
         return "\n".join(headings) + "\n"
@@ -61,7 +88,7 @@ def rule_text(*references: str, rules_dir=_RULES) -> str:
         if chapter not in paths:
             raise ValueError(f"unknown reference {name}, see --rules index")
         if chapter not in pages:
-            pages[chapter] = (Path(rules_dir) / paths[chapter]).read_bytes().decode("utf-8")
+            pages[chapter] = (directory / paths[chapter]).read_bytes().decode("utf-8")
         if name == chapter:
             chosen.append(pages[chapter])
         else:

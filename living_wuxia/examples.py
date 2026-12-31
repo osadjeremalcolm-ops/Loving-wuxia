@@ -6,7 +6,7 @@ from .chronicle import Chronicle
 from .geography import Place, Route
 
 
-def reed_sky() -> Chronicle:
+def reed_sky(*, cosmology: bool = False) -> Chronicle:
     """Build the fair-weather River of Nine Bends and Rain Mirror examples.
 
     Local minute zero is midnight. A mode assumes the traveller has arranged
@@ -20,6 +20,8 @@ def reed_sky() -> Chronicle:
     """
     c = Chronicle()
     c.add_world("sky")
+    if cosmology:
+        c.cosmos.reed_sky("sky")
     _middle_reach(c)
     _rain_mirror(c)
     return c

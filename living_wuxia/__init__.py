@@ -14,6 +14,8 @@ from .channels import (Channel, ChannelChange, Channels, ChannelUse, Circulation
 from .chronicle import Account, Chronicle
 from .commissions import Assignment, Commission, Commissions, Dispatch, FieldRecord, Warrant
 from .companions import BellLink, CarePlan, CareStay, Companions, Contact, GuardianRoll
+from .cosmology import (LOCAL_CLUSTER, REED_SKY, SCALE, WORLD_CLASSES, Cluster, ClusterReport,
+                        CosmicScale, Cosmos, Placement, WorldProfile)
 from .courts import (Act, Courts, Motion, Movement, Participation, Polity, Procedure, Reign,
                      RoyalWarrant, Vote)
 from .creation import (POWER, QUALITY, Activation, Batch, Component, Creation, Design, FieldTest,
@@ -94,6 +96,8 @@ from .workshops import (FreightDelivery, Investment, ProductionRun, SalesAccount
                         Workshop, Workshops)
 
 __all__ = [
+    "LOCAL_CLUSTER", "REED_SKY", "SCALE", "WORLD_CLASSES", "Cluster", "ClusterReport", "CosmicScale",
+    "Cosmos", "Placement", "WorldProfile",
     "Ability", "Account", "Act", "Activation", "Address", "Admission", "AdmissionOffer",
     "Admissions", "Alignment", "Allocation", "Answer", "Application", "Appointment", "Appraisal",
     "Appropriation", "Archive", "Art", "Arts", "Assessment", "AssessmentOfStanding", "Assignment",

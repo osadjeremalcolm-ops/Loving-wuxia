@@ -14,6 +14,7 @@ from .bouts import Bouts
 from .channels import Channels
 from .commissions import Commissions
 from .companions import Companions
+from .cosmology import Cosmos
 from .courts import Courts
 from .creation import FreeCreation
 from .culture import Culture
@@ -76,7 +77,7 @@ from .wilds import Wilds
 from .workshops import Workshops
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 18)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 19)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -153,6 +154,7 @@ class Chronicle:
         self.gates = Gates(self)
         self.harvest = Harvest(self)
         self.interiors = Interiors(self)
+        self.cosmos = Cosmos(self)
         self.discoveries = Discoveries(self)
         self.arts = Arts(self)
         self.laws = Laws(self)
@@ -263,6 +265,7 @@ class Chronicle:
             "ruling": (17, self.rulings),
             "endurance": (17, self.endurance),
             "standard": (17, self.standards),
+            "cosmos": (18, self.cosmos),
         }
 
     @property
@@ -303,6 +306,9 @@ class Chronicle:
 
     def _skips_layer(self, route: Passage) -> bool:
         """A direct descendant-to-ancestor link may need to bypass another layer."""
+        mapped = self.cosmos.skips_layer(route.origin, route.destination)
+        if mapped is not None:
+            return mapped
         for child, ancestor in ((route.origin, route.destination),
                                 (route.destination, route.origin)):
             parent = self._clocks[child].parent

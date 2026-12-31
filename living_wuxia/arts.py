@@ -157,13 +157,13 @@ class Arts:
     def get(self, key: str) -> Working:
         return self._works[label(key)]
 
-    def _live(self, key):
+    def _live(self, key, *, check_conduit=True):
         work = self._works[key]
         c = self._session
         world = c.atlas.place(work.place).world
         conduit = self.ability(work.ability).conduit
         return (work.ended is None and c.interiors.active(world)
-                and (not conduit or c.gates._active(conduit))
+                and (not check_conduit or not conduit or c.gates._active(conduit))
                 and (work.closes is None or c.now < work.closes)
                 and (work.until is None or c.reading(world) < work.until))
 
@@ -316,6 +316,15 @@ class Arts:
     def _cut(self, conduit, reason):
         for key, work in self._current():
             if self.ability(work.ability).conduit == conduit:
+                self._finish(key, reason)
+
+    def _lost_connections(self, reason):
+        """A world change can break a tether. Restoring the road cannot recast it."""
+        for key in tuple(self._standing):
+            work = self._works[key]
+            gate = self.ability(work.ability).conduit
+            if (gate and not self._session.gates._active(gate)
+                    and self._live(key, check_conduit=False)):
                 self._finish(key, reason)
 
     def _withdrawn(self, compact):
