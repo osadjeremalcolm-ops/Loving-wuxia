@@ -10,10 +10,13 @@ from .empty_oar import empty_oar
 from .examples import reed_sky
 from .geography import Claim, Environment
 from .kiln import kiln_yard
+from .panels import glazed_panels
 from .routes import Passage
+from .seven_poles import seven_poles
 from .summer import little_summer
 from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
+from .white_pines import PRIZE, last_bout, white_pines
 
 
 def example() -> Chronicle:
@@ -197,6 +200,50 @@ def oar_demo() -> Chronicle:
     return c
 
 
+def poles_demo() -> Chronicle:
+    c = seven_poles()
+    print("Willowwake · Low Practice Yard · 09:00")
+    print("Tao balances a tray on one hand. Lin stands inside a chalk outline of a ferry.")
+    for subject in ("lesson", "rules", "deck"):
+        for account in c.known("guest", subject):
+            print(account.source, "—", account.statement)
+    return c
+
+
+def panels_demo() -> Chronicle:
+    c = glazed_panels()
+    print("Willowwake · Loading rack · 05:30")
+    for account in c.known("reed", "panels"):
+        print(account.source, "—", account.statement)
+    for mode in ("boat", "cart"):
+        trip = c.escorts.plan("panels", "reed", ("sun", "moon"), modes=(mode,), observer="reed")
+        if trip is not None:
+            hour, minute = divmod(int(trip.arrival), 60)
+            print(f"Reed expects both panels by {mode} at {hour:02d}:{minute:02d}.")
+    return c
+
+
+def pines_demo() -> Chronicle:
+    c = white_pines()
+    print("The Last Blanket · Before the lots · 06:00")
+    if c.services.quote("shelter", 2).possible:
+        print("Han Bora lifts the lid on a pot of turnips. “Two places by the kitchen fire.”")
+    entrants = c.meetings.get(PRIZE).entrants
+    print("On the slate so far —", ", ".join(c.people.person(p).name for p in entrants))
+    print("“A local can still enter. Shall I leave the chalk out?”")
+    return c
+
+
+def blanket_demo() -> Chronicle:
+    c = last_bout()
+    print("The Last Blanket · Third bout · 15:00")
+    for person, marks in c.meetings.get(PRIZE).standings.items():
+        print(c.people.person(person).name, "·", marks)
+    print("Yun and Dal stand between the woollen lines. Han Bora turns the first glass.")
+    print("Ground the other strip and keep yours clear. Three glasses give a draw.")
+    return c
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
@@ -209,12 +256,18 @@ def main() -> None:
               "oar": oar_demo}
     examples.add_argument("--culture", choices=scenes, nargs="?", const="summer",
                           help="open a Phase IV scene (defaults to the Little Summer)")
+    martial = {"poles": poles_demo, "panels": panels_demo, "pines": pines_demo,
+               "blanket": blanket_demo}
+    examples.add_argument("--martial", choices=martial, nargs="?", const="poles",
+                          help="open a Phase V scene (defaults to the Seven Poles)")
     parser.add_argument("--save", type=Path,
                         help="write a new private example journal, never overwrite one")
     args = parser.parse_args()
     demo = geography_demo if args.geography else demos.get(args.people, clock_demo)
     if args.culture:
         demo = scenes[args.culture]
+    if args.martial:
+        demo = martial[args.martial]
     session = demo()
     if args.save:
         try:

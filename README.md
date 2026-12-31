@@ -4,7 +4,7 @@ A text RPG about martial lives in a world of cultivation. The game master invent
 
 ## Rules
 
-Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt) and [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
+Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt) and [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
 
 ## Run the examples
 
@@ -20,6 +20,10 @@ python3 -m living_wuxia --culture summer
 python3 -m living_wuxia --culture beans
 python3 -m living_wuxia --culture painting
 python3 -m living_wuxia --culture oar
+python3 -m living_wuxia --martial poles
+python3 -m living_wuxia --martial panels
+python3 -m living_wuxia --martial pines
+python3 -m living_wuxia --martial blanket
 python3 -m unittest discover -s tests
 ```
 
@@ -161,10 +165,23 @@ On the sixth evening Nan keeps the door in her coat. The oven is out, Diao is ab
 
 These commands print a scene and optionally save it. Continue in conversation using the Python calls in the guide. The keeper handles descriptions, intent, difficult actions, costs, consent and the passage of time. A scheduled visit never moves the visitor.
 
+## Phase V · From the practice yard to the winter letter
+
+A ferry pupil wants to try a rescue grip. A captain has to get two painted screens to a theatre. In the north a writer leaves the wrestling yard before the deciding bout. The [Phase V guide](docs/phase-05.md) follows the choices and shows how to continue each opening in Python.
+
+| Run with | Where the example stops |
+|---|---|
+| `--martial poles` | Lin has agreed to the chalk deck exercise. Tao wants a say in how to cross. |
+| `--martial panels` | Reed can take the dawn boat or risk the ford. Both panels are still at the rack. |
+| `--martial pines` | Three wrestlers have put down their names. A local can still enter. |
+| `--martial blanket` | Yun leads by one mark. Dal can still take the winter rooms. |
+
+A martial reputation belongs to a particular circle. The keeper can follow what a learner has actually done, who saw it and which version reached the next village. A formal challenge can end at the invitation. A delivery without a fight can be the beginning of a career.
+
 ## Preserve a session
 
 The private JSON journal contains all established facts, changes and accounts. The keeper can inspect any of them. Give a player only the appropriate account text. The observer view is a storytelling aid in trusted code. Access control remains the host’s responsibility. Use a neutral subject name for reports. Give later facts new keys to preserve earlier events.
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all four journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, and `lw-4` with Phase IV records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all five journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records and `lw-5` with martial arts, bouts, meetings, escorts or letters. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.

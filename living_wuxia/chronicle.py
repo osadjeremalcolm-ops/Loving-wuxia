@@ -7,9 +7,14 @@ from dataclasses import asdict, dataclass
 from fractions import Fraction
 
 from .atlas import Atlas
+from .bouts import Bouts
 from .culture import Culture
+from .escorts import Escorts
 from .folds import Folds
 from .geography import label as _label
+from .letters import Letters
+from .martial import Martial
+from .meetings import Meetings
 from .pastimes import Pastimes
 from .people import People
 from .register import CensusBook
@@ -19,7 +24,7 @@ from .services import Services
 from .social import Social
 
 Number = int | Fraction
-_VERSIONS = {"lw-1": 1, "lw-2": 2, "lw-3": 3, "lw-4": 4}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 6)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -81,6 +86,11 @@ class Chronicle:
         self.social = Social(self)
         self.culture = Culture(self)
         self.services = Services(self)
+        self.escorts = Escorts(self)
+        self.letters = Letters(self)
+        self.martial = Martial(self)
+        self.meetings = Meetings(self)
+        self.bouts = Bouts(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -92,6 +102,11 @@ class Chronicle:
             "social": (4, self.social),
             "culture": (4, self.culture),
             "service": (4, self.services),
+            "escort": (5, self.escorts),
+            "letter": (5, self.letters),
+            "martial": (5, self.martial),
+            "meeting": (5, self.meetings),
+            "bout": (5, self.bouts),
         }
 
     @property
