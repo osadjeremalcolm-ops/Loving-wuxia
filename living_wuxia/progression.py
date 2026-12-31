@@ -198,6 +198,18 @@ class Progression:
                 (present if effect.kind == "aid" else blocked).update(effect.functions)
         return frozenset(present - blocked)
 
+    def available_until(self, person, function):
+        """Last instant of uninterrupted support at current conditions, in reference time."""
+        person, function = label(person), label(function)
+        if function not in self.available(person):
+            raise ValueError("the required function is unavailable or sealed")
+        if function in self.get(person).functions:
+            return None
+        ends = [item.until for item in self._influences.values()
+                if item.person == person and item.kind == "aid" and self._live(item)
+                and function in item.functions]
+        return None if None in ends else max(ends)
+
     def offer(self, key, person, method, *, kind="directed", course=None, risk=None,
               companions=()) -> Attempt:
         """Open a proposed effort or identify an already unfolding natural change."""

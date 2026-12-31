@@ -120,7 +120,7 @@ Omit the ticket for an ordinary draw. Replace the cultivator-only choice with th
 
 ## Continue an earlier campaign
 
-The unqualified `reed_sky()` remains the small geography example. Opening a previous journal leaves the existing world intact. A private classification or tracking change by itself preserves a paused choice. Real actions such as a breakthrough or the passage of time require a fresh pause. A sealed Scale IV handover opens with `--through 21`. The current rule edition is 22. A practitioner event requires `lw-22`. For an existing linked census, use verified local counts. This example shows how to bring an old, still-current Willowwake survey into the new service.
+The unqualified `reed_sky()` remains the small geography example. Opening a previous journal leaves the existing world intact. A private classification or tracking change by itself preserves a paused choice. Real actions such as a breakthrough or the passage of time require a fresh pause. A sealed Scale IV handover opens with `--through 21`. Use `--through 22` for a sealed Scale V handover. The current edition includes [Scale VI](scale-06.md). A practitioner event requires `lw-22`. For an existing linked census, use verified local counts. This example shows how to bring an old, still-current Willowwake survey into the new service.
 
 ```python
 from living_wuxia import Census, Chronicle, Count, Place, REALMS
