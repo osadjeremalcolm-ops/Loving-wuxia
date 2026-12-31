@@ -262,6 +262,7 @@ class Interiors:
         entry = HabitatChange(c.now, c.reading(world), place, habitat, reason)
         self._habitats.setdefault(place, []).append(entry)
         self._log("habitat", place, asdict(habitat), reason)
+        c.arts._lost_connections(reason)
         return entry
 
     def habitat_history(self, place: str) -> tuple[HabitatChange, ...]:
