@@ -149,6 +149,7 @@ class Harvest:
         self._session = session
         self._crops: dict[str, Crop] = {}
         self._history: dict[str, list[LotChange]] = {}
+        self._allocations: dict[str, int] = {}
         self._shipments: dict[str, Shipment] = {}
         self._stores: dict[str, Store] = {}
 
@@ -175,6 +176,10 @@ class Harvest:
 
     def history(self, key: str) -> tuple[LotChange, ...]:
         return tuple(self._history[label(key)])
+
+    def allocation_index(self, key: str) -> int | None:
+        """The original allocation's journal position distinguishes events in the same minute."""
+        return self._allocations.get(label(key))
 
     def shipment(self, key: str) -> Shipment:
         return self._shipments[label(key)]
@@ -275,6 +280,8 @@ class Harvest:
         remainder = replace(lot, quantity=lot.quantity - quantity)
         share = replace(lot, quantity=quantity, holder=holder)
         self._record(source, action, remainder, reason, key)
+        if not seize:
+            self._allocations[key] = len(self._session._journal)
         self._log("allocate", source, key, quantity, holder, reason, seize)
         return self._record(key, action, share, reason, source)
 

@@ -6,10 +6,12 @@ import json
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 
+from .admissions import Admissions
 from .arts import Arts
 from .atlas import Atlas
 from .bouts import Bouts
 from .channels import Channels
+from .commissions import Commissions
 from .culture import Culture
 from .discoveries import Discoveries
 from .escorts import Escorts
@@ -20,6 +22,8 @@ from .geography import label as _label
 from .gifts import Gifts
 from .harvest import Harvest
 from .heaven import Heaven
+from .households import Households
+from .institutions import Institutions
 from .interiors import Interiors
 from .karma import Karma
 from .laws import Laws
@@ -36,6 +40,7 @@ from .readings import Readings
 from .register import CensusBook
 from .reserves import Reserves
 from .roots import Roots
+from .rosters import Rosters
 from .routes import Passage, PassagePreview, minutes
 from .routines import Routines
 from .services import Services
@@ -44,7 +49,7 @@ from .souls import Souls
 from .training import Training
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 11)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 12)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -131,6 +136,11 @@ class Chronicle:
         self.readings = Readings(self)
         self.ordeals = Ordeals(self)
         self.souls = Souls(self)
+        self.institutions = Institutions(self)
+        self.admissions = Admissions(self)
+        self.rosters = Rosters(self)
+        self.households = Households(self)
+        self.commissions = Commissions(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -167,6 +177,11 @@ class Chronicle:
             "reading": (10, self.readings),
             "ordeal": (10, self.ordeals),
             "soul": (10, self.souls),
+            "institution": (11, self.institutions),
+            "admission": (11, self.admissions),
+            "roster": (11, self.rosters),
+            "household": (11, self.households),
+            "commission": (11, self.commissions),
         }
 
     @property
