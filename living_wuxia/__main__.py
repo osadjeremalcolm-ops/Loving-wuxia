@@ -5,23 +5,32 @@ import os
 from pathlib import Path
 
 from .afterlives import song_guest, wrong_house
+from .borrowed_note import borrowed_note
+from .cast_antler import cast_antler
 from .census import Census, Change
 from .chronicle import Chronicle
+from .clay_fish import clay_fish
 from .clay_voice import clay_voice
+from .dawn_basket import dawn_basket
 from .duan_orchards import duan_orchards
 from .dying_star import dying_star
 from .empty_oar import empty_oar
 from .examples import reed_sky
 from .expressions import guest_house, last_thread, red_ink, returning_flock, travelling_coat
 from .falling_chestnuts import falling_chestnuts
+from .frost_broth import frost_broth
 from .furnace import last_coals
 from .geography import Claim, Environment
 from .green_stones import green_stones
+from .hush_reed import hush_reed
 from .inner_scenes import funeral_embassy, ordinary_light, red_flakes, winter_sun
 from .kiln import kiln_yard
 from .kiln_heights import kiln_heights
+from .lamp_yard import lamp_yard
 from .lantern_court import lantern_court
+from .missing_reef import missing_reef
 from .moon_pears import moon_pears
+from .mourning_jar import mourning_jar
 from .moving_pier import moving_pier
 from .night_market import night_market
 from .night_watch import night_watch
@@ -32,10 +41,12 @@ from .panels import glazed_panels
 from .quiet_chambers import quiet_chambers
 from .quiet_hills import quiet_hills
 from .rain_letter import rain_letter
+from .rain_wages import rain_wages
 from .realms import REALMS, realm
 from .red_eaves import red_eaves
 from .red_ferry import red_ferry
 from .renewal import last_shelter, long_night, three_islands
+from .river_lamps import river_lamps
 from .routes import Passage
 from .salt_shrine import salt_shrine
 from .seasons import white_moth
@@ -50,13 +61,18 @@ from .spare_hands import spare_hands
 from .split_fruit import split_fruit
 from .summer import little_summer
 from .summer_silk import summer_silk
+from .sunset_receipt import sunset_receipt
+from .swollen_sheath import swollen_sheath
 from .travelling_judge import travelling_judge
 from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
 from .western_room import western_room
 from .western_terrace import western_terrace
+from .wet_silk import wet_silk
 from .white_pines import PRIZE, last_bout, white_pines
+from .winter_geese import winter_geese
 from .winter_roads import winter_roads
+from .wooden_voices import wooden_voices
 
 
 def example() -> Chronicle:
@@ -377,6 +393,30 @@ _SECTS = {
 }
 
 
+_TRADE = {
+    "sword": (swollen_sheath, "traveller", "The sword before supper"),
+    "wages": (rain_wages, "porter", "Five days of rain"),
+    "lamp": (river_lamps, "boat", "The fourth night"),
+    "silk": (wet_silk, "factor", "The wet landing"),
+    "jar": (mourning_jar, "healer", "The unbroken jar"),
+    "geese": (winter_geese, "painter", "One flock too long"),
+    "antler": (cast_antler, "apprentice", "The split tine"),
+    "soundings": (missing_reef, "pilot", "Where the reef went"),
+    "reed": (hush_reed, "maker", "The ninety steps"),
+    "broth": (frost_broth, "chef", "Winter in the pot"),
+    "fish": (clay_fish, "reader", "One move"),
+    "lamps": (lamp_yard, "partner", "Willowwake · The reed drying floor"),
+    "cups": (dawn_basket, "potter", "Red Kiln · The first empty basket"),
+    "song": (borrowed_note, "potter", "Red Kiln · A song for cooled clay"),
+    "clappers": (wooden_voices, "carver", "Under the Plum"),
+    "receipt": (sunset_receipt, "mender", "Eight minutes at the treasury"),
+}
+
+
+def trade_demo(scene: str) -> Chronicle:
+    return _opening(*_TRADE[scene])
+
+
 def sect_demo(scene: str) -> Chronicle:
     return _opening(*_SECTS[scene])
 
@@ -446,6 +486,8 @@ def main() -> None:
                           help="open a Phase X scene (defaults to the western terrace)")
     examples.add_argument("--sect", choices=_SECTS, nargs="?", const="eaves",
                           help="open a Phase XI scene (defaults to Red Eaves)")
+    examples.add_argument("--trade", choices=_TRADE, nargs="?", const="sword",
+                          help="open a Phase XII scene (defaults to the used sword)")
     examples.add_argument("--realm", type=int, choices=range(1, len(REALMS) + 1), metavar="RANK",
                           help="look up the common realm at a rank from 1 to 20")
     parser.add_argument("--save", type=Path,
@@ -461,7 +503,9 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.sect:
+    if args.trade:
+        session = trade_demo(args.trade)
+    elif args.sect:
         session = sect_demo(args.sect)
     elif args.heaven:
         session = heaven_demo(args.heaven)
