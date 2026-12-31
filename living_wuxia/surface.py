@@ -202,6 +202,7 @@ class Surface:
             raise TypeError("expected a Bearing")
         if layer not in ("surface", "sky", "underground", "submerged", "fold"):
             raise ValueError("unknown physical layer")
+        self._session.regions._check_layer(place, layer)
         atlas = self._session.atlas
         globe = self._live(atlas.place(place).world)
         entry = SurveyPoint(self._session.now, position, layer, reason)
@@ -241,7 +242,8 @@ class Surface:
         """Bind a surveyed surface course to its endpoints. Never create a road."""
         route, reason = label(route), label(reason)
         edge = self._session.atlas.route(route)
-        if (route in self._courses or edge.duration is not None or
+        if (route in self._courses or self._session.terrain.is_vertical(route) or
+                edge.duration is not None or
                 edge.distance != self.course_distance(edge.origin, edge.destination)):
             raise ValueError("choose an unbound direct surface course with matching distance")
         self._courses.add(route)

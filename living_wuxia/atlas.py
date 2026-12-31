@@ -117,6 +117,8 @@ class Atlas:
             if parent.world != place.world:
                 raise ValueError("parent must share the same world")
             ancestor = parent.parent
+        self._session.regions._check_parent(key, place.parent)
+        self._session.terrain._remeasure(key, place.elevation)
         self._places[key] = place
         self._log("revise-place", key, asdict(place), reason)
 
@@ -133,10 +135,15 @@ class Atlas:
         return world
 
     def add_route(self, key: str, route: Route) -> None:
+        key = self._insert_route(key, route)
+        self._log("route", key, asdict(route))
+
+    def _insert_route(self, key, route):
+        """Shared validation for ordinary routes and terrain-owned events."""
         key = self._key(key, self._routes, route, Route)
         self._world(route)
         self._routes[key] = route
-        self._log("route", key, asdict(route))
+        return key
 
     def route(self, key: str) -> Route:
         return self._routes[key]
@@ -168,6 +175,7 @@ class Atlas:
         if self._world(route) != self._world(self.route(key)):
             raise ValueError("cannot relocate a route across worlds")
         self._session.surface._detach(key)
+        self._session.terrain._detach(key)
         self._routes[key] = route
         self._log("revise", key, asdict(route), reason)
 
@@ -183,6 +191,7 @@ class Atlas:
         self.route(key)
         base = self._base.get(key, Conditions())
         closed, delay = base.closed, base.delay
+        closed |= self._session.terrain._out_of_reach(key)
         for effect in self._effects.values():
             if key in effect.routes:
                 closed |= effect.closed

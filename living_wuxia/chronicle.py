@@ -15,6 +15,7 @@ from .channels import Channels
 from .commissions import Commissions
 from .companions import Companions
 from .cosmology import Cosmos
+from .continents import Regions
 from .courts import Courts
 from .creation import FreeCreation
 from .culture import Culture
@@ -71,6 +72,7 @@ from .social import Social
 from .souls import Souls
 from .standards import Standards
 from .surface import Surface
+from .terrain import Terrain
 from .surveys import Surveys
 from .traces import Traces
 from .training import Training
@@ -78,7 +80,7 @@ from .wilds import Wilds
 from .workshops import Workshops
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 20)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 21)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -157,6 +159,8 @@ class Chronicle:
         self.interiors = Interiors(self)
         self.cosmos = Cosmos(self)
         self.surface = Surface(self)
+        self.regions = Regions(self)
+        self.terrain = Terrain(self)
         self.discoveries = Discoveries(self)
         self.arts = Arts(self)
         self.laws = Laws(self)
@@ -269,6 +273,8 @@ class Chronicle:
             "standard": (17, self.standards),
             "cosmos": (18, self.cosmos),
             "surface": (19, self.surface),
+            "region": (20, self.regions),
+            "terrain": (20, self.terrain),
         }
 
     @property

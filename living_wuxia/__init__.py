@@ -12,6 +12,7 @@ from .census import Census, Change, Count
 from .channels import (Channel, ChannelChange, Channels, ChannelUse, Circulation, Current,
                        Openings, Restriction)
 from .chronicle import Account, Chronicle
+from .continents import TIERS, Region, Regions, Tier
 from .commissions import Assignment, Commission, Commissions, Dispatch, FieldRecord, Warrant
 from .companions import BellLink, CarePlan, CareStay, Companions, Contact, GuardianRoll
 from .cosmology import (LOCAL_CLUSTER, REED_SKY, SCALE, WORLD_CLASSES, Cluster, ClusterReport,
@@ -89,6 +90,8 @@ from .standards import (PracticeSeason, PracticeStandard, ProgressReport, RealmD
                         school_capacity, work_forecast)
 from .surveys import Calibration, Chart, Interpretation, Site, SiteChange, Strip, Survey, Surveys
 from .surface import REED_GLOBE, Bearing, Globe, Sight, SolarReading, Surface, SurveyPoint
+from .terrain import Extent, Terrain
+from .landforms import terrain_bands
 from .traces import Search, SignOfPassage, Trace, Traces
 from .training import Obstacle, Setback, Training, Undertaking, Work
 from .veins import Vein, VeinFlow
@@ -98,6 +101,7 @@ from .workshops import (FreightDelivery, Investment, ProductionRun, SalesAccount
 
 __all__ = [
     "REED_GLOBE", "Bearing", "Globe", "Sight", "SolarReading", "Surface", "SurveyPoint",
+    "TIERS", "Region", "Regions", "Tier", "Extent", "Terrain", "terrain_bands",
     "LOCAL_CLUSTER", "REED_SKY", "SCALE", "WORLD_CLASSES", "Cluster", "ClusterReport", "CosmicScale",
     "Cosmos", "Placement", "WorldProfile",
     "Ability", "Account", "Act", "Activation", "Address", "Admission", "AdmissionOffer",
