@@ -151,6 +151,8 @@ class Progression:
             raise ValueError("this change cannot establish a higher realm")
         retained = old.functions if functions is None else _names(functions)
         after = Attainment(self._session.now, rank, old.highest, basis, retained, kind, reason)
+        updates = self._session.practitioners._crossing(person, old, after)
+        self._session.practitioners._apply(updates)
         self._history[person].append(after)
         self._log("change", person, kind, basis, reason, retained,
                   rank if surviving is not None else None)
@@ -321,10 +323,12 @@ class Progression:
             raise ValueError("duplicate pool")
         if consequence is not None:
             consequence = label(consequence)
+        updates = c.practitioners._crossing(person, old, after)
         if paid or consequence is not None:
             c.reserves._spend(body, paid, reason=changes, consequence=consequence)
         result = Breakthrough(c.now, trial, outcome, evidence, changes, witnesses, body,
                               tuple(paid.items()), consequence, after)
+        c.practitioners._apply(updates)
         self._results[key] = result
         if after is not old:
             self._history[person].append(after)

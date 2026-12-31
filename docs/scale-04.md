@@ -153,4 +153,4 @@ The fixed ticket checks a boundary. Omit it for the existing draw method. A birt
 
 ## Earlier campaigns
 
-Reading an old journal does not populate its world. The unqualified `reed_sky()` keeps the original geography example. Existing campaigns can link their own census series after checking definitions. Do not seed the example over existing records. A population event introduces `lw-21`. Use `--through 17` for a sealed Phase XVII handover, then 18, 19 or 20 for Scales I, II or III. The default handover includes Scale IV. Use `--rules all` to assemble the entire unabridged prompt.
+Reading an old journal does not populate its world. The unqualified `reed_sky()` keeps the original geography example. Existing campaigns can link their own census series after checking definitions. Do not seed the example over existing records. A population event introduces `lw-21`. Use `--through 17` for a sealed Phase XVII handover, then 18, 19 or 20 for Scales I, II or III. Use `--through 21` for Scale IV. The default handover now includes [Scale V](scale-05.md) and the measured map also records practitioner rolls. Use `--rules all` to assemble the entire unabridged prompt.

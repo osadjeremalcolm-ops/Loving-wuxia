@@ -1,8 +1,9 @@
-"""Scale IV. The keeper's opening estimates for the optional measured map."""
+"""Scales IV and V. The keeper's opening estimates for the optional measured map."""
 
 from .census import Census, Count
 from .demography import CONTINENT_TOTALS, HABITATS, PEOPLES, SETTLEMENT_TYPES, WORLD_TOTAL
 from .geography import Place
+from .realm_map import LONG_LOOM, MARTIAL_SPLIT, MIDDLE_REACH, REED_SKY, WILLOWWAKE
 
 
 def many_dawns(c):
@@ -49,8 +50,10 @@ def many_dawns(c):
         "autonomous peoples and communities": 54_000_000_000,
     }, units={"great empires": 3, "imperial dynasties": 60, "independent kingdoms": 2400,
               "smaller territories": 108_000}, source="Subordinate states stay within their parent")
-    # Standards takes cumulative counts. At each rank there are 300, 52, 7 and 1.
-    c.standards.count("willowwake", (360, 60, 8, 1), source="Local schools and private teachers")
+    c.practitioners.classify("reed-sky", REED_SKY, source=chart, practice=MARTIAL_SPLIT)
+    c.practitioners.classify("long-loom", LONG_LOOM, source=chart)
+    c.practitioners.classify("middle-reach", MIDDLE_REACH, source=chart)
+    c.practitioners.classify("willowwake", WILLOWWAKE, source="Local schools and private teachers")
     c.censuses.record("willow-martial", "willowwake", Census(Count(300, 450)),
                       boundary="Market town and gardens",
                       meaning="Trained conventional martial artists outside the cultivation rolls",

@@ -371,6 +371,17 @@ class Standards:
 
     def count(self, series, at_least, *, source):
         """Interpret the latest census. Supply cumulative totals from rank one upwards."""
+        supplied = tuple(at_least)
+        result = self._prepare_count(series, supplied, source)
+        self._store_count(result)
+        self._log("count", result.census.series,
+                  [(n.low, n.high) for n in result.cumulative[:len(supplied)]], result.source)
+        return result
+
+    def _store_count(self, result):
+        self._distributions.setdefault(result.census.series, []).append(result)
+
+    def _prepare_count(self, series, at_least, source):
         series, source = label(series), label(source)
         records = self._session.censuses.history(series)
         rows = tuple(n if isinstance(n, Count) else Count(n) for n in at_least)
@@ -382,10 +393,7 @@ class Standards:
                 raise ValueError("counts exceed the register or a preceding realm band")
             previous = n
         full = rows + (Count(0),) * (len(REALMS) - len(rows))
-        result = RealmDistribution(records[-1], len(records), self._session.now, source, full)
-        self._distributions.setdefault(series, []).append(result)
-        self._log("count", series, [(n.low, n.high) for n in rows], source)
-        return result
+        return RealmDistribution(records[-1], len(records), self._session.now, source, full)
 
     def distributions(self, series):
         return tuple(self._distributions.get(label(series), ()))
