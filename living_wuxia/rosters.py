@@ -169,7 +169,7 @@ class Rosters:
     def facility(self, key: str) -> Facility:
         return self._facilities[label(key)][1]
 
-    def _overlaps(self, world, shift):
+    def _overlaps(self, world, first, last):
         c = self._session
         now = c.reading(world)
         for booking in self._bookings.values():
@@ -185,8 +185,17 @@ class Rosters:
                 offset, ratio = c.reading(clock), c.ratio(clock, world)
                 start = now + (old.start - offset) * ratio
                 end = now + (old.end - offset) * ratio
-            if start < shift.end and shift.start < end:
+            if start < last and first < end:
                 yield item
+
+    def busy(self, person: str, world: str, start: Number, end: Number) -> bool:
+        """Does any live booking overlap this interval on the given clock?"""
+        person, world = label(person), label(world)
+        self._session.people.person(person)
+        start, end = minutes(start), minutes(end)
+        if start >= end:
+            raise ValueError("expected a positive interval")
+        return any(person in a.workers for a in self._overlaps(world, start, end))
 
     def options(self, institution: str, shift: Shift):
         """Return eligible people and compatible units before any competing new bids."""
@@ -201,7 +210,7 @@ class Rosters:
             raise ValueError("choose a new request in the present or future")
         if shift.recipient:
             c.people.person(shift.recipient)
-        busy = tuple(self._overlaps(world, shift))
+        busy = tuple(self._overlaps(world, shift.start, shift.end))
         hands = []
         volunteers = list(shift.willing)
         for key in shift.offers:
@@ -214,7 +223,8 @@ class Rosters:
             c.people.person(who)
             if (not c.institutions.has(institution, who, shift.power)
                     or any(who in a.workers for a in busy)
-                    or c.calendar.busy(who, world, shift.start, shift.end)):
+                    or any(owner.busy(who, world, shift.start, shift.end)
+                           for owner in (c.calendar, c.forces, c.districts))):
                 continue
             try:
                 practice = c.people.practice(who, shift.skill)
