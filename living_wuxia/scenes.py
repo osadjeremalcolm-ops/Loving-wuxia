@@ -251,9 +251,13 @@ class Scenes:
         return tuple(s for _, who, s in self._stops if who == player)
 
     def player(self):
-        if not self._stops or self._stops[-1][0] != len(self._session._journal):
-            raise ValueError("recover the current stopping point before resuming")
-        return self._stops[-1][1]
+        if self._stops:
+            end, owner, _ = self._stops[-1]
+            # Private classification and tracking leave the scene, time, cast
+            # and testimony intact. Actual crossings have progression events.
+            if all(event[0] == "practitioners" for event in self._session._journal[end:]):
+                return owner
+        raise ValueError("recover the current stopping point before resuming")
 
     def resume(self, player=None) -> Still:
         owner = self.player()

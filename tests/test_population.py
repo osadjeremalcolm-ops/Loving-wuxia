@@ -219,7 +219,7 @@ class PopulationTests(unittest.TestCase):
         self.assertEqual(json.loads(saved)["format"], "lw-2")
         self.assertEqual(Chronicle.loads(saved).dumps(), saved)
         data = json.loads(self.c.dumps())
-        self.assertEqual(data["format"], "lw-21")
+        self.assertEqual(data["format"], "lw-22")
         with self.assertRaises(ValueError):
             Chronicle.loads(json.dumps({**data, "format": "lw-20"}))
         link = next(e for e in data["events"] if e[:2] == ["population", "link"])

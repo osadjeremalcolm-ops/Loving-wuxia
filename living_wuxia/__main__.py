@@ -32,6 +32,7 @@ from .clay_voice import clay_voice
 from .cliff_bells import cliff_bells
 from .cold_silk import cold_silk
 from .coloured_shadows import coloured_shadows
+from .cohorts import BLOODLINE, CONSTITUTIONS, ROOTS, TALENT
 from .continents import TIERS
 from .comb_deer import comb_deer
 from .cosmology import REED_SKY, SCALE, WORLD_CLASSES
@@ -106,6 +107,8 @@ from .quiet_chambers import quiet_chambers
 from .quiet_hills import quiet_hills
 from .rain_letter import rain_letter
 from .rain_wages import rain_wages
+from .realm_map import (HEAVENLY_DOMAIN, LONG_LOOM, MARTIAL_SPLIT, MIDDLE_REACH, PREVALENCE,
+                        REED_SKY as REED_SKY_REALMS, WILLOWWAKE)
 from .realms import REALMS, realm
 from .red_eaves import red_eaves
 from .red_ferry import red_ferry
@@ -172,6 +175,7 @@ from .wet_silk import wet_silk
 from .white_pines import PRIZE, last_bout, white_pines
 from .willow_courier import willow_courier
 from .willow_day import closed_ferry, ink_shop, second_flag, south_bank, willow_day
+from .wickfire import wickfire
 from .willow_fair import willow_fair
 from .willow_roll import willow_roll
 from .wind_steps import wind_steps
@@ -782,6 +786,40 @@ def show_population(kind) -> None:
         print(f"{b.name} · {b.low:,}–{high}{area}")
 
 
+_ROLLS = {"scale": REED_SKY_REALMS, "long-loom": LONG_LOOM,
+          "middle-reach": MIDDLE_REACH, "willowwake": WILLOWWAKE}
+_COHORTS = {"roots": ROOTS, "talent": TALENT, "constitutions": CONSTITUTIONS,
+            "bloodline": BLOODLINE}
+
+
+def show_cultivators(kind):
+    if kind in _COHORTS:
+        cohort = _COHORTS[kind]
+        print(f"{cohort.name} · share at this threshold or higher")
+        for name, share in cohort.shares:
+            print(f"  {name} · {share.numerator:,} in {share.denominator:,}")
+    elif kind == "regions":
+        print("Local cultivation estimates · share of the named group")
+        for name, (low, high) in PREVALENCE.items():
+            print(f"  {name} · {float(100 * low):g}% to {float(100 * high):g}%")
+        print("Heavenly Domain or higher · usual residents")
+        for name, n in HEAVENLY_DOMAIN.items():
+            print(f"  {name} · {n:,}")
+    else:
+        counts = _ROLLS[kind]
+        total = sum(counts)
+        name = "Reed Sky" if kind == "scale" else kind.replace("-", " ").title()
+        print(f"{name} · opening estimate · {total:,} cultivators")
+        print(f"{'Realm':<26} {'At realm':>19} {'At or above':>19}")
+        for item, n in zip(REALMS, counts, strict=True):
+            print(f"{item.name:<26} {n:>19,} {total:>19,}")
+            total -= n
+        if kind == "scale":
+            print("Dedicated martial practice and cultivation · resident shares")
+            for group, n in MARTIAL_SPLIT.items():
+                print(f"  {group} · {n:,}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
@@ -793,6 +831,8 @@ def main() -> None:
                           const="sail", help="visit the Orchard Sea or inspect a scale table")
     examples.add_argument("--population", choices=("fair", "scale", "settlements", "polities"),
                           nargs="?", const="fair", help="visit Willowwake fair or inspect population tables")
+    examples.add_argument("--cultivators", choices=("lamps", *_ROLLS, "regions", *_COHORTS),
+                          nargs="?", const="lamps", help="visit the lamp yard or inspect realm and talent tables")
     examples.add_argument("--geography", action="store_true",
                           help="compare routes and preview a spirit vein in the Reed Sky")
     demos = {"kiln": kiln_demo, "valleys": valleys_demo, "census": census_demo}
@@ -832,13 +872,13 @@ def main() -> None:
     examples.add_argument("--balance", choices=_BALANCE, nargs="?", const="willow",
                           help="open a Phase XVII scene (defaults to the north flag yard)")
     examples.add_argument("--rules", nargs="+", metavar="REF",
-                          help="print all, index, core, a chapter, a scale (S1 to S4) or sections")
+                          help="print all, index, core, a chapter, a scale (S1 to S5) or sections")
     examples.add_argument("--odds", type=int, metavar="THRESHOLD",
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
                           help="inspect a journal or a verified handover directory")
     parser.add_argument("--through", type=int, metavar="EDITION",
-                        help="last handover chapter, 17 before scales, 18 to 21 for scales I to IV")
+                        help="last handover chapter, 17 before scales, 18 to 22 for scales I to V")
     views = parser.add_mutually_exclusive_group()
     views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
@@ -870,7 +910,8 @@ def main() -> None:
     if args.purse or args.recall is not None or args.record:
         parser.error("choose a saved point with --resume FILE")
     if (args.rules or args.odds is not None or args.cosmos == "scale" or args.surface == "scale"
-            or args.terrain not in (None, "sail") or args.population not in (None, "fair")):
+            or args.terrain not in (None, "sail") or args.population not in (None, "fair")
+            or args.cultivators not in (None, "lamps")):
         if args.save:
             parser.error("a reference lookup has no session to save")
         if args.cosmos == "scale":
@@ -881,6 +922,8 @@ def main() -> None:
             show_terrain(args.terrain)
         elif args.population:
             show_population(args.population)
+        elif args.cultivators:
+            show_cultivators(args.cultivators)
         elif args.rules:
             try:
                 print(rule_text(*args.rules), end="")
@@ -903,7 +946,10 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.population == "fair":
+    if args.cultivators == "lamps":
+        session = wickfire()
+        print(session.scenes.inspect())
+    elif args.population == "fair":
         session = willow_fair()
         print(session.scenes.inspect())
     elif args.terrain == "sail":

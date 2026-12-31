@@ -298,6 +298,14 @@ class Population:
 
     def partition(self, series, axis, groups, *, source, units=None):
         """Record a complete resident distribution. No invented local ratios."""
+        entry = self._prepare_partition(series, axis, groups, source, units)
+        self._session.practitioners._validate_practice(entry)
+        self._store_partition(entry)
+        self._log("partition", entry.census.series, entry.axis, dict(entry.groups),
+                  dict(entry.units) if entry.units else None, entry.source)
+        return entry
+
+    def _prepare_partition(self, series, axis, groups, source, units=None):
         series, axis, source = map(label, (series, axis, source))
         records = self._session.censuses.history(series)
         record = self._record(series)
@@ -308,10 +316,10 @@ class Population:
         counts = () if units is None else _items(units)
         if any(name not in dict(values) or n < 1 for name, n in counts):
             raise ValueError("supply positive unit counts for known groups")
-        entry = Breakdown(record, len(records), self._session.now, axis, values, counts, source)
-        self._partitions.setdefault((series, axis), []).append(entry)
-        self._log("partition", series, axis, dict(values), dict(counts) if counts else None, source)
-        return entry
+        return Breakdown(record, len(records), self._session.now, axis, values, counts, source)
+
+    def _store_partition(self, entry):
+        self._partitions.setdefault((entry.census.series, entry.axis), []).append(entry)
 
     def history(self, series, axis):
         return tuple(self._partitions.get((label(series), label(axis)), ()))
