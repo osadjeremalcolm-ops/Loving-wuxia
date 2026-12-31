@@ -1,0 +1,288 @@
+"""XVI.4, 10–11, 14, 17–19. Reconstruct a particular point of view before speaking."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+from typing import TYPE_CHECKING
+
+from .geography import label
+from .harvest import _count
+from .training import _distinct
+
+if TYPE_CHECKING:
+    from .chronicle import Account
+
+
+@dataclass(frozen=True, slots=True)
+class Speech:
+    """Private staging. The address and the audience can differ."""
+
+    when: Fraction
+    place: str
+    body: str
+    subject: str
+    source: str
+    words: str
+    to: tuple[str, ...]
+    witnesses: tuple[str, ...]
+    about: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ReadingOfEvents:
+    when: Fraction
+    subject: str
+    conclusion: str
+    evidence: tuple[Account, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class SceneRecall:
+    """For portraying one individual, including their fallible private interpretation."""
+
+    accounts: tuple[Account, ...]
+    opinions: tuple[ReadingOfEvents, ...]
+    toward: tuple[tuple[str, str], ...]
+    said_to_listener: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Still:
+    """Only information already clear from the chosen perspective."""
+
+    when: Fraction
+    local: Fraction
+    location: str
+    company: tuple[str, ...]
+    moment: str
+    last: Account | None
+    awaiting: str
+
+    @property
+    def clock(self):
+        hour, minute = divmod(self.local // 1 % 1440, 60)
+        return f"{hour:02d}:{minute:02d}"
+
+    def render(self):
+        lines = [f"{self.location}  ◇  {self.clock}"]
+        if self.company:
+            lines.append("  ·  ".join(self.company))
+        lines.append(self.moment)
+        if self.last:
+            lines.append(f"{self.last.source} — {self.last.statement}")
+        if self.awaiting:
+            lines.append(self.awaiting)
+        return "\n".join(lines)
+
+
+class Scenes:
+    def __init__(self, session):
+        self._session = session
+        self._topics = {}
+        self._lines: dict[str, Speech] = {}
+        self._heard = {}
+        self._past_words = {}
+        self._opinions = {}
+        self._stops = []
+
+    def _log(self, *event):
+        self._session._journal.append(["scene", *event])
+
+    def _index(self, observer, position, topics):
+        """Derived from every account, including pre-XVI testimony and inherited memories."""
+        by_subject = self._topics.setdefault(observer, {})
+        for topic in topics:
+            by_subject.setdefault(topic, []).append(position)
+
+    def _inherit(self, original, new):
+        self._topics[new] = {k: items.copy() for k, items in self._topics.get(original, {}).items()}
+
+    def recall(self, observer, *subjects, source=None) -> tuple[Account, ...]:
+        """One subject or a union in actual delivery order. No facts or implied witnesses."""
+        observer, subjects = label(observer), _distinct(subjects)
+        if not subjects:
+            raise ValueError("name a subject for recall")
+        if source is not None:
+            source = label(source)
+        index = self._topics.get(observer, {})
+        accounts = self._session._accounts.get(observer, ())
+        keys = index.get(subjects[0], ()) if len(subjects) == 1 else sorted(
+            {i for topic in subjects for i in index.get(topic, ())})
+        return tuple(accounts[i] for i in keys if source is None or accounts[i].source == source)
+
+    def _account(self, observer, topic, index):
+        positions = self._topics.get(observer, {}).get(label(topic), ())
+        if _count(index, zero=True) >= len(positions):
+            raise ValueError("the observer never received that account")
+        return self._session._accounts[observer][positions[index]]
+
+    def _listener(self, body, sense):
+        c = self._session
+        person = c.people.owner(body)
+        mind = c.people._active(person).mind
+        if sense not in c.people.body(body).senses or not mind.can_sense(body):
+            raise ValueError("the intended witness cannot perceive this")
+        return person
+
+    def say(self, key, body, subject, words, *, source, to=(), witnesses=(), about=()):
+        """A local exchange. Name only bodies that actually heard the complete line."""
+        row = self._say(key, body, subject, words, source, to, witnesses, about)
+        self._log("say", label(key), row.body, row.subject, row.words,
+                  row.source, row.to, row.witnesses, row.about)
+        return row
+
+    def _say(self, key, body, subject, words, source, to, witnesses, about):
+        key, body, subject, source = map(label, (key, body, subject, source))
+        label(words)  # Preserve even an awkward original line verbatim.
+        to, witnesses, about = map(_distinct, (to, witnesses, about))
+        topics = _distinct((subject, *about))
+        if key in self._lines:
+            raise ValueError("this exchange already happened")
+        c = self._session
+        place = c.atlas.position(body)
+        c.harvest._present(body, place)
+        speaker = c.people.owner(body)
+        owners = [speaker]
+        for other in _distinct((*to, *witnesses)):
+            if c.atlas.position(other) != place:
+                raise ValueError("use a supported channel or an actual fragment across rooms")
+            owners.append(self._listener(other, "hearing"))
+        row = Speech(c.now, place, body, subject, source, words, to, witnesses, about)
+        self._lines[key] = row
+        self._heard[key] = set(owners)
+        for owner in dict.fromkeys(owners):
+            c._receive(owner, subject, source, words, about=about)
+        for listener in dict.fromkeys(owners[1:1+len(to)]):
+            self._past_words.setdefault((speaker, listener), []).append((topics, words))
+        return row
+
+    def speech(self, key) -> Speech:
+        """Keeper only. Use recall for any witness, even one behind a door."""
+        return self._lines[label(key)]
+
+    def unused(self, *keys):
+        if any(k in self._lines for k in _distinct(keys)):
+            raise ValueError("one of these exchanges is already settled")
+
+    def catch(self, key, body, subject, fragment, *, source, path):
+        """The keeper establishes an immediate acoustic path. Preserve only audible words."""
+        key, body, subject, fragment, source, path = map(
+            label, (key, body, subject, fragment, source, path))
+        c, line = self._session, self.speech(key)
+        listener = self._listener(body, "hearing")
+        here = c.atlas.position(body)
+        if (listener in self._heard[key] or c.now != line.when or fragment not in line.words
+                or fragment == line.words.strip()
+                or c.atlas.place(here).world != c.atlas.place(line.place).world):
+            raise ValueError("identify a new, immediate partial hearing in this world")
+        self._heard[key].add(listener)
+        c._receive(listener, subject, source, fragment)
+        self._log("catch", key, body, subject, fragment, source, path)
+
+    def infer(self, observer, subject, conclusion, *, evidence) -> ReadingOfEvents:
+        """Cite the listener's own observations. A guess never becomes testimony or truth."""
+        observer, subject, conclusion = map(label, (observer, subject, conclusion))
+        self._session.people._active(observer)
+        citations = []
+        for ref in evidence:
+            if not isinstance(ref, (tuple, list)) or len(ref) != 2:
+                raise ValueError("cite a subject and an account number")
+            citations.append((label(ref[0]), ref[1]))
+        accounts = tuple(self._account(observer, *ref) for ref in citations)
+        if not accounts or len(set(map(id, accounts))) != len(accounts):
+            raise ValueError("cite distinct observations from this person's memory")
+        item = ReadingOfEvents(self._session.now, subject, conclusion, accounts)
+        self._opinions.setdefault(observer, []).append(item)
+        self._log("infer", observer, subject, conclusion, citations)
+        return item
+
+    def ground(self, observer, *subjects, listener=None) -> SceneRecall:
+        """Default to the subjects of this observer's latest actual account."""
+        observer, subjects = label(observer), _distinct(subjects)
+        if not subjects:
+            last = len(self._session._accounts.get(observer, ())) - 1
+            subjects = tuple(k for k, positions in self._topics.get(observer, {}).items()
+                             if positions[-1] == last)
+        accounts = self.recall(observer, *subjects) if subjects else ()
+        towards, past = (), ()
+        if listener is not None:
+            listener = label(listener)
+            towards = tuple(self._session.social.standing(observer, listener).items())
+            past = tuple(words for topics, words in self._past_words.get((observer, listener), ())
+                         if set(subjects).intersection(topics))
+        guesses = tuple(i for i in self._opinions.get(observer, ()) if i.subject in subjects)
+        return SceneRecall(accounts, guesses, towards, past)
+
+    def pause(self, body, moment, *, location, awaiting="", company=(), last=None):
+        """Mark a verified point after settling the whole turn. Location is its public name."""
+        body, location, moment = map(label, (body, location, moment))
+        awaiting = label(awaiting) if awaiting != "" else ""
+        c = self._session
+        owner = c.people.owner(body)
+        place = c.atlas.position(body)
+        world = c.atlas.place(place).world
+        cast = []
+        for pair in company:
+            if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+                raise ValueError("give a body and its observed name")
+            other, appearance = map(label, pair)
+            c.people.owner(other)
+            if other == body or c.atlas.position(other) != place:
+                raise ValueError("include only others still here")
+            cast.append((other, appearance))
+        _distinct(other for other, _ in cast)
+        line = None
+        if last is not None:
+            if isinstance(last, str):
+                last = (last, len(self.recall(owner, last)) - 1)
+            if not isinstance(last, (list, tuple)) or len(last) != 2:
+                raise ValueError("cite the last exchange as heard")
+            last = (label(last[0]), last[1])
+            line = self._account(owner, *last)
+        stop = Still(c.now, c.reading(world), location, tuple(name for _, name in cast),
+                     moment, line, awaiting)
+        self._log("pause", body, moment, location, awaiting, cast, last)
+        self._stops.append((len(c._journal), owner, stop))
+        return stop
+
+    def history(self, player):
+        player = label(player)
+        return tuple(s for _, who, s in self._stops if who == player)
+
+    def player(self):
+        if not self._stops or self._stops[-1][0] != len(self._session._journal):
+            raise ValueError("recover the current stopping point before resuming")
+        return self._stops[-1][1]
+
+    def resume(self, player=None) -> Still:
+        owner = self.player()
+        if player is not None and owner != label(player):
+            raise ValueError("this scene belongs to a different viewpoint")
+        return self._stops[-1][2]
+
+    def inspect(self, *, purse=False, topic=None) -> str:
+        """Read the present, a familiar subject, or the player's cash. No turn is taken."""
+        who, stop = self.player(), self.resume()
+        if purse and topic is not None:
+            raise ValueError("request one view at a time")
+        if purse:
+            return f"{stop.clock}  ◇  {self._session.markets.balance(who)} coppers"
+        if topic is not None:
+            accounts = self.recall(who, topic)
+            return "\n".join(f"{a.source} — {a.statement}" for a in accounts) or "No account recalled."
+        return stop.render()
+
+    def _replay(self, event):
+        match event:
+            case ["say", key, body, subject, words, source, to, heard, about]:
+                self.say(key, body, subject, words, source=source, to=to, witnesses=heard, about=about)
+            case ["catch", key, body, subject, fragment, source, path]:
+                self.catch(key, body, subject, fragment, source=source, path=path)
+            case ["infer", observer, subject, conclusion, evidence]:
+                self.infer(observer, subject, conclusion, evidence=evidence)
+            case ["pause", body, moment, location, awaiting, company, last]:
+                self.pause(body, moment, location=location, awaiting=awaiting,
+                           company=company, last=last)
+            case _:
+                raise ValueError("unknown scene event")

@@ -18,6 +18,7 @@ from .courts import Courts
 from .creation import FreeCreation
 from .culture import Culture
 from .diplomacy import Diplomacy
+from .directions import Directions
 from .discoveries import Discoveries
 from .districts import Districts
 from .escorts import Escorts
@@ -35,12 +36,14 @@ from .households import Households
 from .hunts import Hunts
 from .institutions import Institutions
 from .interiors import Interiors
+from .intervals import Intervals
 from .justice import Justice
 from .karma import Karma
 from .laws import Laws
 from .leads import Leads
 from .legacies import Legacies
 from .letters import Letters
+from .lives import Lives
 from .longevity import Longevity
 from .markets import Markets
 from .martial import Martial
@@ -58,6 +61,7 @@ from .roots import Roots
 from .rosters import Rosters
 from .routes import Passage, PassagePreview, minutes
 from .routines import Routines
+from .scenes import Scenes
 from .services import Services
 from .social import Social
 from .souls import Souls
@@ -68,7 +72,7 @@ from .wilds import Wilds
 from .workshops import Workshops
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 16)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 17)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -179,6 +183,10 @@ class Chronicle:
         self.gatherings = Gatherings(self)
         self.surveys = Surveys(self)
         self.leads = Leads(self)
+        self.lives = Lives(self)
+        self.intervals = Intervals(self)
+        self.scenes = Scenes(self)
+        self.directions = Directions(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -239,6 +247,10 @@ class Chronicle:
             "gathering": (15, self.gatherings),
             "survey": (15, self.surveys),
             "lead": (15, self.leads),
+            "life": (16, self.lives),
+            "interval": (16, self.intervals),
+            "scene": (16, self.scenes),
+            "direction": (16, self.directions),
         }
 
     @property
@@ -360,10 +372,12 @@ class Chronicle:
         self._receive(observer, subject, source, statement)
         self._journal.append(["tell", observer, subject, source, statement])
 
-    def _receive(self, observer: str, subject: str, source: str, statement: str) -> None:
+    def _receive(self, observer: str, subject: str, source: str, statement: str, *, about=()) -> None:
         """Apply an already validated disclosure. Its parent event owns replay."""
         account = Account(self.now, subject, source, statement)
-        self._accounts.setdefault(observer, []).append(account)
+        accounts = self._accounts.setdefault(observer, [])
+        self.scenes._index(observer, len(accounts), (subject, *about))
+        accounts.append(account)
 
     def known(self, observer: str, subject: str | None = None) -> tuple[Account, ...]:
         return tuple(a for a in self._accounts.get(observer, ())
@@ -376,6 +390,7 @@ class Chronicle:
         self.atlas._inherit_reports(original, new)
         if original is not None:
             self._accounts[new] = list(self.known(original))
+            self.scenes._inherit(original, new)
             self.social._inherit(original, new)
             self.culture._inherit(original, new)
 

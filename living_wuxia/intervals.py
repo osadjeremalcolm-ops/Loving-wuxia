@@ -1,0 +1,281 @@
+"""XVI.6–9. Private intersections on local clocks during delegated time.
+
+A turning is a question for the keeper. The calendar owns appointments, the
+training book owns useful work and the observer owns any actual news.
+"""
+
+from dataclasses import asdict, dataclass, replace
+from fractions import Fraction
+
+from .geography import Number, _fields, label
+from .harvest import _exact
+from .routes import minutes
+
+
+@dataclass(frozen=True, slots=True)
+class Turning:
+    world: str
+    at: Number
+    cause: str
+    question: str
+    period: Number | None = None
+    through: Number | None = None
+
+    def __post_init__(self):
+        _fields(self, required=("world", "cause", "question"))
+        object.__setattr__(self, "at", minutes(self.at))
+        if self.period is not None:
+            object.__setattr__(self, "period", minutes(self.period, positive=True))
+        if self.through is not None:
+            object.__setattr__(self, "through", minutes(self.through))
+            if self.period is None or self.through < self.at:
+                raise ValueError("supply a valid last date for a repeating question")
+
+
+@dataclass(frozen=True, slots=True)
+class Reckoning:
+    when: Fraction
+    scheduled: Fraction
+    local: Fraction
+    outcome: str
+    interrupt: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Span:
+    body: str
+    person: str
+    world: str
+    when: Fraction
+    start: Fraction
+    until: Fraction
+    activity: str
+    limits: str
+    interrupt_for: str
+    elapsed: Fraction = Fraction()
+    paused: tuple[str, ...] = ()
+    answers: tuple[tuple[Fraction, tuple[str, ...], str], ...] = ()
+    ended: Fraction | None = None
+    reason: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class Boundary:
+    """Reference arrival and duration, with the focus clock's local arrival."""
+
+    when: Fraction
+    duration: Fraction
+    local: Fraction
+    due: tuple[str, ...]
+    endpoint: bool
+
+
+class Intervals:
+    def __init__(self, session):
+        self._session = session
+        self._turnings = {}
+        self._pending = {}
+        self._outcomes = {}
+        self._withdrawals = {}
+        self._spans = {}
+        self._current = None
+
+    def _log(self, *event):
+        self._session._journal.append(["interval", *event])
+
+    def schedule(self, key, turning: Turning):
+        key = label(key)
+        if key in self._turnings or not isinstance(turning, Turning):
+            raise ValueError("supply a fresh question")
+        if turning.at < self._session.reading(turning.world):
+            raise ValueError("record an existing outcome separately")
+        self._turnings[key] = turning
+        self._pending[key] = turning.at
+        self._outcomes[key] = []
+        self._log("schedule", key, asdict(turning))
+
+    def get(self, key) -> Turning:
+        return self._turnings[label(key)]
+
+    def history(self, key) -> tuple[Reckoning, ...]:
+        return tuple(self._outcomes[label(key)])
+
+    def next_at(self, key):
+        self.get(key)
+        return self._pending.get(label(key))
+
+    def withdraw(self, key, *, reason):
+        """Withdraw future occurrences. A due event needs an actual resolution."""
+        key, reason = label(key), label(reason)
+        at = self.next_at(key)
+        if at is None or at <= self._session.reading(self.get(key).world):
+            raise ValueError("only a future occurrence may be withdrawn")
+        self._withdrawals[key] = (self._session.now, reason)
+        del self._pending[key]
+        self._log("withdraw", key, reason)
+
+    def withdrawal(self, key):
+        self.get(key)
+        return self._withdrawals.get(label(key))
+
+    def due(self):
+        """Current and overdue questions, including ties. No precedence is implied."""
+        c = self._session
+        return tuple(sorted(k for k, at in self._pending.items()
+                            if at <= c.reading(self.get(k).world)))
+
+    def resolve(self, key, outcome, *, interrupt=None) -> Reckoning:
+        """Record the keeper's ruling, after any matching updates in other books."""
+        key, outcome = label(key), label(outcome)
+        c, at = self._session, self.next_at(key)
+        t = self.get(key)
+        now = c.reading(t.world)
+        if at is None or at > now:
+            raise ValueError("this occurrence is not due")
+        if interrupt is not None:
+            interrupt = label(interrupt)
+            active = self.current()
+            if active is None:
+                raise ValueError("there is no delegated activity to interrupt")
+            self._spans[self._current] = replace(active, paused=(*active.paused, interrupt))
+        row = Reckoning(c.now, at, now, outcome, interrupt)
+        self._outcomes[key].append(row)
+        if t.period is None or (t.through is not None and at + t.period > t.through):
+            del self._pending[key]
+        else:
+            self._pending[key] = at + t.period
+        self._log("resolve", key, at, outcome, interrupt)
+        return row
+
+    def span(self, key) -> Span:
+        return self._spans[label(key)]
+
+    def current(self) -> Span | None:
+        return self._spans.get(self._current)
+
+    def begin(self, key, body, until, *, activity, limits, interrupt_for):
+        """Authorise a single course of time, ending at an absolute local reading."""
+        key, body, activity, limits, interrupt_for = map(
+            label, (key, body, activity, limits, interrupt_for))
+        c, until = self._session, minutes(until)
+        place = c.atlas.position(body)
+        c.harvest._present(body, place)
+        world = c.atlas.place(place).world
+        now = c.reading(world)
+        if self._current is not None or key in self._spans or until <= now:
+            raise ValueError("begin a new interval with a future endpoint")
+        row = Span(body, c.people.owner(body), world, c.now, now, until, activity,
+                   limits, interrupt_for)
+        self._spans[key] = row
+        self._current = key
+        self._log("begin", key, body, until, activity, limits, interrupt_for)
+        return row
+
+    def _active(self):
+        row = self.current()
+        if row is None:
+            raise ValueError("no open interval")
+        return row
+
+    def resume(self, answer):
+        answer = label(answer)
+        row = self._active()
+        if self.due() or not row.paused:
+            raise ValueError("finish coincident rulings before answering a pause")
+        reply = (self._session.now, row.paused, answer)
+        self._spans[self._current] = replace(row, answers=(*row.answers, reply), paused=())
+        self._log("resume", answer)
+
+    def end(self, reason):
+        """Finish, withdraw or redirect an order without inventing the rest of its work."""
+        reason = label(reason)
+        row = self._active()
+        if self.due():
+            raise ValueError("settle the present instant first")
+        final = replace(row, ended=self._session.now, reason=reason)
+        self._spans[self._current] = final
+        self._current = None
+        self._log("end", reason)
+        return final
+
+    def preview(self, *, until=None) -> Boundary:
+        """Project under the current rates. A shorter request cannot extend permission."""
+        c, row = self._session, self._active()
+        here = c.reading(row.world)
+        cap = row.until if until is None else minutes(until)
+        if cap > row.until or cap < here:
+            raise ValueError("stay within the remaining authorised interval")
+        delay = c.reference_duration(row.world, cap - here)
+        waits = {}
+        rates = c._rates()
+        for key, at in self._pending.items():
+            world = self.get(key).world
+            waits[key] = max(Fraction(), at - c.reading(world)) / rates[world]
+            delay = min(delay, waits[key])
+        if row.paused:
+            delay = Fraction()
+        local = here + rates[row.world] * delay
+        return Boundary(c.now + delay, delay, local,
+                        tuple(sorted(k for k in waits if waits[k] == delay)), local == row.until)
+
+    def step(self, *, until=None) -> Boundary:
+        """Stop at the next intersection even if it will be invisible to the player."""
+        c, row = self._session, self._active()
+        until = row.until if until is None else minutes(until)
+        point = self.preview(until=until)
+        if not point.duration:
+            raise ValueError("settle the present, answer a pause or end the interval")
+        site = c.atlas.position(row.body)
+        c.harvest._present(row.body, site)
+        if (c.people.owner(row.body) != row.person or c.atlas.place(site).world != row.world):
+            raise ValueError("reconsider the order after a change of body or world")
+        local = c.reading(row.world)
+        c._advance(point.duration)
+        self._spans[self._current] = replace(row, elapsed=row.elapsed + point.local - local)
+        self._log("step", until, point.when, point.due)
+        return point
+
+    def walk(self, *, until=None):
+        """Yield each boundary once. The caller settles all due questions before the next step."""
+        key = self._current
+        cap = self._active().until if until is None else minutes(until)
+        while self._current == key:
+            point = self.preview(until=cap)
+            if point.duration:
+                point = self.step(until=cap)
+            elif not point.due:
+                return
+            pending = {k: self.next_at(k) for k in point.due}
+            yield point
+            if self._current != key:
+                return
+            if any(self.next_at(k) == at for k, at in pending.items()):
+                raise ValueError("settle every question at this instant before continuing")
+
+    def _replay(self, event):
+        match event:
+            case ["schedule", key, dict() as data]:
+                fields = dict(data)
+                for field in ("at", "period", "through"):
+                    fields[field] = _exact(fields[field])
+                self.schedule(key, Turning(**fields))
+            case ["withdraw", key, reason]:
+                self.withdraw(key, reason=reason)
+            case ["resolve", key, at, outcome, interrupt]:
+                if self.next_at(key) != _exact(at):
+                    raise ValueError("unexpected occurrence")
+                self.resolve(key, outcome, interrupt=interrupt)
+            case ["begin", key, body, until, activity, limits, interrupt_for]:
+                self.begin(key, body, _exact(until), activity=activity, limits=limits,
+                           interrupt_for=interrupt_for)
+            case ["resume", answer]:
+                self.resume(answer)
+            case ["end", reason]:
+                self.end(reason)
+            case ["step", until, when, due]:
+                expected = self.preview(until=_exact(until))
+                if expected.when != _exact(when) or list(expected.due) != due:
+                    raise ValueError("different boundary on replay")
+                self.step(until=_exact(until))
+            case _:
+                raise ValueError("unknown interval event")
