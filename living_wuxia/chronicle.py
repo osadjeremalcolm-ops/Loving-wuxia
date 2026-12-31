@@ -7,12 +7,19 @@ from dataclasses import asdict, dataclass
 from fractions import Fraction
 
 from .atlas import Atlas
+from .culture import Culture
+from .folds import Folds
 from .geography import label as _label
+from .pastimes import Pastimes
 from .people import People
 from .register import CensusBook
 from .routes import Passage, PassagePreview, minutes
+from .routines import Routines
+from .services import Services
+from .social import Social
 
 Number = int | Fraction
+_VERSIONS = {"lw-1": 1, "lw-2": 2, "lw-3": 3, "lw-4": 4}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -68,6 +75,24 @@ class Chronicle:
         self.atlas = Atlas(self)
         self.people = People(self)
         self.censuses = CensusBook(self)
+        self.calendar = Routines(self)
+        self.games = Pastimes(self)
+        self.folds = Folds(self)
+        self.social = Social(self)
+        self.culture = Culture(self)
+        self.services = Services(self)
+        # First supporting format and owner of each journal event family.
+        self._services = {
+            "atlas": (2, self.atlas),
+            "people": (3, self.people),
+            "census": (3, self.censuses),
+            "routine": (4, self.calendar),
+            "game": (4, self.games),
+            "fold": (4, self.folds),
+            "social": (4, self.social),
+            "culture": (4, self.culture),
+            "service": (4, self.services),
+        }
 
     @property
     def now(self) -> Fraction:
@@ -166,9 +191,13 @@ class Chronicle:
         observer, subject, source, statement = map(
             _label, (observer, subject, source, statement)
         )
+        self._receive(observer, subject, source, statement)
+        self._journal.append(["tell", observer, subject, source, statement])
+
+    def _receive(self, observer: str, subject: str, source: str, statement: str) -> None:
+        """Apply an already validated disclosure. Its parent event owns replay."""
         account = Account(self.now, subject, source, statement)
         self._accounts.setdefault(observer, []).append(account)
-        self._journal.append(["tell", observer, subject, source, statement])
 
     def known(self, observer: str, subject: str | None = None) -> tuple[Account, ...]:
         return tuple(a for a in self._accounts.get(observer, ())
@@ -181,14 +210,14 @@ class Chronicle:
         self.atlas._inherit_reports(original, new)
         if original is not None:
             self._accounts[new] = list(self.known(original))
+            self.social._inherit(original, new)
+            self.culture._inherit(original, new)
 
     def dumps(self) -> str:
         """Serialise the private journal, including unresolved testimony."""
         kinds = {e[0] for e in self._journal}
-        version = "lw-2" if "atlas" in kinds else "lw-1"
-        if kinds.intersection({"people", "census"}):
-            version = "lw-3"
-        return json.dumps({"format": version, "events": self._journal},
+        version = max((v for key, (v, _) in self._services.items() if key in kinds), default=1)
+        return json.dumps({"format": f"lw-{version}", "events": self._journal},
                           ensure_ascii=False, indent=2, default=_encode) + "\n"
 
     @classmethod
@@ -197,7 +226,9 @@ class Chronicle:
         data = json.loads(text, object_pairs_hook=_unique_fields)
         if not isinstance(data, dict) or data.keys() != {"format", "events"}:
             raise ValueError("invalid chronicle")
-        if data["format"] not in ("lw-1", "lw-2", "lw-3") or not isinstance(data["events"], list):
+        version = data["format"]
+        if (not isinstance(version, str) or version not in _VERSIONS
+                or not isinstance(data["events"], list)):
             raise ValueError("unsupported chronicle format")
         result = cls()
         for index, event in enumerate(data["events"]):
@@ -221,12 +252,11 @@ class Chronicle:
                         result.establish(subject, fact)
                     case ["tell", observer, subject, source, statement]:
                         result.tell(observer, subject, source, statement)
-                    case ["atlas", *details] if data["format"] in ("lw-2", "lw-3"):
-                        result.atlas._replay(details)
-                    case ["people", *details] if data["format"] == "lw-3":
-                        result.people._replay(details)
-                    case ["census", *details] if data["format"] == "lw-3":
-                        result.censuses._replay(details)
+                    case [str() as kind, *details] if kind in result._services:
+                        minimum, owner = result._services[kind]
+                        if _VERSIONS[version] < minimum:
+                            raise ValueError("event requires a later journal version")
+                        owner._replay(details)
                     case _:
                         raise ValueError("unknown event")
             except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:

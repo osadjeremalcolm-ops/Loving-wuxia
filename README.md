@@ -4,7 +4,7 @@ A text RPG about martial lives in a world of cultivation. The game master invent
 
 ## Rules
 
-Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt) and [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
+Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt) and [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
 
 ## Run the examples
 
@@ -16,6 +16,10 @@ python3 -m living_wuxia --geography
 python3 -m living_wuxia --people kiln
 python3 -m living_wuxia --people valleys
 python3 -m living_wuxia --people census
+python3 -m living_wuxia --culture summer
+python3 -m living_wuxia --culture beans
+python3 -m living_wuxia --culture painting
+python3 -m living_wuxia --culture oar
 python3 -m unittest discover -s tests
 ```
 
@@ -144,10 +148,23 @@ The [two maps](living_wuxia/examples.py) contain 15 places and 34 directed route
 
 The atlas owns each body's location. `c.people` keeps the identities, histories, attention, experience and qualifications of named individuals. `c.censuses` records dated estimates or counts for whole populations. A visitor can be present without becoming a resident. A single person can have two homes, three bodies and one place on a regional roll.
 
+## Phase IV · An evening at the Little Summer
+
+On the sixth evening Nan keeps the door in her coat. The oven is out, Diao is absent and somebody has left a book under a table. The [Phase IV guide](docs/phase-04.md) shows how to play the games, follow the source of a rumour and keep household duties separate from personal beliefs. The keeper chooses what happens next.
+
+| Run with | Where the example stops |
+|---|---|
+| `--culture summer` | Nan offers to take a message. The workshop is ten minutes away. |
+| `--culture beans` | Old Luo has sealed his first move. The guest has all six beans. |
+| `--culture painting` | The first drawing is folded away. Two line ends cross the crease. |
+| `--culture oar` | An unlit lamp stands on the shore. Two people have been asked to help. |
+
+These commands print a scene and optionally save it. Continue in conversation using the Python calls in the guide. The keeper handles descriptions, intent, difficult actions, costs, consent and the passage of time. A scheduled visit never moves the visitor.
+
 ## Preserve a session
 
 The private JSON journal contains all established facts, changes and accounts. The keeper can inspect any of them. Give a player only the appropriate account text. The observer view is a storytelling aid in trusted code. Access control remains the host’s responsibility. Use a neutral subject name for reports. Give later facts new keys to preserve earlier events.
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all three journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears and `lw-3` once people or census records appear. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all four journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, and `lw-4` with Phase IV records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
