@@ -288,11 +288,16 @@ class Harvest:
     def use(self, key: str, quantity: int, *, reason: str, discard: bool = False) -> Lot:
         """Apply a local use or remove physical waste, including spoiled goods."""
         key, reason = label(key), label(reason)
+        result = self._use(key, quantity, reason, discard)
+        self._log("use", key, quantity, reason, discard)
+        return result
+
+    def _use(self, key, quantity, reason, discard=False):
+        """A compound operation such as a craft input owns its journal entry."""
         if type(discard) is not bool:
             raise TypeError("discard must be a boolean")
         lot = self._check(key, quantity, discard=discard)
         left = replace(lot, quantity=lot.quantity - quantity)
-        self._log("use", key, quantity, reason, discard)
         return self._record(key, "discard" if discard else "use", left, reason)
 
     def preserve(self, key: str, *, workshop: str, shelf_life: Number, method: str) -> Lot:
