@@ -280,6 +280,15 @@ class People:
                              atlas.contains(area, atlas.position(part.body))
                              for part in life.mind.bodies))
 
+    def bodies_in(self, world: str) -> frozenset[str]:
+        """Every remaining body of a living person, even if asleep or disconnected."""
+        world = label(world)
+        self._session.reading(world)
+        atlas = self._session.atlas
+        return frozenset(body for body, person in self._owners.items()
+                         if self._lives[person].state != "ended"
+                         and atlas.place(atlas.position(body)).world == world)
+
     def set_practice(self, person: str, skill: str, practice: Practice, *, reason: str):
         self.person(person)
         skill = label(skill)

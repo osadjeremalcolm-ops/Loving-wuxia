@@ -10,10 +10,14 @@ from .atlas import Atlas
 from .bouts import Bouts
 from .channels import Channels
 from .culture import Culture
+from .discoveries import Discoveries
 from .escorts import Escorts
 from .folds import Folds
+from .gates import Gates
 from .geography import label as _label
 from .gifts import Gifts
+from .harvest import Harvest
+from .interiors import Interiors
 from .letters import Letters
 from .longevity import Longevity
 from .martial import Martial
@@ -31,7 +35,7 @@ from .social import Social
 from .training import Training
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 8)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 9)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -105,6 +109,10 @@ class Chronicle:
         self.longevity = Longevity(self)
         self.training = Training(self)
         self.progression = Progression(self)
+        self.gates = Gates(self)
+        self.harvest = Harvest(self)
+        self.interiors = Interiors(self)
+        self.discoveries = Discoveries(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -128,6 +136,10 @@ class Chronicle:
             "longevity": (7, self.longevity),
             "training": (7, self.training),
             "progression": (7, self.progression),
+            "gate": (8, self.gates),
+            "harvest": (8, self.harvest),
+            "interior": (8, self.interiors),
+            "discovery": (8, self.discoveries),
         }
 
     @property
@@ -166,6 +178,19 @@ class Chronicle:
             speeds[name] = parent * clock.rate
         return speeds
 
+    def _skips_layer(self, route: Passage) -> bool:
+        """A direct descendant-to-ancestor link may need to bypass another layer."""
+        for child, ancestor in ((route.origin, route.destination),
+                                (route.destination, route.origin)):
+            parent = self._clocks[child].parent
+            if parent == ancestor:
+                return False
+            while parent is not None:
+                parent = self._clocks[parent].parent
+                if parent == ancestor:
+                    return True
+        return False
+
     def ratio(self, origin: str, destination: str) -> Fraction:
         """Destination minutes per origin minute at the current rates."""
         speeds = self._rates()
@@ -180,6 +205,11 @@ class Chronicle:
         duration = minutes(reference_minutes)
         if duration == 0:
             return
+        self._advance(duration)
+        self._journal.append(["advance", str(duration)])
+
+    def _advance(self, duration: Fraction) -> None:
+        """Advance all clocks inside a validated operation that owns its journal event."""
         elapsed = {name: duration * rate for name, rate in self._rates().items()}
         self.longevity._advance(elapsed)
         self.people._advance(elapsed)
@@ -187,7 +217,6 @@ class Chronicle:
         for name, delta in elapsed.items():
             self._clocks[name].reading += delta
         self._time += duration
-        self._journal.append(["advance", str(duration)])
 
     def link(self, name: str, route: Passage) -> None:
         name = _label(name)
