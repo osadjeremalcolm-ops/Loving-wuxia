@@ -6,15 +6,11 @@ import json
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 
+from .atlas import Atlas
+from .geography import label as _label
 from .routes import Passage, PassagePreview, minutes
 
 Number = int | Fraction
-
-
-def _label(value: str) -> str:
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError("expected nonempty text")
-    return value.strip()
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -30,6 +26,12 @@ def _decode(token: str) -> Fraction:
     if not isinstance(token, str):
         raise ValueError("expected a rational string")
     return Fraction(token)
+
+
+def _encode(value: Fraction) -> str:
+    if not isinstance(value, Fraction):
+        raise TypeError("unsupported journal value")
+    return str(value)
 
 
 @dataclass(frozen=True)
@@ -61,6 +63,7 @@ class Chronicle:
         self._facts: dict[str, str] = {}
         self._accounts: dict[str, list[Account]] = {}
         self._journal: list[list] = []
+        self.atlas = Atlas(self)
 
     @property
     def now(self) -> Fraction:
@@ -112,8 +115,10 @@ class Chronicle:
         duration = minutes(reference_minutes)
         if duration == 0:
             return
-        for name, speed in self._rates().items():
-            self._clocks[name].reading += duration * speed
+        elapsed = {name: duration * rate for name, rate in self._rates().items()}
+        self.atlas._advance(elapsed)
+        for name, delta in elapsed.items():
+            self._clocks[name].reading += delta
         self._time += duration
         self._journal.append(["advance", str(duration)])
 
@@ -166,8 +171,9 @@ class Chronicle:
 
     def dumps(self) -> str:
         """Serialise the private journal, including unresolved testimony."""
-        return json.dumps({"format": "lw-1", "events": self._journal},
-                          ensure_ascii=False, indent=2) + "\n"
+        version = "lw-2" if any(e[0] == "atlas" for e in self._journal) else "lw-1"
+        return json.dumps({"format": version, "events": self._journal},
+                          ensure_ascii=False, indent=2, default=_encode) + "\n"
 
     @classmethod
     def loads(cls, text: str) -> Chronicle:
@@ -175,7 +181,7 @@ class Chronicle:
         data = json.loads(text, object_pairs_hook=_unique_fields)
         if not isinstance(data, dict) or data.keys() != {"format", "events"}:
             raise ValueError("invalid chronicle")
-        if data["format"] != "lw-1" or not isinstance(data["events"], list):
+        if data["format"] not in ("lw-1", "lw-2") or not isinstance(data["events"], list):
             raise ValueError("unsupported chronicle format")
         result = cls()
         for index, event in enumerate(data["events"]):
@@ -199,6 +205,8 @@ class Chronicle:
                         result.establish(subject, fact)
                     case ["tell", observer, subject, source, statement]:
                         result.tell(observer, subject, source, statement)
+                    case ["atlas", *details] if data["format"] == "lw-2":
+                        result.atlas._replay(details)
                     case _:
                         raise ValueError("unknown event")
             except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:

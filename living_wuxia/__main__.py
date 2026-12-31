@@ -5,7 +5,10 @@ import os
 from pathlib import Path
 
 from .chronicle import Chronicle
+from .examples import reed_sky
+from .geography import Claim, Environment
 from .routes import Passage
+from .veins import Vein
 
 
 def example() -> Chronicle:
@@ -30,11 +33,7 @@ def save_new(session: Chronicle, path: Path) -> None:
         raise RuntimeError("save did not round-trip")
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--save", type=Path,
-                        help="write a new private example journal, never overwrite one")
-    args = parser.parse_args()
+def clock_demo() -> Chronicle:
     session = example()
     print("Reference minutes elapsed", session.now)
     for name in ("Harbour", "Basin", "Islet"):
@@ -45,6 +44,58 @@ def main() -> None:
     print("The courier knows")
     for account in session.known("courier"):
         print(account.source, "—", account.statement)
+    return session
+
+
+def geography_demo() -> Chronicle:
+    session = reed_sky()
+    a = session.atlas
+    a.locate("Mei", "willowwake", reason="Staying at the ferry market")
+    a.report("Mei", "south-road", "Yesterday's road sheet")
+    a.set_claim("planks", Claim("white-ox", "Boat association", "Ownership"),
+                reason="Causeway deed")
+    a.set_claim("seam", Claim("white-ox", "Temple", "Stewardship", "below"),
+                reason="Winter agreement")
+    session.advance(9 * 60)
+    a.set_environment("ford", Environment(
+        "willowwake", "Flood", "Blue silt on the road", "Late rains upstream",
+        ("south-road", "south-road-return"), closed=True,
+    ), reason="The tributary overtopped its banks")
+    print("Willowwake at 09:00 — arrivals at Shell Bell Quay")
+    for description, options in (
+        ("Mei's road sheet", dict(observer="Mei")),
+        ("On foot via Teacup Hollow", {}),
+        ("Midday boat", dict(modes=("boat",))),
+        ("Flight at 40 km/h, ten minutes available",
+         dict(modes=("flight",), speeds={"flight": 40}, limits={"flight": 10})),
+        ("Flight at 40 km/h, thirty minutes available",
+         dict(modes=("flight",), speeds={"flight": 40}, limits={"flight": 30})),
+    ):
+        trip = a.plan("willowwake", "quay", **options)
+        if trip is None:
+            print(description, "— out of reach")
+        else:
+            hour, minute = divmod(int(trip.arrival), 60)
+            print(description, f"— {hour:02d}:{minute:02d}")
+    courts = a.places_named("sky", "Bell Court")
+    print("Bell Court can mean", ", ".join(a.place(k).name for k in courts))
+    ledge = a.plan("east-rim", "apricot", modes=("walk", "lift"))
+    print("East Cradle to Apricot Walk takes", ledge.arrival - ledge.start, "minutes")
+    a.add_vein("mist", "hollow", Vein(reserve=30, capacity=60, renewal=2, outlet=4))
+    a.set_draw("mist", {"drying floor": 2, "baths": 1}, reason="The baths open")
+    print("Teacup Hollow will run short in", a.preview_flow("mist", 60).shortage_at,
+          "minutes if both draws continue")
+    return session
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--geography", action="store_true",
+                        help="compare routes and preview a spirit vein in the Reed Sky")
+    parser.add_argument("--save", type=Path,
+                        help="write a new private example journal, never overwrite one")
+    args = parser.parse_args()
+    session = geography_demo() if args.geography else clock_demo()
     if args.save:
         try:
             save_new(session, args.save)
