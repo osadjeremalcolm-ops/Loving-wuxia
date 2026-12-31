@@ -132,22 +132,34 @@ class People:
         return self._owners[body]
 
     def change_form(self, key: str, body: Body, *, reason: str) -> None:
+        entry = self._change_form(key, body, reason)
+        self._log("form", key, asdict(body), entry.reason)
+
+    def _change_form(self, key, body, reason):
+        """Apply a body revision within a single keeper or transformation event."""
         self.owner(key)
         entry = self._entry(body, Body, reason)
         self._bodies[key].append(entry)
-        self._log("form", key, asdict(body), entry.reason)
+        return entry
 
     def attach(self, owner: str, key: str, body: Body, *, place=None,
                passive=False, reason: str) -> None:
         """Add a vessel without creating a second resident or redirecting focus."""
         key = label(key)
-        entry = self._entry(body, Body, reason)
-        life = self._lives[owner]
-        mind = life.mind.attach(Attachment(key, passive=passive))
+        entry, mind = self._prepare_attachment(owner, key, body, reason, passive)
         self._place_body(key, place, entry.reason)
-        self._bodies[key], self._owners[key] = [entry], owner
-        life.mind = mind
+        self._attach(owner, key, entry, mind)
         self._log("attach", owner, key, asdict(body), passive, entry.reason)
+
+    def _prepare_attachment(self, owner, key, body, reason, passive):
+        if key in self._bodies:
+            raise ValueError("body already registered")
+        entry = self._entry(body, Body, reason)
+        return entry, self._lives[owner].mind.attach(Attachment(key, passive=passive))
+
+    def _attach(self, owner, key, entry, mind):
+        self._bodies[key], self._owners[key] = [entry], owner
+        self._lives[owner].mind = mind
 
     def _secondary(self, body: str) -> _Life:
         owner = self.owner(body)
@@ -159,11 +171,13 @@ class People:
         """Destroy a secondary vessel without creating or ending a person."""
         reason = label(reason)
         life = self._secondary(body)
+        owner = self.owner(body)
         life.mind, _ = life.mind.separate(body)
         if life.clock_body == body:
-            life.clock_body = self.owner(body)
+            life.clock_body = owner
         self._session.atlas._retire_body(body)
         del self._owners[body]
+        self._session.arts._attention_changed(owner)
         self._log("loss", body, reason)
 
     def separate(self, body: str, person: Person, *, share_memories: bool,
@@ -182,6 +196,7 @@ class People:
         self._people[body] = [entry]
         self._lives[body] = _Life(new, body)
         self._owners[body] = body
+        self._session.arts._attention_changed(owner)
         self._log("separate", body, asdict(person), share_memories, entry.reason)
 
     def mind(self, person: str) -> Mind:
@@ -196,12 +211,15 @@ class People:
     def attend(self, person: str, bodies: tuple[str, ...]) -> None:
         life = self._active(person)
         life.mind = life.mind.attend(bodies)
+        self._session.arts._attention_changed(person)
         self._log("focus", person, life.mind.focus)
 
     def link(self, body: str, connected: bool, *, reason: str) -> None:
         reason = label(reason)
-        life = self._lives[self.owner(body)]
+        owner = self.owner(body)
+        life = self._lives[owner]
         life.mind = life.mind.link(body, connected)
+        self._session.arts._attention_changed(owner)
         self._log("link", body, connected, reason)
 
     def direct(self, body: str, hold: str | None) -> None:
@@ -211,9 +229,12 @@ class People:
 
     def settle(self, body: str, hold: str | None, *, reason: str) -> None:
         reason = label(reason)
+        self._settle(body, hold)
+        self._log("settle", body, hold, reason)
+
+    def _settle(self, body, hold):
         life = self._lives[self.owner(body)]
         life.mind = life.mind.settle(body, hold)
-        self._log("settle", body, hold, reason)
 
     def perceive(self, body: str, sense: str, subject: str, source: str, statement: str):
         """Record only the evidence the GM has established this sense can convey."""
@@ -228,6 +249,7 @@ class People:
         if state not in ("active", "dormant", "ended"):
             raise ValueError("unknown state")
         self._lives[key].state = state
+        self._session.arts._attention_changed(key)
         self._log("state", key, state, reason)
 
     def set_clock_body(self, key: str, body: str, *, reason: str) -> None:

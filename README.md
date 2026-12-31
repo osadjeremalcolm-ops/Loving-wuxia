@@ -4,7 +4,7 @@ A text RPG about martial lives in a world of cultivation. The game master invent
 
 ## Rules
 
-Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt), [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt) and [Phase VIII on Inner Worlds, civilisations and interaction between worlds](rules/phase-08.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
+Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt), [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt), [Phase VIII on Inner Worlds, civilisations and interaction between worlds](rules/phase-08.txt) and [Phase IX on Dao, laws, supernatural abilities, manifestations and transformations](rules/phase-09.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
 
 ## Run the examples
 
@@ -42,6 +42,16 @@ python3 -m living_wuxia --inner flakes
 python3 -m living_wuxia --inner embassy
 python3 -m living_wuxia --inner winter
 python3 -m living_wuxia --inner light
+python3 -m living_wuxia --dao ladder
+python3 -m living_wuxia --dao watch
+python3 -m living_wuxia --dao rain
+python3 -m living_wuxia --dao clay
+python3 -m living_wuxia --dao coat
+python3 -m living_wuxia --dao ink
+python3 -m living_wuxia --dao flock
+python3 -m living_wuxia --dao guest
+python3 -m living_wuxia --dao star
+python3 -m living_wuxia --dao thread
 python3 -m living_wuxia --realm 8
 python3 -m unittest discover -s tests
 ```
@@ -242,10 +252,29 @@ The [Phase VIII guide](docs/phase-08.md) follows life on both sides of a boundar
 
 `interiors` keeps dated changes to a world and its local conditions. `gates` applies directed crossings to existing schedules and attention. `harvest` follows a picking through division, storage, loss and delivery. `discoveries` records who learned a method, what it requires and what survived a trial elsewhere. Changes of host, realm, government and knowledge each need their own evidence.
 
+## Phase IX · Dao, laws, supernatural abilities, manifestations and transformations
+
+The [Phase IX guide](docs/phase-09.md) follows ten independent openings from the first quiet footstep to the last note of a dying star. It includes keeper information and optional continuations. Each command shows one person's perspective.
+
+| Opening | Decision |
+|---|---|
+| `--dao ladder` | An acrobat wants to trade for a skill the student discovered by mistake. |
+| `--dao watch` | The chain at the sluice is moving. The guard practised with rope. |
+| `--dao rain` | A courier can pass through brass mesh as rain. The sealed score is another matter. |
+| `--dao clay` | A clay messenger has one sentence left. The captain has two ferries. |
+| `--dao coat` | A courier has tested the road on a donkey. Two carts of wedding noodles are waiting. |
+| `--dao ink` | Two versions of the same order name different landings. |
+| `--dao flock` | An awakened crane spots a rider in the fog and wants an answer. |
+| `--dao guest` | The innkeeper promises safety from drawn steel. A knife already lies beside the melon. |
+| `--dao star` | Two immortals, twelve lost ships and one unbroken note. |
+| `--dao thread` | An immortal offers a mender an estate if she can find his teacher's final stitch. |
+
+`paths` records how practitioners reached their interpretations and what a lesson conveyed. `arts` checks a body's real means and preserves each working. `forms` tracks changes, returns, costs and additional vessels. `laws` records the exact point of conflict, the keeper's ruling and any interrupted work. Technique mastery, personal understanding, public recognition and realm remain separate.
+
 ## Preserve a session
 
 The private JSON journal contains all established facts, changes and accounts. The keeper can inspect any of them. Give a player only the appropriate account text. The observer view is a storytelling aid in trusted code. Access control remains the host’s responsibility. Use a neutral subject name for reports. Give later facts new keys to preserve earlier events.
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all eight journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, and `lw-8` with interior, gate, harvest or discovery records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all nine journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, and `lw-9` with path, art, form or law records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
