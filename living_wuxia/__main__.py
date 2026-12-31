@@ -3,13 +3,20 @@
 import argparse
 import os
 from pathlib import Path
+from sqlite3 import Error as SQLiteError
 
 from .afterlives import song_guest, wrong_house
+from .antler_record import antler_record
+from .archives import open_book
+from .ash_case import ash_case
+from .basket_turn import basket_turn
+from .bean_lantern import bean_lantern
 from .black_plums import black_plums
 from .blue_tiles import blue_tiles
 from .borrowed_elbow import borrowed_elbow
 from .borrowed_endings import borrowed_endings
 from .borrowed_note import borrowed_note
+from .both_shoes import both_shoes
 from .bright_parasols import bright_parasols
 from .bronze_hooves import bronze_hooves
 from .carved_fish import carved_fish
@@ -23,8 +30,10 @@ from .cold_silk import cold_silk
 from .coloured_shadows import coloured_shadows
 from .comb_deer import comb_deer
 from .crane_tide import crane_tide
+from .crooked_hinge import crooked_hinge
 from .dawn_basket import dawn_basket
 from .dawn_plum import dawn_plum
+from .drum_yard import drum_yard
 from .duan_orchards import duan_orchards
 from .dying_star import dying_star
 from .empty_oar import empty_oar
@@ -51,6 +60,7 @@ from .lamp_yard import lamp_yard
 from .lantern_court import lantern_court
 from .last_court import last_court
 from .last_house import last_house
+from .last_lantern import last_lantern
 from .last_print import last_print
 from .listening_hall import listening_hall
 from .lower_stone import lower_stone
@@ -67,10 +77,14 @@ from .open_ferries import open_ferries
 from .opera_mask import opera_mask
 from .orchard_bridge import orchard_bridge
 from .orchard_fire import orchard_fire
+from .oven_snow import oven_snow
 from .pale_hoof import pale_hoof
 from .panels import glazed_panels
+from .paper_wake import paper_wake
 from .pear_skin import pear_skin
 from .pearskin_ford import pearskin_ford
+from .pickle_lots import pickle_lots
+from .plum_calendar import plum_calendar
 from .porcelain_keys import porcelain_keys
 from .quiet_chambers import quiet_chambers
 from .quiet_hills import quiet_hills
@@ -80,6 +94,7 @@ from .realms import REALMS, realm
 from .red_eaves import red_eaves
 from .red_ferry import red_ferry
 from .reed_bell import reed_bell
+from .reed_lottery import reed_lottery
 from .reed_palace import reed_palace
 from .reed_quarry import reed_quarry
 from .renewal import last_shelter, long_night, three_islands
@@ -91,6 +106,7 @@ from .salt_shrine import salt_shrine
 from .seasons import white_moth
 from .second_frost import second_frost
 from .serpent_dock import serpent_dock
+from .seven_lamps import seven_lamps
 from .seven_poles import seven_poles
 from .shade_levy import shade_levy
 from .shell_kite import shell_kite
@@ -118,6 +134,8 @@ from .three_courts import three_courts
 from .toll_district import toll_district
 from .travelling_judge import travelling_judge
 from .turning_stars import turning_stars
+from .twice_paid import twice_paid
+from .two_edges import two_edges
 from .upland_stakes import upland_stakes
 from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
@@ -128,6 +146,7 @@ from .western_room import western_room
 from .western_terrace import western_terrace
 from .wet_silk import wet_silk
 from .white_pines import PRIZE, last_bout, white_pines
+from .willow_courier import willow_courier
 from .willow_roll import willow_roll
 from .winter_geese import winter_geese
 from .winter_hound import winter_hound
@@ -545,6 +564,40 @@ _EXPLORATION = {
 }
 
 
+_LIVE = {
+    "nan": (oven_snow, "guest", "A folded sketch in the snow"),
+    "shoes": (both_shoes, "child", "Both shoes this time"),
+    "courier": (willow_courier, "yan", "The White Ox crossing"),
+    "draw": (reed_lottery, "student", "The name inside a reed"),
+    "elder": (last_lantern, "master", "A lantern lit in daylight"),
+    "antlers": (antler_record, "keeper", "Where the antlers catch the rain"),
+    "wake": (paper_wake, "pupil", "The wet paper spear"),
+    "pickles": (pickle_lots, "guest", "A lottery for the pickles"),
+    "edge": (two_edges, "guest", "Which He?"),
+    "hinge": (crooked_hinge, "worker", "Six till noon"),
+    "reminder": (drum_yard, "worker", "The drum across the canal"),
+    "lamps": (seven_lamps, "reader", "Seven nights in a warm room"),
+    "heel": (basket_turn, "pupil", "A passenger at the heel"),
+    "plum-wood": (plum_calendar, "guest", "The door painted each winter"),
+    "fare": (twice_paid, "traveller", "A second seat for the same shadow"),
+    "crest": (ash_case, "visitor", "The crest in the ash"),
+    "lantern": (bean_lantern, "child", "The first street"),
+}
+
+
+def live_demo(scene: str) -> Chronicle:
+    build, player, title = _LIVE[scene]
+    c = build()
+    if not c.scenes.history(player):
+        if scene == "courier":
+            moment = c.lives.panel(player, purse=True)
+        else:
+            moment = "\n".join(f"{a.source} — {a.statement}" for a in c.known(player))
+        c.scenes.pause(player, moment, location=title)
+    print(c.scenes.resume(player).render())
+    return c
+
+
 def explore_demo(scene: str) -> Chronicle:
     return _opening(*_EXPLORATION[scene])
 
@@ -638,11 +691,38 @@ def main() -> None:
                           help="open a Phase XIV scene (defaults to the upland warrant)")
     examples.add_argument("--explore", choices=_EXPLORATION, nargs="?", const="frost",
                           help="open a Phase XV scene (defaults to Second Frost)")
+    examples.add_argument("--live", choices=_LIVE, nargs="?", const="nan",
+                          help="open a Phase XVI scene (defaults to Nan at the oven)")
+    examples.add_argument("--resume", type=Path, metavar="FILE",
+                          help="inspect a journal or a verified handover directory")
+    views = parser.add_mutually_exclusive_group()
+    views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
+    views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
+    views.add_argument("--record", choices=("narrow", "classic"), help="inspect a character panel")
     examples.add_argument("--realm", type=int, choices=range(1, len(REALMS) + 1), metavar="RANK",
                           help="look up the common realm at a rank from 1 to 20")
     parser.add_argument("--save", type=Path,
                         help="write a new private example journal, never overwrite one")
     args = parser.parse_args()
+    if args.resume is not None:
+        if args.save:
+            parser.error("resuming is read only")
+        try:
+            if args.resume.is_dir():
+                rules = Path(__file__).resolve().parents[1] / "rules"
+                c = open_book(args.resume, rules_dir=rules).session()
+            else:
+                c = Chronicle.loads(args.resume.read_text(encoding="utf-8"))
+            if args.record:
+                print(c.lives.panel(c.scenes.player(), classic=args.record == "classic",
+                                    clock=True, purse=True))
+            else:
+                print(c.scenes.inspect(purse=args.purse, topic=args.recall))
+        except (ValueError, OSError, SQLiteError) as exc:
+            parser.error(str(exc))
+        return
+    if args.purse or args.recall is not None or args.record:
+        parser.error("choose a saved point with --resume FILE")
     if args.realm is not None:
         if args.save:
             parser.error("a realm lookup has no session to save")
@@ -653,7 +733,9 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.explore:
+    if args.live:
+        session = live_demo(args.live)
+    elif args.explore:
         session = explore_demo(args.explore)
     elif args.politics:
         session = politics_demo(args.politics)
