@@ -4,7 +4,7 @@ A text RPG about martial lives in a world of cultivation. The game master invent
 
 ## Rules
 
-Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt) and [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
+Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt) and [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
 
 ## Run the examples
 
@@ -24,6 +24,11 @@ python3 -m living_wuxia --martial poles
 python3 -m living_wuxia --martial panels
 python3 -m living_wuxia --martial pines
 python3 -m living_wuxia --martial blanket
+python3 -m living_wuxia --anatomy roads
+python3 -m living_wuxia --anatomy clay
+python3 -m living_wuxia --anatomy coals
+python3 -m living_wuxia --anatomy pearl
+python3 -m living_wuxia --anatomy mask
 python3 -m unittest discover -s tests
 ```
 
@@ -178,10 +183,24 @@ A ferry pupil wants to try a rescue grip. A captain has to get two painted scree
 
 A martial reputation belongs to a particular circle. The keeper can follow what a learner has actually done, who saw it and which version reached the next village. A formal challenge can end at the invitation. A delivery without a fight can be the beginning of a career.
 
+## Phase VI · What a body can carry
+
+A boatwoman can work a shift without completing her school's circuit. A potter can live for years with the wrong affinity on the school roll. The [Phase VI guide](docs/phase-06.md) shows how to check a proposed use, record what it costs and decide what the witnesses actually learnt.
+
+| Run with | Where the example stops |
+|---|---|
+| `--anatomy roads` | A drifting log threatens Tan Su's pole. The cuff can disperse one light shock. |
+| `--anatomy clay` | Yi Lan has a rehearsal in two hours. Master Dai wants to try one more bowl. |
+| `--anatomy coals` | The fuel cart is late and a tea merchant wants two cups nobody can tell apart. |
+| `--anatomy pearl` | A grandmother offers the pearl of first snow. Her granddaughter only wants the tune. |
+| `--anatomy mask` | A funerary mask has lost two names. A retired actor offers to take one of the parts. |
+
+Use only the anatomy relevant to the action. The keeper can describe an ordinary shift in a line. For a disputed feat, check current reserves, routes, support and evidence of practice. The examples leave choices, consequences and advancement to the people at the table.
+
 ## Preserve a session
 
 The private JSON journal contains all established facts, changes and accounts. The keeper can inspect any of them. Give a player only the appropriate account text. The observer view is a storytelling aid in trusted code. Access control remains the host’s responsibility. Use a neutral subject name for reports. Give later facts new keys to preserve earlier events.
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all five journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records and `lw-5` with martial arts, bouts, meetings, escorts or letters. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all six journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, and `lw-6` with reserves, channels, spiritual roots or gifts. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.

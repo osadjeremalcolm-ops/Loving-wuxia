@@ -8,11 +8,16 @@ from .census import Census, Change
 from .chronicle import Chronicle
 from .empty_oar import empty_oar
 from .examples import reed_sky
+from .furnace import last_coals
 from .geography import Claim, Environment
 from .kiln import kiln_yard
+from .oar_house import oar_house
+from .opera_mask import opera_mask
 from .panels import glazed_panels
+from .quiet_hills import quiet_hills
 from .routes import Passage
 from .seven_poles import seven_poles
+from .singing_clay import singing_clay
 from .summer import little_summer
 from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
@@ -244,6 +249,34 @@ def blanket_demo() -> Chronicle:
     return c
 
 
+def anatomy_demo(scene: str) -> Chronicle:
+    """Show the selected character's accounts. Keep diagnoses and hidden causes private."""
+    if scene == "roads":
+        c, who = oar_house(), "keeper"
+        print("Painted Oar House · Night punt · 20:00")
+        roads = c.channels.openings(who)
+        print(f"{len(roads.independent)} of {roads.total} roads independently open. "
+              f"{len(roads.assisted)} assisted. {len(roads.closed)} closed.")
+    elif scene == "clay":
+        c, who = singing_clay(), "lan"
+        print("Pottery School · Autumn rehearsal · 16:00")
+    elif scene == "coals":
+        c, who = last_coals(), "junior"
+        print("Dawn Glaze Workshop · 05:00")
+    elif scene == "pearl":
+        c, who = quiet_hills(), "grandmother"
+        print("Quiet Hills · House under the pear tree · 16:00")
+        print("He Wen warms a thumb of beeswax in his hands.")
+    elif scene == "mask":
+        c, who = opera_mask(), "mask"
+        print("Hall of the Two Ferries · A quarter hour before the wake · 18:45")
+    else:
+        raise ValueError("unknown anatomy example")
+    for account in c.known(who):
+        print(account.source, "—", account.statement)
+    return c
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
@@ -260,6 +293,9 @@ def main() -> None:
                "blanket": blanket_demo}
     examples.add_argument("--martial", choices=martial, nargs="?", const="poles",
                           help="open a Phase V scene (defaults to the Seven Poles)")
+    examples.add_argument("--anatomy", choices=("roads", "clay", "coals", "pearl", "mask"),
+                          nargs="?", const="roads",
+                          help="open a Phase VI scene (defaults to the Oar House)")
     parser.add_argument("--save", type=Path,
                         help="write a new private example journal, never overwrite one")
     args = parser.parse_args()
@@ -268,7 +304,7 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    session = demo()
+    session = anatomy_demo(args.anatomy) if args.anatomy else demo()
     if args.save:
         try:
             save_new(session, args.save)

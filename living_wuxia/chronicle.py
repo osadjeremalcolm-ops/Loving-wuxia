@@ -8,23 +8,27 @@ from fractions import Fraction
 
 from .atlas import Atlas
 from .bouts import Bouts
+from .channels import Channels
 from .culture import Culture
 from .escorts import Escorts
 from .folds import Folds
 from .geography import label as _label
+from .gifts import Gifts
 from .letters import Letters
 from .martial import Martial
 from .meetings import Meetings
 from .pastimes import Pastimes
 from .people import People
 from .register import CensusBook
+from .reserves import Reserves
+from .roots import Roots
 from .routes import Passage, PassagePreview, minutes
 from .routines import Routines
 from .services import Services
 from .social import Social
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 6)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 7)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -91,6 +95,10 @@ class Chronicle:
         self.martial = Martial(self)
         self.meetings = Meetings(self)
         self.bouts = Bouts(self)
+        self.channels = Channels(self)
+        self.reserves = Reserves(self)
+        self.gifts = Gifts(self)
+        self.roots = Roots(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -107,6 +115,10 @@ class Chronicle:
             "martial": (5, self.martial),
             "meeting": (5, self.meetings),
             "bout": (5, self.bouts),
+            "channel": (6, self.channels),
+            "reserve": (6, self.reserves),
+            "gift": (6, self.gifts),
+            "root": (6, self.roots),
         }
 
     @property
