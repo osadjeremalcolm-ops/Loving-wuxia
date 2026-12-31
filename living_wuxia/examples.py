@@ -1,5 +1,6 @@
 """Optional Phase II geography. Each call builds a separate, unplayed map."""
 
+from dataclasses import replace
 from fractions import Fraction
 
 from .chronicle import Chronicle
@@ -24,8 +25,8 @@ def reed_sky(*, cosmology: bool = False) -> Chronicle:
 
     Bell Court names three districts. For trips through the city use east-rim
     or west-rim at Sunmarket, apricot on the ledge, east-floor or west-floor
-    in the Underpaint. Heights are relative to the rim. No known journey in
-    these examples connects the two continents.
+    in the Underpaint. Heights are relative to the rim. The charted map adds a one-way
+    coastal crossing. Both inland roads to the coast remain uncharted.
     """
     c = Chronicle()
     c.add_world("sky")
@@ -35,7 +36,7 @@ def reed_sky(*, cosmology: bool = False) -> Chronicle:
     _rain_mirror(c)
     if cosmology:
         c.surface.measure("sky")
-        # An illustrative local equatorial survey. Leave distant shores unplaced.
+        # An illustrative equatorial survey.
         c.surface.pin("willowwake", Bearing(0, 0), reason="The ferry pole marks the origin.")
         c.surface.pin("white-ox", Bearing(REED_GLOBE.longitude_span(Fraction(3, 5)), 0),
                       reason="Six hundred metres north across the river.")
@@ -45,6 +46,7 @@ def reed_sky(*, cosmology: bool = False) -> Chronicle:
             c.surface.follow(key, reason="A clear direct line between landings.")
         for site in ("willowwake", "white-ox", "quay"):
             ordinary_air(c, site)
+        _shores(c)
     return c
 
 
@@ -211,3 +213,75 @@ def _rain_mirror(c: Chronicle) -> None:
     add_route("cart-road-return", Route(
         "east-floor", "east-rim", mode="cart", duration=2 * 24 * 60,
     ))
+
+
+def _shores(c: Chronicle):
+    """The named part of the Reed Sky. Uncharted peers remain in the totals."""
+    a, t = c.atlas, c.terrain
+    chart = "The charts of the two shores"
+    a.add_place("long-loom", Place("sky", "Long Loom"))
+    a.add_place("ember-stair", Place("sky", "Ember Stair"))
+    a.add_place("orchard-sea", Place("sky", "Orchard Sea"))
+    for key, tier, area in (("long-loom", "major", 61_200_000_000),
+                            ("rain-mirror", "lesser", 18_360_000_000),
+                            ("ember-stair", "island", 3_800_000)):
+        c.regions.register(key, tier, area, reason=chart)
+    a.add_place("western-range", Place("sky", "Western mountains", parent="long-loom"))
+    a.add_place("caravan-pass", Place("sky", "Caravan pass", parent="western-range",
+                                      elevation=2400))
+    a.add_place("nine-bends", Place("sky", "River of Nine Bends", parent="long-loom"))
+    a.revise_place("middle-reach", replace(a.place("middle-reach"), parent="nine-bends"),
+                   reason=chart)
+    a.add_place("tables", Place("sky", "Crane Tables"))
+    for place, measures in (
+        ("long-loom", {"east-west span": 360_000, "north-south span": 240_000}),
+        ("western-range", {"length": 170_000, "mean width": 8_000, "widest": 15_000,
+                           "common peaks": (5, 12), "exceptional peaks": (30, 80),
+                           "supernatural peaks": (200, 400)}),
+        ("nine-bends", {"length": 280_000, "source elevation": 7, "channel": (2, 12),
+                        "floodplain": (50, 200), "delta": 4000}),
+        ("middle-reach", {"settlement corridor": 1200}),
+        ("willowwake", {"channel": a.route("ferry").distance}),
+        ("orchard-sea", {"length": 12_000, "mean width": 2_000,
+                         "narrows": (600, 1200), "crossing": 960,
+                         "mean depth": (2, 5), "basins": (12, 18), "trenches": (50, 100)}),
+        ("tables", {"flight": (Fraction(3, 10), 3), "docking": (Fraction(1, 50), Fraction(1, 10)),
+                    "migration": (3000, 8000), "high passage": 12}),
+    ):
+        for aspect, reading in measures.items():
+            args = reading if isinstance(reading, tuple) else (reading,)
+            t.measure(place, aspect, *args, reason=chart)
+    t.measure("rain-mirror", "habitable below", 2_000_000_000, 4_000_000_000, unit="km²",
+              reason="Overlapping cavern floors are counted separately.")
+    t.measure("orchard-sea", "area", 24_000_000, unit="km²",
+              reason="A regional sea within the existing marine share.")
+    t.measure("tables", "individual island", Fraction(1, 2), 800, unit="km²", reason=chart)
+    t.measure("tables", "inhabited islands", 40, 80, unit="count", reason=chart)
+
+    # Only the crossing length is fixed. This example sets the western pier
+    # 100,000 km east of the ferry for a convenient local map projection.
+    west = 100_000
+    east = west + t.get("orchard-sea", "crossing").exact
+    for key, name, region, km in (("loom-pier", "Long Loom pier", "long-loom", west),
+                                  ("mirror-pier", "Rain Mirror pier", "rain-mirror", east)):
+        a.add_place(key, Place("sky", name, parent=region, elevation=0))
+        c.surface.pin(key, Bearing(0, REED_GLOBE.longitude_span(km)), reason=chart)
+        ordinary_air(c, key)
+    a.add_course("orchard-out", "loom-pier", "mirror-pier", mode="sail",
+                 requires=("pilot",), capacity=4, reason="Pilots tested the eastbound run.")
+
+    # An independent vertical example in mid-channel. The current position
+    # places the deck 80 m below a table during its seasonal descent.
+    mooring = Bearing(0, REED_GLOBE.longitude_span((west + east) / 2))
+    c.surface.pin("tables", mooring, layer="sky", reason="The fleet’s winter meeting point")
+    for key, name, parent, height, layer in (
+        ("sea-stage", "Pilots’ platform", "orchard-sea", 0, "surface"),
+        ("reed-table", "Reed Table", "tables", 80, "sky"),
+        ("bell-reef", "Bell Reef", "orchard-sea", -300, "submerged"),
+    ):
+        a.add_place(key, Place("sky", name, parent=parent, elevation=height))
+        c.surface.pin(key, mooring, layer=layer, reason="A plumb line at the winter mooring")
+    for key, dest, mode, reach, load in (("ladder", "reed-table", "climb", 100, 1),
+                                         ("dive-line", "bell-reef", "dive", 350, 2)):
+        t.vertical(key, "sea-stage", dest, mode=mode, reach_m=reach, capacity=load,
+                   reason="The tenders inspect the line before lowering it.")

@@ -32,6 +32,7 @@ from .clay_voice import clay_voice
 from .cliff_bells import cliff_bells
 from .cold_silk import cold_silk
 from .coloured_shadows import coloured_shadows
+from .continents import TIERS
 from .comb_deer import comb_deer
 from .cosmology import REED_SKY, SCALE, WORLD_CLASSES
 from .crane_tide import crane_tide
@@ -66,6 +67,7 @@ from .kiln_heights import kiln_heights
 from .kiln_lion import kiln_lion
 from .lacquer_otters import lacquer_otters
 from .lamp_yard import lamp_yard
+from .landforms import AREAL, LINEAR
 from .lantern_court import lantern_court
 from .last_court import last_court
 from .last_house import last_house
@@ -88,6 +90,7 @@ from .open_ferries import open_ferries
 from .opera_mask import opera_mask
 from .orchard_bridge import orchard_bridge
 from .orchard_fire import orchard_fire
+from .orchard_sail import orchard_sail
 from .oven_snow import oven_snow
 from .pale_hoof import pale_hoof
 from .panels import glazed_panels
@@ -733,6 +736,29 @@ def show_surface() -> None:
         print(f"{float(height):,g} m above the water · {float(g.horizon(height)):,.3f} km")
 
 
+def show_terrain(kind) -> None:
+    if kind == "scale":
+        for category in ("continent", "island", "ocean", "inland"):
+            rows = [t for t in TIERS if t.category == category]
+            area = sum(t.area_km2 for t in rows)
+            count = sum(t.count or 0 for t in rows)
+            name = f"{count:,} {category}s" if count else rows[0].name
+            share = 100 * area / REED_GLOBE.reference_area_km2
+            print(f"{name} · {share}% · {area:,} km²")
+            for t in rows:
+                if t.count:
+                    print(f"  {t.name} · {t.count:,} · mean {t.average_km2:,} km²")
+        return
+    bands, unit = (LINEAR, "km") if kind in LINEAR else (AREAL, "km²")
+    print(f"{kind.capitalize()} · {unit} · lower edge inclusive")
+    def number(x):
+        return f"{x:,}" if isinstance(x, int) else f"{float(x):g}"
+
+    for band in bands[kind]:
+        upper = f" to below {number(band.high)}" if band.high is not None else " and above"
+        print(f"{band.name} · {number(band.low)}{upper}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
@@ -740,6 +766,8 @@ def main() -> None:
                           help="visit the puppet theatre or inspect the keeper's scale")
     examples.add_argument("--surface", choices=("light", "scale"), nargs="?", const="light",
                           help="watch for a light across the bay or measure the Reed Sky")
+    examples.add_argument("--terrain", choices=("sail", "scale", *LINEAR, *AREAL), nargs="?",
+                          const="sail", help="visit the Orchard Sea or inspect a scale table")
     examples.add_argument("--geography", action="store_true",
                           help="compare routes and preview a spirit vein in the Reed Sky")
     demos = {"kiln": kiln_demo, "valleys": valleys_demo, "census": census_demo}
@@ -779,13 +807,13 @@ def main() -> None:
     examples.add_argument("--balance", choices=_BALANCE, nargs="?", const="willow",
                           help="open a Phase XVII scene (defaults to the north flag yard)")
     examples.add_argument("--rules", nargs="+", metavar="REF",
-                          help="print all, index, core, a chapter, a scale (S1 or S2) or sections")
+                          help="print all, index, core, a chapter, a scale (S1 to S3) or sections")
     examples.add_argument("--odds", type=int, metavar="THRESHOLD",
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
                           help="inspect a journal or a verified handover directory")
     parser.add_argument("--through", type=int, metavar="EDITION",
-                        help="last handover chapter, e.g. 17 before scales, 18 with I or 19 with II")
+                        help="last handover chapter, 17 before scales, 18 with I, 19 with II, 20 with III")
     views = parser.add_mutually_exclusive_group()
     views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
@@ -816,13 +844,16 @@ def main() -> None:
         return
     if args.purse or args.recall is not None or args.record:
         parser.error("choose a saved point with --resume FILE")
-    if args.rules or args.odds is not None or args.cosmos == "scale" or args.surface == "scale":
+    if (args.rules or args.odds is not None or args.cosmos == "scale" or args.surface == "scale"
+            or args.terrain not in (None, "sail")):
         if args.save:
             parser.error("a reference lookup has no session to save")
         if args.cosmos == "scale":
             show_scale()
         elif args.surface == "scale":
             show_surface()
+        elif args.terrain:
+            show_terrain(args.terrain)
         elif args.rules:
             try:
                 print(rule_text(*args.rules), end="")
@@ -845,7 +876,10 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.surface == "light":
+    if args.terrain == "sail":
+        session = orchard_sail()
+        print(session.scenes.inspect())
+    elif args.surface == "light":
         session = salt_light()
         print(session.scenes.inspect())
     elif args.cosmos == "fox":

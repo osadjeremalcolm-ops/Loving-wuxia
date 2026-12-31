@@ -31,7 +31,7 @@ class RuleBookTests(unittest.TestCase):
         pages = [RULES / "core.txt", *sorted(RULES.glob("phase-*.txt"))]
         self.assertEqual(len(pages), 18)
         pages.extend(sorted(RULES.glob("scale-*.txt")))
-        self.assertEqual(len(pages), 20)
+        self.assertEqual(len(pages), 21)
         end = 0
         for path in pages:
             page = path.read_bytes()
@@ -44,7 +44,7 @@ class RuleBookTests(unittest.TestCase):
         refs = {s.split()[0].rstrip("."): s for s in headings if s[0].isdigit() or "." in s.split()[0]}
         self.assertEqual(len([ref for ref in refs if not ref.startswith("S")]), 349)
         self.assertEqual({ref for ref in refs if ref.startswith("S")},
-                         {f"S{scale}.{i}" for scale in (1, 2) for i in range(1, 13)})
+                         {f"S{scale}.{i}" for scale in (1, 2, 3) for i in range(1, 13)})
         self.assertEqual(set(str(i) for i in range(1, 53)), {r for r in refs if r.isdecimal()})
         for ref, line in refs.items():
             self.assertEqual(rule_text(ref).splitlines()[0], line)
