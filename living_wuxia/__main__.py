@@ -6,10 +6,12 @@ from pathlib import Path
 
 from .census import Census, Change
 from .chronicle import Chronicle
+from .empty_oar import empty_oar
 from .examples import reed_sky
 from .geography import Claim, Environment
 from .kiln import kiln_yard
 from .routes import Passage
+from .summer import little_summer
 from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
 
@@ -140,6 +142,61 @@ def census_demo() -> Chronicle:
     return session
 
 
+def summer_demo() -> Chronicle:
+    c = little_summer()
+    print("The Little Summer · sixth evening · 18:00")
+    if not c.services.quote("floor").possible:
+        print("A brush rattles in the flue. Everyone upstairs is still wearing a coat.")
+    if not c.services.quote("display").possible:
+        arrival = c.atlas.plan("summer", "shop", actor="guest")
+        display = c.calendar.next("clasps")
+        wait = display.start - c.reading("coast")
+        c.calendar.remember("guest", "clasps", display.start, source="Nan",
+                            note="Diao usually shows his clasps here.")
+        c.atlas.report("guest", "to-shop", "Nan")
+        c.tell("guest", "message", "Nan", "You can leave a word with me.")
+        print("Nan lifts a ball of thread off the only empty chair.")
+        print("“Diao? You can leave a word with me. His shop is",
+              arrival.arrival - arrival.start, "minutes along the quay.”")
+        print("The next display is due in", wait / 60, "hours.")
+    return c
+
+
+def painting_demo() -> Chronicle:
+    c = little_summer()
+    c.folds.start("paper", "summer", "The winter fish market", ("nan", "guest", "reader"),
+                  teller="father", paper="The back of a parcel wrapper", ink="Pine soot")
+    c.folds.draw("paper", "nan", "An enormous fish towing the auction bell",
+                 ("a thin black hook", "a wet line tapering to the right"))
+    sheet = c.folds.view("paper")
+    print(sheet.subject, "·", sheet.paper, "·", sheet.ink)
+    print("Nan presses the fold flat with her thumbnail. Two marks cross it.")
+    print("You see", " and ".join(sheet.ends) + ".")
+    print("“What do you see in those?”")
+    return c
+
+
+def beans_demo() -> Chronicle:
+    c = little_summer()
+    c.games.start_beans("cups", "guest", "father")
+    board = c.games.choose("cups", "father", "market", 2)
+    print("Boat, Market, Rain · Round", board.rounds + 1)
+    print("Old Luo sets his cup down and takes both hands away.")
+    print("You have", board.unused[0], "beans. Hide one or two and choose a sign.")
+    print("Boat carries market away. Market sells shelter from rain. Rain fills boat.")
+    return c
+
+
+def oar_demo() -> Chronicle:
+    c = empty_oar()
+    print("Willowwake · the first ferry · 06:00")
+    print(c.known("guest", "bank")[0].statement)
+    print("Mei offers the end of a wet rope. “Which of you is going for the oil?”")
+    print("Across the landing, four bowls of noodles cost", c.services.quote("noodles", 4).total,
+          "coppers.")
+    return c
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
@@ -148,10 +205,16 @@ def main() -> None:
     demos = {"kiln": kiln_demo, "valleys": valleys_demo, "census": census_demo}
     examples.add_argument("--people", choices=demos, nargs="?", const="kiln",
                           help="inspect a Phase III example (defaults to the kiln yard)")
+    scenes = {"summer": summer_demo, "painting": painting_demo, "beans": beans_demo,
+              "oar": oar_demo}
+    examples.add_argument("--culture", choices=scenes, nargs="?", const="summer",
+                          help="open a Phase IV scene (defaults to the Little Summer)")
     parser.add_argument("--save", type=Path,
                         help="write a new private example journal, never overwrite one")
     args = parser.parse_args()
     demo = geography_demo if args.geography else demos.get(args.people, clock_demo)
+    if args.culture:
+        demo = scenes[args.culture]
     session = demo()
     if args.save:
         try:
