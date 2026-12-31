@@ -197,6 +197,7 @@ class Institutions:
                 entry = replace(old, until=self._session.now, ended_by=by, cause=reason,
                                 surviving=_distinct(surviving))
                 history[i] = entry
+                self._session.organisations._departure(key, person)
                 self._log("leave", key, person, role, by, reason, entry.surviving)
                 return entry
         raise ValueError("no current role to end")

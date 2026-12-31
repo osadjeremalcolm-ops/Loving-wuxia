@@ -1,0 +1,597 @@
+SCALE REFERENCE VIII — SECTS, CLANS, ORGANISATIONS, ARMIES AND INSTITUTIONAL POWER
+
+S8.1  Distribution of cultivators between organisations
+
+On the first day of the spring muster, a young woman brings four letters to the ferry. One entitles her to a bed in the upper hall of a sword school. One orders her to report for duty at the river wall. One asks her to represent her mother's branch of the family at a wedding. The fourth, from a boy learning his characters, asks her to come home before the peaches are gone.
+
+The ferryman can take her to any one of three landings. He waits for her to tell him which.
+
+Begin with the people. Establish what each association asks of them, what it can give in return and what they have already undertaken to do. One institution might shape a person's entire understanding of the world. Another might matter chiefly on the three nights each year when the watch comes round. Let relationships persist across changes in occupation, service, name, residence and cultivation. A teacher who expelled a child may still be the first person the family calls when the child's old injury returns.
+
+Use S4 for the population at a place and S5 for the distribution of cultivation among its residents. When a comparison requires one primary affiliation per cultivator, the following is a useful mixed society. Include everyone with a lasting attainment at Body Tempering or above once. Count a person under their present primary connection. Give uncertain cases a source, date and reason to revisit the answer.
+
+Primary affiliation                                               Share of cultivators
+Cultivation and martial sects                                            10%
+Cultivation clans and ancient families                                   15%
+Governments, courts and military institutions                             8%
+Academies, religious institutions and independent schools                12%
+Merchant organisations, guilds and professional associations             15%
+Independent cultivators and ordinary households                          40%
+Total                                                                   100%
+
+These shares can vary greatly. An old crossing where teachers rent rooms by the week can support thousands of independent practitioners. A temple city might teach most of its children within a religious institution. A frontier dynasty might have placed the keepers of every spring on the state payroll. Use local evidence first. For small populations retain whole people. When two shares have the same claim on the final place, decide who actually lives there.
+
+The first line covers cultivation and martial sects together. S8.3 asks a narrower worldwide question about the independent cultivation sects of the present era. Its estimate is 7.8% of cultivators. Keep the broad social comparison, the worldwide model and the local survey distinct. A kingdom where the cultivation sects alone account for a tenth of practitioners can live quite comfortably beside a kingdom whose monasteries have kept them out.
+
+Keep all other ties. The woman on the ferry may be a soldier for the kingdom's demographic reckoning, an inner disciple on a sect's teaching roll, a recognised daughter on a family genealogy and a mother at home. She needs a single place on the boat. When her school and the river watch both offer her services to the magistrate, find out whether anyone has spoken to her.
+
+S8.2  Cultivation sect hierarchy
+
+Use the ten standings of §19 and XI.4. Ask who recognises the standing, which field they evaluated, what they observed and how long ago. A school may be pre-eminent at curing damage to a World Core and have little ability to defend an inland estate. Another may have an ancient court of appeal, a great deal of land and very few people who can still read its oldest art.
+
+For direct membership include the seat and all its actual branches. Include practitioners and other members who serve the institution directly. Distinguish the families of staff, occasional labourers, customers, tenants, tribute payers, visitors, independent allies and governments under protection. A porter who has kept an archive dry through forty floods may hold a full post. A royal patron who owns the roof might have no right to go inside.
+
+Standing           Typical direct membership       Strongest established experts
+Mortal Sect           10 to 300                     Ordinary martial masters to Qi Gathering
+Minor Sect           100 to 1,000                   Meridian Opening to Foundation Establishment
+Major Sect           500 to 10,000                  Foundation Establishment to Inner World Formation
+Great Sect         5,000 to 100,000                 Inner World Formation to World Core Formation
+Peak Sect         30,000 to 500,000                 World Core Formation to Law Formation
+Ancient Sect      20,000 to 2 million               World Spirit Awakening to Domain Formation
+Sacred Sect      100,000 to 5 million               Law Formation to World Manifestation
+Saint Sect       250,000 to 20 million              World Manifestation to Lesser World
+Immortal Sect          1 million to 100 million+    Heavenly Domain to World Lord
+Transcendent Sect      Establish individually       World Lord or higher, or exceptional equivalent capabilities
+
+The ranges overlap. A Great Sect that has lost half its houses might still have the teachers, methods, friends and resources needed to restore them. A new association might acquire fifty thousand members before their first joint undertaking. Test an expert's connection to the organisation. A guest at a banquet, an ancestor whose place of burial has been lost and a master on actual winter duty are three very different answers to the question of who will come when the bell sounds.
+
+Compare the ordinary geographical reach of a claim separately.
+
+Mortal Sect          A village, a town or an individual city district.
+Minor Sect           Several towns, counties or local territories.
+Major Sect           Several cities or a province.
+Great Sect           Multiple provinces or a kingdom.
+Peak Sect            Several kingdoms or an imperial region.
+Ancient Sect         Multiple empires and extensive historical territories.
+Sacred Sect          Major continental regions.
+Saint Sect           Continental or intercontinental influence.
+Immortal Sect        Multiple continents and connections to independent worlds.
+Transcendent Sect    Multiple worlds or cosmological networks.
+
+Choose something definite that travels that far. It may be a student's right to shelter, the weight of an arbitration, a marriage prohibition, the recognition of an examination, a demand for troops, a recipe for treating poison or the ability to close a road. Give the privilege a carrier and a cost. A jade token may be recognised everywhere a dynasty once ruled. The bearer of the token might still have to spend the night outside the gate while a new abbot decides whether the old oath binds him.
+
+When the player asks what the local sect can do, begin at the nearest branch. Who is there this evening? What can they do under their own authority? What requires a message to the seat? For a serious disagreement give both sides an account of the precedent and a way to challenge it.
+
+S8.3  How many cultivation sects should exist?
+
+For the Reed Sky in the Present of Many Dawns, count independent cultivation sects by the location of their headquarters. The figures describe an enormous world with about 120 trillion cultivators. Give an itinerant organisation one agreed place in the estimate if it has a recognised home. A circuit of thirty branch halls belonging to the same sect contributes thirty local presences and one parent institution.
+
+Standing             Independent sects       Mean direct members        Combined direct members
+Mortal                  60,000,000,000                       80              4,800,000,000,000
+Minor                   12,000,000,000                      400              4,800,000,000,000
+Major                    1,200,000,000                    3,000              3,600,000,000,000
+Great                      120,000,000                   15,000              1,800,000,000,000
+Peak                         4,000,000                  100,000                400,000,000,000
+Ancient                        120,000                  350,000                 42,000,000,000
+Sacred                           7,200                1,000,000                  7,200,000,000
+Saint                              360                3,000,000                  1,080,000,000
+Immortal                            12               20,000,000                    240,000,000
+Transcendent                         0               Establish individually
+Total                   73,324,127,572                                      15,450,520,000,000
+
+Use about 73.32 billion independent sects and 15.45 trillion direct members in ordinary comparisons. About 9.36 trillion cultivators have one of these sects as their primary affiliation, or 7.8% of all cultivators. The direct rolls include noncultivating personnel. Secondary appointments can appear on an institutional register even where the person is counted at home under a different primary tie. Count a primary affiliation once. A direct roll alone cannot settle the number of unique residents of all the countries served.
+
+No Transcendent Sect has its permanent headquarters here in the opening model. A delegation, a disciple in exile, an ancient undertaking, a disputed inscription or the consequences of a distant quarrel may still reach the Reed Sky. Give any extraordinary presence a history and a means of contact.
+
+Treat the arithmetic as an estimate with visible assumptions. The presence of twelve Immortal Sects across a million Earth surfaces leaves whole civilisations whose people have never seen a letter personally sealed by one. A practitioner can spend a long life becoming an excellent teacher in a small school. An outsider who dismisses the teacher on account of the sign over the door may be very surprised by the quality of the first exchange.
+
+For a regional estimate, use the local number of cultivators, choose a comparable distribution and apply each tier's share of the reference population. Keep fractional expectations until there is reason to establish actual institutions. A region with a tiny expectation of one Sacred Sect may be the place where the only such sect in a dozen countries was founded. If one is established, account for its household, market, movements and the reaction of its neighbours.
+
+S8.4  Internal structure of cultivation sects
+
+A little school can be run by a widow, two senior pupils and a cook with a remarkable memory. A great school can spend half a year deciding which branch pays to replace one copper bell. Start with the work. Who takes pupils? Who can stop a dangerous lesson? Who distributes the annual stipend, settles disputes, holds the seal during an absence and knows where the spare key is kept?
+
+Use the following disciple relationships where appropriate. Establish local forms of address and the work that makes a title meaningful.
+
+Trial disciple. Receives a limited opportunity to live or practise with the school. Establish terms, duration if any and what an honest refusal costs.
+
+Service disciple. Works in a yard, kitchen, store, escort crew or other service while learning. Identify the teaching promised in exchange and the person responsible for providing it. Let a service disciple become an exceptional specialist.
+
+Outer disciple. Has regular access to the common teaching, living arrangements and duties of the outer court. A travelling pupil may keep a place at a distant branch.
+
+Inner disciple. Is entrusted with closer instruction, a more demanding service or restricted parts of a tradition. Determine what has changed in the pupil's daily life. The first sign may be a new duty roster.
+
+Elite disciple. Has distinguished themselves in a field valued by the school. Other disciples can dispute the judgement. An elite healer and an elite swordsman may have nothing to teach one another about a particular sword cut.
+
+Core disciple. Carries work the sect intends to preserve. Give the disciple access to the means of learning it and a reason for the school to care about its fate.
+
+Direct disciple. Is personally taught by a particular master. Establish the meeting that began the relationship, who witnessed it and how the pair stay in touch when separated.
+
+Legacy disciple. Has been selected to receive or preserve a particular inheritance. Find out what remains of it, who can release it and which obligations accompany it.
+
+Personal successor. May succeed to a teacher's practice, clinic, commission, debts or private responsibilities. A teacher can have good reasons for choosing different successors in different matters.
+
+Holy Son or Holy Daughter. Represents a school, covenant or sacred practice in public. Decide how the selection was made and whether the person can refuse to perform the next rite.
+
+Sect heir. Has a recognised claim to future leadership. Establish the terms of succession, rival interpretations, living officeholders and whose consent is still needed.
+
+Use the following offices independently of the pupil relationships.
+
+An assistant instructor may correct an exercise or supervise a practice pair. An instructor takes responsibility for a part of the teaching. A deacon carries out a delegated duty. A hall steward keeps the means of doing it in good order. A hall master decides how the hall will use its people and resources within the charter.
+
+An elder can have a voice in policy, custody of a technique or responsibility for a branch. A peak master may govern a mountain household with its own halls. A grand elder may hear appeals or preserve continuity through a disputed succession. A guardian keeps a particular trust and may have authority to refuse even the sect master access to it.
+
+A vice sect master acts within the powers actually delegated. The sect master holds the current office of leadership. A supreme elder may retain exceptional duties after retiring from ordinary government. An ancestor can be a living senior, an embodied spirit, a sleeping cultivator or a person whose instructions survive in a will. A founding ancestor has a particular place in the school's history. Find out which of these people can still act and which decisions the charter allows them to make.
+
+A direct disciple can remain in the outer court. An instructor can be a student of another art. A deacon might direct a team of elders during an evacuation. Keep a person's principal place on the roll and every additional duty that matters. When a pupil advances to an exclusive post, confirm the appointment, settle the earlier berth and preserve any continuing promises. A promotion can change the lessons someone receives without changing their cultivation by a single step.
+
+S8.5  The Returning Tide Sect
+
+Place one Great Sect in the estuary kingdom of S8.17. Its branches keep the storm ferries running. Its songs teach children the order in which to loosen the ropes when the water rises. On the inland road the same melodies are used for weddings. A visitor who knows the songs may still have to learn which rope is which.
+
+Use these principal assignments for the opening direct roll.
+
+Outer disciples                                      9,000
+Inner disciples                                      1,800
+Core disciples                                         300
+Instructors and teaching specialists                   500
+Cultivating officers, wardens and specialists           300
+Elders                                                  90
+Grand elders                                             9
+Sect master                                              1
+Cultivating members                                 12,000
+Other direct personnel                               3,000
+Total direct membership                             15,000
+
+The other three thousand include ordinary crew, stewards, carpenters, cooks, pilots, scribes and workers in the salt estates. Give them their own knowledge, interests, seniority and chances to learn. Count direct disciples, legacy disciples, hall masters and other overlapping positions among the people already present. To bring a previously unnamed instructor into play, take one instructor out of the appropriate group and give that person a name. Do the same with a porter who becomes a travelling companion or an elder whom the player seeks out.
+
+Use a second view of the same twelve thousand cultivating members for their highest currently retained realm.
+
+Body Tempering                                       5,700
+Meridian Opening                                     3,800
+Qi Gathering                                         2,125
+Foundation Establishment                               300
+Inner Seed                                              60
+Inner World Formation                                   12
+Inner World Expansion                                    3
+Total cultivating members                           12,000
+
+There is no resident World Core Formation practitioner. At least fifteen members have reached the point at which an Inner World is possible, including the three at Expansion. Settle the state of each relevant interior under S7. The presence of a world inside a teacher tells the pupil little about whether they can use it. A training shore might belong to the teacher's grandmother, whose heir has been trying to recover it for twenty years.
+
+A representative year of recruitment and progression might look like this.
+
+Applications                                    15,000 to 40,000
+New outer disciples                              1,500
+Promotions into the inner sect                     180
+Promotions into core positions                      15
+New personal disciples of senior masters             5 to 30
+Exceptional legacy selections                         0 to 3
+
+If the rolls remain steady, divide the size of a court by its annual intake to get an approximate mean stay. This gives six years in the outer court, ten in the inner and twenty in the core. The intake represents many different careers. Some disciples leave to open shops, marry, return home, serve as officers or accept appointments in other halls. Others spend decades at a school they love. An elder might choose a pupil at the entrance examination. A master sent to the border might have to delay taking another student for a year.
+
+For an ordinary year with steady numbers, 1,500 outer places have to come free if 1,500 new pupils are to enter. If 180 people go straight to the inner court, account for the other 1,320 vacancies. They might include transfers into paid service, departures at the end of a contract and a class whose graduates will crew the spring ferries. Do the same with the 180 places in the inner court. Fifteen transfers to the core leave another 165 places to explain. Check which people remain members. Keep the distinction between a departure from a court and a departure from the sect.
+
+This year's night boat offers an exception. The ordinary complement of 1,800 inner pupils is full. The captains can provide 1,801 beds and 1,810 meals. They have authorised one extra inner seat. Instructor Dai is the only pilot available to teach it. The carpenter has fitted the last practice skiff with a second sweep. Dai can take one pupil between half past six and eight in the evening.
+
+Lin and An have both made a blind landing and secured the third post by touch. An has accepted a conditional offer. The captains have given Lin first refusal. The post comes with the lower night watch through flood season. Lin's family runs the dawn ferry.
+
+Play at the jetty. Dai sits at one sweep. An steps back a pace and asks Lin whether they will teach her how to hear the third post if they take the place. Give Lin time to answer. The student could ask for an exchange of watches, speak to the family, offer to teach An privately, propose a different boat, withdraw or ask why the captains chose them. Respect An's own reasons for coming here. Her agreement to take the place gives her a real claim to consideration.
+
+If the skiff is recalled before the appointment, check the teaching capacity again. If it is lost after the appointment, the school owes a pupil a lesson it can no longer provide. A qualification earned in fog remains a qualification. A new place, an old promise and a friendship can all survive the loss of a boat.
+
+S8.6  Sect facilities, industries and territory
+
+When creating the seat of a sect, follow one day's work from the place where the newest pupil wakes to the place where the last lamp goes out. Give the most important facilities a location, a keeper, something they consume, a schedule if it matters and an account of who can use them.
+
+For cultivation and education consider teaching halls, martial grounds, libraries, scripture pavilions, meditation chambers, practice caves, testing towers, lecture courts, examination grounds and places for supervised breakthroughs. Identify which work needs solitude, which needs witnesses and which can be taught to a whole square of pupils at once. Let an old courtyard remain in use because its floor gives exactly the right warning before a student loses their footing.
+
+For production and the professions consider medicine gardens, grain land, grazing, beast yards, mines, spirit veins, workshops, furnaces, forges, pill halls, kitchens, shipyards, paper mills and auction houses. Follow one dependency into the country around the sect. A master who promises a hundred new flying swords might have forgotten that the charcoal burners owe the provincial hospital the first half of their summer production.
+
+For administration and society consider branch offices, reception courts, guest houses, treasury vaults, contribution halls, assignment boards, residences, markets, infirmaries, nurseries, schools for dependants, ancestral halls, prisons and burial grounds. Determine which people live within the gates, which come to work each morning and who can still reach the infirmary after the gates have closed.
+
+For supernatural infrastructure consider defensive arrays, transport gates, spirit gathering formations, sealed inheritances, sacred peaks, secret realms, beast habitats, weather works and collectively supported interiors. Establish the actual route, keeper, source, access and maintenance. A hundred sealed chambers can be useless to a pupil who needs a teacher with a living hand.
+
+For a landholding sect compare the area of its seat and central estates with the wider territory under its own administration. Use square kilometres of surface.
+
+Standing       Headquarters and central estates       Wider directly administered territory
+Mortal                  0.001 to 1                     Individual properties and local grounds
+Minor                   0.1 to 20                      10 to 1,000
+Major                   5 to 500                       500 to 50,000
+Great                   100 to 5,000                   10,000 to 1 million
+Peak                    1,000 to 100,000               100,000 to 20 million
+Ancient                 10,000 to 1 million            1 million to 100 million
+Sacred                  100,000 to 10 million          10 million to 1 billion
+Saint                   1 million to 100 million       100 million to 10 billion
+Immortal                Multiple immense territories   Continental and interworld territories
+Transcendent            Establish individually         Potentially numerous independent worlds
+
+Ask whether the wider survey includes the central estates before adding any figures. Where several institutions lay claim to the same field, record the field once and the claims separately. A kingdom can collect taxes from a valley where a sect maintains both the road and the water supply. A travelling lineage, a merchant sect or a secretive brotherhood can command extraordinary respect with very little permanent ground.
+
+Check the living calendar when two promises compete for a facility. A single furnace booked for an initiation cannot take a second commission through the same hours. A single teacher who has agreed to serve at the river wall cannot simultaneously instruct a second class at the opposite end of town. An idle room might allow the court to solve one shortage. It will still need a qualified person who can get there.
+
+S8.7  Martial schools, Jianghu and Murim
+
+Take a visitor to a martial school just before first light. A drowsy child is laying out wooden swords. The courtyard has room for twenty people. Seventy pupils have paid for the season. Who else teaches, where do the older students go and what happens to the beginners when rain drives everyone under the eaves?
+
+Use these comparisons for the people taking part in the teaching or belonging to the association. Establish whether the local roll counts people attending this season, those entitled to return, or whole schools represented by delegates. Follow V.1 and V.2 for the customs that make a group of separate schools into a society.
+
+Private martial household          3 to 30
+Neighbourhood martial school       10 to 100
+Established martial hall           50 to 500
+Great martial school               500 to 5,000
+Regional martial lineage           1,000 to 30,000
+Major martial association          10,000 to 500,000
+National martial alliance          100,000 to 5 million
+Imperial martial confederation     1 million to 50 million
+International martial society      Millions of affiliated practitioners
+
+An alliance generally includes members of existing schools, clans and independent organisations. A swordswoman can belong to her household school, carry the name of a regional lineage and vote at the assembly of a national alliance. If she volunteers for three escort parties leaving on the same morning, find out which employer is going to be disappointed.
+
+Ask what travels across the society. A prohibition upon duelling at a funeral may be observed from one end of the country to the other. The same council might have to send its own students round with bowls to raise the fare for a single injured guest. A teacher could spend a whole career perfecting an art without meeting anyone who can gather qi. Give that teacher pupils worth meeting and a reputation among people who know what to look for.
+
+When the Association of Seven Poles visits the courtyard, the laundry workers offer to hang a great awning above the yard in exchange for a lesson. The oldest pupil objects. Her teacher once made her spend a month finding dry footing in the rain. The laundress smiles and offers to bring her wettest sheet.
+
+Leave the dispute open. A student who can keep the sheet overhead through a whole bout may have invented an exercise worth taking to the next town. Find out whom the visitors credit when they teach it there.
+
+S8.8  Cultivation academies
+
+Count students enrolled across the institution. Distinguish a student spending a year at a second campus, a visiting scholar attending a public demonstration, an assistant who also takes advanced lessons and a graduate who returns for the annual examinations. Decide what the academy promises each one.
+
+Local academy                      50 to 500 students
+Municipal academy                  500 to 5,000
+Regional academy                   2,000 to 20,000
+Provincial academy                 10,000 to 100,000
+Royal academy                      50,000 to 500,000
+Imperial academy                   100,000 to 2 million
+Great cultivation academy          500,000 to 10 million
+Continental academy                1 million to 50 million
+Interworld academy                 Establish individually
+
+A large academy can operate through multiple campuses, affiliated colleges, territories under its own administration and internal dimensions. A great name on a traveller's letter might entitle its bearer to sit an examination at hundreds of places. Find the nearest place where someone actually teaches the art they came to learn. Establish whether the two colleges accept each other's seals, who can open the practice chamber and how the traveller will live until the teacher returns.
+
+At the College of the Long Shadow a master reads the movement of a student's qi in the shadow cast by a falling leaf. The tree sheds leaves for nine mornings each year. Three hundred students want the master's judgement. She can give twelve careful readings a morning. With all nine mornings clear she can see 108 students. If the college reserves two mornings for returning patients, 84 places remain for first readings. Settle any overlap among the applicants before sending out the letters.
+
+The master's former assistant can read a shadow cast by a paper leaf. He offers lessons on market days above a dumpling shop. One of his students has just won the college's spring contest. Another has paid for six readings and received six different answers. A player might seek a place under the tree, visit the shop, offer to test a new material or ask what the students themselves noticed.
+
+Use XI.5 for entry and XI.6 for the actual teaching relationship. A shortage of one kind of instruction can lead to rival methods, friendships, patronage, complaints, an honest apprenticeship or a profitable fraud. Keep the ordinary lessons running while the matter is argued.
+
+S8.9  Clans, noble houses and ancient cultivation families
+
+Choose whose recognition the count describes. A name entered in an ancestral hall can carry the right to seek shelter, an obligation to mourn or a share in an orchard. The holder of that name may live a sea away and have no idea which cousin keeps the keys. These figures concern recognised members across the branches included in the count.
+
+Ordinary household                 2 to 20
+Extended household                 10 to 100
+Small clan                         50 to 500
+Established local clan             500 to 5,000
+Major regional clan                5,000 to 100,000
+Great cultivation clan             50,000 to 1 million
+Noble house with extensive branches  100,000 to 5 million
+Royal cultivation family           100,000 to 10 million
+Ancient cultivation clan           1 million to 100 million
+Imperial bloodline network         10 million to 1 billion
+Sacred ancestral lineage           100 million to 10 billion
+Primordial lineage                 Potentially billions or trillions of scattered descendants
+
+An ancient clan might recognise ten million members in the following arrangement. Count each member under one heading for this particular reckoning.
+
+Principal ancestral household            2,000
+Senior branches                         48,000
+Established branches                   450,000
+Junior and distant branches          2,500,000
+Peripheral descendants               7,000,000
+Total recognised members            10,000,000
+
+The principal household has one member in every five thousand. A council drawn entirely from that household may know the condition of the ancestral tombs to the last loose tile and be several wars behind the news from a distant branch. Decide who gets a hearing. Which branch paid for the new roof? Who still sends a child to study the old language? Does anyone in the hall know why the eastern families have begun sending one empty coffin every spring?
+
+Keep separate accounts of recognised kin, people carrying a particular inheritance, those trained to use it, households living on the estate, employees, sworn retainers, marriage partners and political clients. Establish the local place of adoption, fosterage, marriage residence and descent through each parent. Some branches will dispute the rules. A shared ancestor gives the GM a reason to investigate a connection. Use the actual inheritance and awakening history when a character attempts a bloodline art.
+
+For a succession, follow XI.12 and XI.13 down to the household where something will change hands. A cousin who comes to claim a war banner finds it has been cut into swaddling cloths. One of the children wrapped in it can hear a horn blowing across the sea. The oldest soldier in the house asks which way the child turns when the sound begins.
+
+S8.10  Merchant associations and professional organisations
+
+Start with the work people are paid to do. The following bands describe direct personnel. Establish separately the partners who own shares, households supplying the business, independent contractors, customers, borrowers and people entitled to use its warehouses under an agreement.
+
+Family business                        2 to 30
+Established merchant house             20 to 300
+Local trading company                  100 to 2,000
+City merchant association              1,000 to 20,000
+Regional trading company               5,000 to 100,000
+National merchant conglomerate         50,000 to 1 million
+Imperial trading organisation          500,000 to 10 million
+Continental merchant network           5 million to 100 million
+Intercontinental commercial alliance   50 million to 1 billion and possibly more
+Interworld merchant organisation       Establish individually
+
+Walk one order through the business. A widow orders a travelling case for her husband's sword. The city office accepts her deposit. A distant workshop has the right timber. A boat carrying that timber is overdue. The widow wants the case before the funeral. Who can substitute a local wood, who can approve a different price and who knows that the blade grows a finger's breadth longer whenever someone speaks its owner's name?
+
+Professional associations can grow around alchemy, medicine, blacksmithing, artefact forging, formations, inscriptions, beast taming, agriculture, culinary cultivation, architecture, mining, textiles, manuscripts, navigation, spatial transportation, intelligence, appraisal, auctions, entertainment and the performing arts. Allow local combinations. A guild of theatre carpenters may train the best makers of folding bridges in the country. Its oldest requirement for admission is that a candidate change the scene from a mountain to a river before the singer finishes her lament.
+
+Choose an actual benefit of membership, a standard the members undertake to uphold and something they can lose. A guild might guarantee repairs, pay for an apprentice's mistakes or obtain scarce materials by sharing the cost of a dangerous journey. Establish who inspects a finished piece and whose customers accept that inspection. Let independent practitioners win trust through their own work. One could teach the guild a technique, challenge its monopoly or quietly make a living repairing the work of its most celebrated master.
+
+Use XII for prices, debts, workmanship and the time a workshop actually needs. A branch holding an order today may still be waiting for last year's payment from the capital. Give its manager a reason to care which customer walks in next.
+
+S8.11  Underworld and intelligence organisations
+
+Ask what makes someone a member and who could possibly know how many there are. A magistrate counts names in old warrants. A sworn sister counts people she would trust with her child. The treasurer counts shares of last winter's take. Keep the source and date of each account.
+
+Small criminal group                   3 to 30
+Local gang                             20 to 200
+Bandit stronghold                      50 to 1,000
+Established criminal association        200 to 5,000
+City underworld organisation            1,000 to 20,000
+Regional criminal syndicate             5,000 to 100,000
+Major assassin organisation             100 to 10,000 active specialists
+National intelligence organisation      10,000 to 500,000 personnel
+Imperial shadow organisation            50,000 to 2 million personnel
+Continental information network         Millions of personnel and associates
+
+Count practising assassins, sworn agents, ordinary employees and occasional contacts separately. A supernatural lineage may be much smaller. Give a feared specialist a means of recognising the intended person, a limit to what their art can accomplish and a reason to accept or refuse a commission. An old reputation can outlive everyone who earned it.
+
+Return to the Brothers of Loose Straw in V.2. A carter says she saw a man with a golden hand step off the ferry. A petition writer remembers a goldsmith buying a glove for one hand. By evening the stable boys are arguing over which prince has come to White Ox Landing. Captain Pei Fen would dearly like to know whether the passenger took the road towards the capital.
+
+Keep the carter's sighting, the writer's recollection, the boys' guesses and the captain's question distinct. Follow the evidence available to the listener. A school that bought the story twice may have paid for two accounts of the same remark. An investigator with a true answer can choose to keep quiet. A witness who came to sell a rumour might be the only person who noticed that the ferry returned with an extra oar.
+
+Under XIV.9 give news a journey, a cost, someone to interpret it and a moment at which it could still change a decision. Allow people to have friends outside their work. A member of a criminal association might know every regular at a noodle stall because she has eaten there with her father every week for twenty years.
+
+S8.12  Government military and army sizes
+
+At sowing time the magistrate can find six hundred names on the reserve roll and scarcely a soul at the practice ground. Come back after the harvest. The old fields below the wall will be full of people arguing over who kept the banners last winter.
+
+Start with the usual residents of the territory supporting the force. For a broad peacetime comparison allow 0.3% to 1% of that population in standing service and an additional 1% to 3% in trained reserve. The two groups are distinct. Use the following alternatives where the circumstances of a particular country suggest a closer comparison.
+
+Political circumstances              Peacetime standing forces    Additional trained reserves
+Peaceful commercial state            0.1% to 0.3%                 0.5% to 1%
+Stable agricultural state            0.3% to 0.7%                 1% to 2%
+Expansionist state                   0.7% to 1.5%                 2% to 4%
+Militarised empire                   1% to 3%                     3% to 7%
+Frontier under persistent threat     2% to 5%                     5% to 15%
+
+Decide what makes that level of service possible. A commercial republic may pay foreign escorts to defend its river traffic. A frontier settlement might teach every household to raise a ward and keep a month's grain under the common hall. An empire can support its capital guard through levies on a dozen far provinces. Follow the grain and money back to the people paying. Count a provincial contingent once when the imperial court includes it in a grand review.
+
+For comparison, take a standing force of one person in two hundred and a further three in two hundred in trained reserve.
+
+Usual residents       Standing at 0.5%      Trained reserves at 1.5%
+        100,000                   500                        1,500
+      1 million                 5,000                       15,000
+     10 million                50,000                      150,000
+     30 million               150,000                      450,000
+    100 million               500,000                  1.5 million
+      1 billion             5 million                   15 million
+     10 billion            50 million                  150 million
+    100 billion           500 million                  1.5 billion
+     1 trillion             5 billion                   15 billion
+
+A force of five billion could be spread across seas and territories whose governors have never heard one another's names. Determine what portion guards the frontier, serves aboard ships, maintains roads and arsenals, protects the court or is already committed to a campaign. Leave room for absence, vacancies, recovery and disagreement over orders. At a small settlement, follow the actual individuals. A fraction left over from applying a rate to a hamlet might suggest a patrol shared with the next village.
+
+Extraordinary war can draw much higher temporary levies. Establish which workshops close, whose fields stand idle, where replacements will learn their duties and what the government has offered to those who come home. A village that sent away its last reader of the river gauges may lose the autumn crop without ever seeing an enemy. Use XIV.11 for the actual muster, XIV.17 for competing orders and XIV.18 for the reckoning after the war.
+
+S8.13  Cultivators within conventional armies
+
+Take the kingdom of thirty million above. Its standing force has 150,000 serving personnel. An illustrative roll grouped by each person's highest currently attained cultivation realm reads as follows.
+
+Conventional personnel              120,000
+Body Tempering                        22,000
+Meridian Opening                       6,000
+Qi Gathering                           1,700
+Foundation Establishment                 270
+Inner Seed                                27
+Inner World Formation                      3
+Total                                 150,000
+
+The 30,000 cultivators are one fifth of the standing force. Keep them within the kingdom's population of cultivators wherever they are usual residents. The trained reserves need their own reckoning. A military school that recruits widely can concentrate practitioners in service. A neighbouring court might leave the same work to a treaty with a large sect. A conventional officer can teach the best martial school in the province and still belong in the first line of this roll.
+
+For a question about capability, count everyone at or above the required achievement once. There are 300 people at Foundation Establishment or higher here. If a working calls for twelve such people, the whole army could supply at most twenty-five disjoint groups on the strength of these numbers alone. Now ask who knows the working, who can come, how many can sustain it and what else the court would have to leave unguarded. The number may fall to zero.
+
+Take the three practitioners at Inner World Formation. The first tends a refuge where injured messengers can survive a journey through winter. The second can bring a sheet of river ice into the heat of summer. The third has learnt to grow silk that remembers every knot ever tied in it. Give each a posting, interests of their own, a relationship with the officer asking for help and a limit to what the present state of their world allows. A court which promises three miracles to each of its generals may find itself short of miracles by noon.
+
+S8.14  Individual cultivators versus armies
+
+Use the following as a guide to the kinds of military questions a trained practitioner could influence. Consult S6 for the actual feat, distance, time, perception, expenditure and defence. Look for an answer the other side can genuinely bring to bear. Preserve overwhelming differences in capability where they exist. Never assign an individual a fixed equivalent in soldiers.
+
+ 1  Body Tempering              Exceptional conventional combatant.
+ 2  Meridian Opening            Elite martial combatant.
+ 3  Qi Gathering                Specialist capable of influencing a significant engagement.
+ 4  Foundation Establishment    A threat to organised formations.
+ 5  Inner Seed                  Strategic importance against fortifications.
+ 6  Inner World Formation       National importance in substantial engagements.
+ 7  Inner World Expansion       Can change the course of a campaign.
+ 8  World Core Formation        Can decide the survival of kingdoms.
+ 9  World Spirit Awakening      A potential international deterrent.
+10  Law Formation               Can define the military position of a civilisation.
+11  Domain Formation            Extraordinary influence over the conditions of warfare.
+12  World Manifestation         Continental military significance.
+13  Heavenly Domain             Can influence entire geographical and political regions.
+14  Lesser World                Potential interworld significance.
+15  Greater World               Can threaten an independent world.
+16  World Lord                  World-level authority and defence within the relevant jurisdiction.
+17  Dao Lord and beyond         Cosmological significance. Establish the particular principle and its reach.
+
+An army ordered to cross a valley may turn back at the sight of a single figure seated on a bridge. Establish how the commander recognised that person. What does the commander believe happened to the last army that tried to cross? What has the seated figure actually come to do? The commander might send forward a trusted relative to ask. The answer may be heard at the head of the column long before the rearmost companies learn why they stopped.
+
+Collective cultivation formations can let practitioners undertake work that none could sustain alone. Use the following scales to place a known tradition in its setting.
+
+Small cooperative formation        3 to 12 practitioners for reinforcement or a specialised technique.
+Martial formation                  10 to 50 for coordinated defence or concentrated attack.
+Established spiritual formation    50 to 500 for the protection of an estate.
+Great battle formation             500 to 5,000 for effects across a battlefield.
+City protection                    Hundreds to tens of thousands with supporting infrastructure.
+National spiritual network         Thousands to millions of participants.
+Continental grand formation        Numerous institutions sustaining a common undertaking.
+World protection                   Multiple extraordinary powers acting together.
+
+Establish what connects the participants, where they must be, who maintains the pattern and what each station contributes. A city maintained by a thousand ward keepers may depend at dawn on the three people who know how to turn the eastern mirror. Check the period for which each practitioner has agreed to serve, their current condition, the promised relief, access to the necessary function and the cost their body can actually release. Keep those three names within the total. Check the whole group before charging anyone for a joint attempt. Pay for continuing effort as time passes. A completed pattern can still encounter resistance or fail to achieve its purpose.
+
+Return to the hanging lake in XIV.13. Suppose the monastery can brace a second segment of the chain by joining the breaths of three readers. Two are present until dusk. The third is willing, can reach the terrace in time and has the necessary training. Her borrowed ability to hear the iron sing will fade half an hour before the relief arrives.
+
+Give the characters the half hour as a real problem. They could ask the relief to leave early, find someone who can renew the gift, attempt the inspection within the shorter interval or negotiate a delay. The visiting cultivator has a promise to keep to an injured relative. Let that promise matter. When the decision is made, follow the changed strain on the chain, what the people below can hear and the first moment at which someone could still act.
+
+S8.15  Beast kingdoms and supernatural organisations
+
+Determine what constitutes an individual among the people concerned. A migration of ten thousand bodies may be the journey of one mind. A single ancient tree can shelter generations of independent spirits, each with its own name, responsibilities and opinions about the coming winter. Use III for the people, XIII for the lives of particular creatures and XIV for what their government can actually do.
+
+Organisation                         Potential population or membership
+Small spirit beast pack               5 to 100
+Established beast clan                100 to 10,000
+Great ancestral beast family          1,000 to 1 million
+Beast territory                       10,000 to 10 million
+Beast kingdom                         1 million to 1 billion
+Great beast empire                    1 billion to 100 billion
+Ancient dragon lineage                Hundreds to millions of recognised members
+Intelligent insect civilisation       Millions to trillions
+Spiritual forest collective           Hundreds to billions of independent minds
+Oceanic beast confederation           Millions to tens of billions
+Primordial beast sovereignty          Establish individually
+
+A beast territory may include the subjects of a ruler, independent neighbours, visiting herds and creatures which the court protects during their nesting season. State whose population is being counted. A dragon reckoned among its ancestors' recognised descendants can also be a citizen of an oceanic confederation and the sole keeper of a mountain spring. Follow the obligations of each connection when the sea and the mountain both call for rain.
+
+In the groves above the spring, the forest council meets whenever the wind blows downhill. Some of the tree spirits can speak only through the movement of their leaves. In winter the evergreen households traditionally conduct urgent business. This year they have promised the lower pasture to a herd of antlered oxen. The first warm rain brings the willows into leaf a month early.
+
+Establish who spoke for the sleeping households, what the herders were promised, where their calves can feed and how long it will take word of the dispute to travel through the roots. A visitor may be asked to stand where the two winds meet and repeat the answer aloud. Let a speaker choose to tell the truth, plead for time or ask whether the calves have a voice of their own. If the player belongs to one of these peoples, begin with the ordinary courtesy they learnt as a child. A human ambassador might spend half the audience unknowingly standing on the elder who called it.
+
+S8.16  Organisations possessing Inner Worlds
+
+An institution might have the use of a living leader's personal world, a world tended by an ancestor, an inheritance left by its founder, an independent world bound by treaty, a secret realm held in common, a territory maintained by a formation, a world released by a former member or an entire affiliated civilisation. Establish the arrangement for each place. Find out who keeps it alive, who can admit a visitor and who has the power to change the terms.
+
+The following are possible arrangements for sects that have acquired such access. Investigate how each privilege was gained and what could bring it to an end.
+
+Minor Sect          A small inherited chamber or cultivation garden.
+Major Sect          One or more developed internal estates.
+Great Sect          Several practitioners with their own worlds and specialist training environments.
+Peak Sect           Extensive resource worlds and established internal territories.
+Ancient Sect        Inherited worlds with independent communities.
+Sacred Sect         Internal nations and permanent supernatural institutions.
+Saint Sect          Extensive independently functioning worlds.
+Immortal Sect       Multiple independent worlds connected by established passages.
+Transcendent Sect   Potentially entire interconnected cosmological civilisations.
+
+The Sect of Ten Thousand Autumns is an Ancient Sect with 40,000 direct members. Its founder created a Lesser World. Twelve billion people now live there. At least four thousand cultivation sects have arisen among them. Give the peoples inside their own histories, races, methods of cultivation and accounts of the founder. Keep the twelve billion on their own resident roll. Establish individual memberships wherever the two societies overlap.
+
+On the tenth day of autumn the outer sect traditionally sends a basket of pears through the founder's gate. For centuries the inner court has sent back a basket of pears from its own orchards. This year the gate opens on an empty hall. A child in a coat far too large for her comes running in with a pear in each hand.
+
+“Which of you remembers how to grow these?”
+
+How long has it been since the previous gift on the inner calendar? Find out where the child got her coat, who entrusted her with the fruit and what happened to the orchards. A collapse in the crop might have toppled a dynasty. The court may simply have moved to a warmer valley after the river changed course. An old partner could be seeking help, a devout community renewing a rite or an independent government testing whether the ancient agreement still binds anyone outside.
+
+Use S7 to settle the passage, local time and fate of anything that crosses. Let the outer elders argue over their obligations while the people inside pursue theirs. A sect that has inherited the gate might have to negotiate a new treaty, buy a harvest from a former dependent, face a war over the boundary or welcome a teacher whose art developed entirely beyond its knowledge.
+
+S8.17  Applying the scale to a kingdom of 30 million
+
+Take a kingdom of thirty million usual residents, three million of whom cultivate. Six people have reached World Core Formation. No resident has reached World Spirit Awakening. The captains of Returning Tide call this country home. Use the following as one complete example of a distribution. Other kingdoms of the same size can support different arrangements.
+
+Begin with the independent cultivation sects. The last two columns distinguish all direct members from the cultivators among them.
+
+Standing       Sects          Mean direct roll       Direct members       Cultivators
+Mortal         2,000                   80                  160,000             60,000
+Minor            400                  400                  160,000             96,000
+Major             40                3,000                  120,000             96,000
+Great              4               15,000                   60,000             48,000
+Total          2,444                                       500,000            300,000
+
+These sects include two hundred thousand noncultivating direct members. A person feeding the horses for the night escort might be a paid member, an independent keeper of a stable or a relative helping out for a week. Establish the arrangement under which they work. When the court asks for a list of everyone who can hold a sword, the answer will differ again.
+
+Now look at the exceptional cultivators of this same kingdom. Each row is a primary affiliation. Each column includes everyone at or above its threshold. The World Core column is already included in Expansion, which is already included in Inner World Formation, and so on. Use the first column for the total number of cultivators. Use the narrower columns to decide what resources may be scarce.
+
+Primary affiliation                Cultivators   Foundation+   Seed+   Formation+   Expansion+   Core+
+Sects                                  300,000        3,000      600           80           18       3
+Clans and families                     450,000        3,000      300           30            6       1
+Crown and government                   240,000        2,000      180           12            2       1
+Academies and religious institutions   360,000        2,000      180            9            2       0
+Merchant and professional bodies       450,000        1,500       90            7            0       0
+Independent practitioners            1,200,000        3,500      150           12            2       1
+Total                                3,000,000       15,000    1,500          150           30       6
+
+Among the sects, 62 practitioners currently hold Inner World Formation, 15 hold Expansion and 3 hold World Core Formation. Returning Tide accounts for twelve of the first group and three of the second. Distribute the others with care. The twelve cultivating sect members in the ferry house who have reached Formation cannot be spent again to populate an unrelated school on the coast.
+
+Give three of the Great Sects one World Core practitioner apiece. The fourth Great Sect is Returning Tide. A senior ancestor of an ancient family, an imperial protector in service to the crown and an independent expert account for the remaining three World Core practitioners. They can have entirely different means of affecting the kingdom. No appointment is implied by their attainment.
+
+The standing force in S8.13 contains thirty thousand cultivators. In this example they can be counted within the crown's 240,000. Its three Formation practitioners belong among the twelve people at Formation or above in crown service. Locate the other nine according to their actual duties. A harbour surveyor living aboard a moving lighthouse might have the ability most urgently needed in the capital and be the last person to hear about the emergency.
+
+Try an autumn in which three rivers threaten to break their banks on the same night. The crown requests a single assembly of all six World Core practitioners. One is already holding a damaged reservoir together. Another is willing to attend if the court recognises her granddaughter's claim to the ferry lands. The third receives the request four days late. Decide what happened at each bank before the assembly could be held. A crew of ordinary boatmen who stayed on the water through the first night may be owed more lives than anyone at court knows.
+
+S8.18  Applying the scale to the Long Loom
+
+Long Loom covers 120 Earth surfaces, about 61.2 billion square kilometres. The present model gives it 360 billion usual residents and 36 billion cultivators. Use the distribution below for independent cultivation sects headquartered across the continent. Organisations based elsewhere can maintain branches or travel here. A visitor's entry on a quay register leaves the number of headquarters unchanged.
+
+Mortal Sects                         18,000,000
+Minor Sects                           3,600,000
+Major Sects                             360,000
+Great Sects                              36,000
+Peak Sects                                1,200
+Ancient Sects                                36
+Sacred Sects                                  2
+Saint Sects                                   0
+Immortal Sects                                0
+Transcendent Sects                            0
+Total                                 21,997,238
+
+This is roughly twenty-two million sects. Using the worldwide means gives 4,634,600,000 direct members. At the worldwide primary share, 2,808,000,000 cultivators, about 2.81 billion, have their primary affiliation with these sects. Use local distributions for the places the characters know. The River of Nine Bends, the high passes and the ports that trade across the Orchard Sea have different histories of recruitment.
+
+S5 allows roughly 360 inhabitants of Long Loom at Law Formation or higher, 72 at Domain Formation or higher, about eleven at World Manifestation or higher and potentially one at Heavenly Domain. A Sacred Sect's strongest living specialist could belong to one of several of these columns at once. Some extraordinary people live entirely outside the two Sacred Sects. A sect's patron may even live on another continent.
+
+Give the two great houses different relationships with distance. One keeps a court of freshwater law. A boatman at the very edge of its influence can have a verdict copied onto a strip of lacquered bamboo that every ferryman along the route recognises. The other has learnt to cultivate clouds heavy enough to bear a town. Its pupils cross the western mountains without touching a road. Yet a family seeking the second school's help may spend longer waiting for the first cloud to descend than a petitioner would spend travelling to the first school's court.
+
+Use S3 and S6 to check the journey of a letter, a judge, a venerable master and a column of grain. A well-developed line of communication can give a smaller institution the first useful response over a vast distance. Let the person who acts first leave evidence for anyone who arrives later.
+
+S8.19  Applying the scale to Willowwake
+
+Keep Willowwake a town of 4,200 residents with 360 cultivators. Of these, 300 are at Body Tempering, 52 at Meridian Opening, seven at Qi Gathering and one at Foundation Establishment. There are also practitioners of ordinary martial arts, including people who cultivate. A teacher, a constable and a cultivator can be the same person.
+
+Use these overlapping presences to give the town a social life. Count premises, organisations, people and seasonal visits according to the question in each line.
+
+Martial schools                                      3 to 6
+Small martial and cultivation households             8 to 15
+Recognised Mortal Sects                               1 to 3
+Minor Sect branches or representatives               0 to 1
+Escort agencies                                      1 to 2 yards or offices
+Merchant associations                                1 to 3
+Craft associations                                   3 to 6
+Temples and religious institutions                   2 to 5
+Pharmacies and medical establishments                2 to 5
+Independent martial instructors                      5 to 12
+Local constables and permanent watch                 15 to 30 people
+Trained local militia                               60 to 150 people
+Informal criminal groups                             1 to 4
+Visiting cultivation organisations                   Seasonal
+
+The same yard might serve as an escort office in the morning and a school after the boats leave. One of the schools might also be a recognised Mortal Sect. The local temple could run a dispensary and lend a storeroom to the dyers. Draw these connections before inventing a second street to house them all. Use the Painted Oar House, the practice yard or another place the characters already visit when it fits.
+
+The single resident at Foundation Establishment could be a retired founder of a martial school, a physician, the elder of a prominent household, a former pupil of a distant sect or someone who has made a perfectly ordinary living for years. Choose one history for the person once it matters. Preserve the count when another character tells a different story. If an even stronger visitor comes to town, establish where the visitor sleeps, why they came and how soon anyone learns of the visit.
+
+It is market day. The escort yard has promised its rear court to the youngest pupils. The constables want to use it to dry the bedding from a flooded watch house. A travelling elder's party arrives at the same door with permission from the owner's grandmother. Which of the three promises has a witness? Where can the bedding go before dark? One of the pupils recognises a knot on the elder's travelling case. Let the pupil decide whether to say so. Extraordinary opportunities can come from a room everyone uses for ordinary things.
+
+S8.20  How organisations grow, decline and change
+
+Begin with the last undertaking the institution completed. What did it cost, who learnt to do it and which of those people are still there? A century-old title can change hands overnight. The ability to mend the sluice at the foot of the mountain might take half a lifetime to replace.
+
+For expansion choose the means of growth. A successful teaching method can draw pupils faster than a school can house them. A new harbour can pay for three branch halls while taking every experienced pilot away from the old one. An adopted family might bring a bloodline, a debt, a new craft and a quarrel that began before the current sect master was born. Count actual new members separately from pupils moving between halls. A school that signs a treaty with twelve allies has gained a relationship with twelve independent decision makers.
+
+For decline locate the first lost capability. A drying spring can close the lowest set of baths. The sick take longer to recover. Senior pupils give up their practice mornings to carry water. One teacher leaves to care for a parent and a second follows to open a clinic. The annual tournament might go ahead with all the usual ceremony. The real sign of change is the first winter when the school has no one left to teach the youngest class.
+
+For a schism ask which people have chosen to go, who has yet to hear of the split, where each party is staying, who controls shared stores and whether the gates still recognise both sets of seals. Transfer the people who moved allegiance off the old roll and onto the new one together. Preserve their location until they travel. A joint occupation of a hall can become a siege without either party crossing its threshold.
+
+For a union settle duplicate appointments, incompatible oaths, access to restricted manuals, inherited debts and the expectations of dependant households. An elder who belongs to both sides still has one vote where the charter gives one vote per person. The two archives may hold the only surviving halves of the same technique. Let someone discover the connection.
+
+For destruction resolve the living people, the wounded, those in distant service, the fate of children, protected villages, beasts, stores, obligations and worlds maintained by a person or institution. Use VIII and S7 when access is lost. A dispersed sect can remain a living tradition through a teacher at an inn. A surviving treasury can become the object of a succession dispute generations later. A seal buried in the mud may still open a gate whose inhabitants have spent a thousand years waiting to demand an explanation.
+
+For a long interval compare the opening and closing rolls by work, membership, resources and actual capabilities. Account for the largest changes first. Keep the old assessments of standing with their dates. Let rivals disagree about the significance of a defeat. The pupil who saw a master save the last ferry can have very different evidence from the official who watched the sect lose a province.
+
+S8.21  Final recommendation for Scale Reference VIII
+
+Use the following comparisons when beginning a campaign in the Present of Many Dawns.
+
+Reed Sky independent cultivation sects                    About 73.32 billion
+Direct members including noncultivating personnel         About 15.45 trillion
+Primary cultivating members                               About 9.36 trillion
+Share of Reed Sky cultivators                             About 7.8%
+Ancient, Sacred, Saint and Immortal headquarters          120,000, 7,200, 360 and 12 respectively
+Transcendent headquarters                                None permanently established
+Ordinary standing military and additional reserves       0.3% to 1% and 1% to 3% of usual residents
+Estuary kingdom of thirty million                         2,444 sects and six World Core practitioners
+Long Loom                                                 About twenty-two million sects
+Willowwake                                                4,200 residents, 360 cultivators, one at Foundation
+
+For most scenes begin with the smallest commitment that has consequences. In a village it might be a place in the kitchen. In a city it might be the last appointment with an examiner. In a siege it might be the half hour before a formation fails. For an immortal it might be a promise made to the granddaughter of a person who once kept the gate open.
+
+Ask who has authority, who is willing, who is present, who has learnt the necessary work, what means remain and how long the arrangement can last. Check the same question on both sides of any crossing. Preserve the person's right to answer, the institution's ability to respond and the world that carries on outside the room.
+
+Then return to the ferry. The young woman folds three letters into her sleeve. The ferryman pushes off. Which landing did she choose, and who will be waiting for her when she gets there?

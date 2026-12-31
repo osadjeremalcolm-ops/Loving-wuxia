@@ -154,10 +154,16 @@ class Admissions:
     def opening(self, key: str) -> Opening:
         return self._openings[label(key)][1]
 
-    def managed(self, school: str, role: str) -> bool:
+    def school(self, key: str) -> str:
+        return self._openings[label(key)][0]
+
+    def current_opening(self, school: str, role: str) -> str | None:
         school, role = label(school), label(role)
-        return any(org == school and post.role == role and key not in self._closed
-                   for key, (org, post) in self._openings.items())
+        return next((key for key, (org, post) in self._openings.items()
+                     if org == school and post.role == role and key not in self._closed), None)
+
+    def managed(self, school: str, role: str) -> bool:
+        return self.current_opening(school, role) is not None
 
     def close(self, key: str, *, by: str, reason: str) -> None:
         """End recruitment under these terms. Leave existing appointments undisturbed."""
@@ -173,13 +179,7 @@ class Admissions:
         return self._closed.get(label(key))
 
     def vacancies(self, key: str) -> int:
-        school, opening = self._openings[label(key)]
-        i = self._session.institutions
-        if self.closure(key) or not i.active(school):
-            return 0
-        # A missing holder may return. Release their seat explicitly through the roll.
-        occupied = sum(r.role == opening.role and r.until is None for r in i.roll(school))
-        return max(0, opening.capacity - occupied)
+        return self._session.organisations.intake(key).vacancies
 
     def offer(self, key: str) -> AdmissionOffer:
         return self._offers[label(key)]

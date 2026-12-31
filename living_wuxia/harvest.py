@@ -372,8 +372,15 @@ class Harvest:
         Transit ages produce by reference minutes. At the landing, the destination
         clock takes over, even if the recipient fails to collect for a long time.
         """
-        source, key = label(source), self._new(key)
+        source, key = label(source), label(key)
         gate, recipient, reason = label(gate), label(recipient), label(reason)
+        cargo = self._ship(source, key, quantity, gate, recipient, loss, reason)
+        self._log("ship", source, key, quantity, gate, recipient, loss, reason)
+        return cargo
+
+    def _ship(self, source, key, quantity, gate, recipient, loss, reason):
+        """Move counted stock once, with the calling event responsible for replay."""
+        key = self._new(key)
         lot = self._check(source, quantity)
         if _count(loss, zero=True) > quantity:
             raise ValueError("loss exceeds cargo")
@@ -396,7 +403,6 @@ class Harvest:
         remainder = replace(lot, quantity=lot.quantity - quantity)
         self._record(source, "ship", remainder, reason, key, when=trip.entry)
         self._shipments[key] = cargo
-        self._log("ship", source, key, quantity, gate, recipient, loss, reason)
         return cargo
 
     def receive(self, key: str, *, collector: str | None = None,

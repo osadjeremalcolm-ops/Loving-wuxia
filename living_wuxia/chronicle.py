@@ -38,6 +38,7 @@ from .heaven import Heaven
 from .households import Households
 from .hunts import Hunts
 from .institutions import Institutions
+from .organisations import Organisations
 from .interiors import Interiors
 from .inner_worlds import InnerWorlds
 from .intervals import Intervals
@@ -82,9 +83,10 @@ from .traces import Traces
 from .training import Training
 from .wilds import Wilds
 from .workshops import Workshops
+from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 25)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 26)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -180,6 +182,8 @@ class Chronicle:
         self.ordeals = Ordeals(self)
         self.souls = Souls(self)
         self.institutions = Institutions(self)
+        self.organisations = Organisations(self)
+        self.pacts = WorldPacts(self)
         self.admissions = Admissions(self)
         self.rosters = Rosters(self)
         self.households = Households(self)
@@ -287,6 +291,8 @@ class Chronicle:
             "practitioners": (22, self.practitioners),
             "power": (23, self.power),
             "inner": (24, self.inner_worlds),
+            "organisation": (25, self.organisations),
+            "pact": (25, self.pacts),
         }
 
     @property
