@@ -4,7 +4,7 @@ A text RPG about martial lives in a world of cultivation. The game master invent
 
 ## Rules
 
-Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt), [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt), [Phase VIII on Inner Worlds, civilisations and interaction between worlds](rules/phase-08.txt), [Phase IX on Dao, laws, supernatural abilities, manifestations and transformations](rules/phase-09.txt), [Phase X on Heaven, tribulations, karma, souls and reincarnation](rules/phase-10.txt), [Phase XI on sects, ancient families, organisations and institutional life](rules/phase-11.txt), [Phase XII on economy, professions, industry and Free Creation](rules/phase-12.txt) and [Phase XIII on spirit beasts, supernatural ecology and natural treasures](rules/phase-13.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
+Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt), [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt), [Phase VIII on Inner Worlds, civilisations and interaction between worlds](rules/phase-08.txt), [Phase IX on Dao, laws, supernatural abilities, manifestations and transformations](rules/phase-09.txt), [Phase X on Heaven, tribulations, karma, souls and reincarnation](rules/phase-10.txt), [Phase XI on sects, ancient families, organisations and institutional life](rules/phase-11.txt), [Phase XII on economy, professions, industry and Free Creation](rules/phase-12.txt), [Phase XIII on spirit beasts, supernatural ecology and natural treasures](rules/phase-13.txt) and [Phase XIV on politics, kingdoms, warfare and territorial development](rules/phase-14.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
 
 ## Run the examples
 
@@ -107,6 +107,26 @@ python3 -m living_wuxia --beasts tide
 python3 -m living_wuxia --beasts ferry
 python3 -m living_wuxia --beasts bounty
 python3 -m living_wuxia --beasts stars
+python3 -m living_wuxia --politics stakes
+python3 -m living_wuxia --politics fish
+python3 -m living_wuxia --politics sleep
+python3 -m living_wuxia --politics plain
+python3 -m living_wuxia --politics tiles
+python3 -m living_wuxia --politics arch
+python3 -m living_wuxia --politics ford
+python3 -m living_wuxia --politics causeway
+python3 -m living_wuxia --politics chests
+python3 -m living_wuxia --politics ribbon
+python3 -m living_wuxia --politics song
+python3 -m living_wuxia --politics fires
+python3 -m living_wuxia --politics wagons
+python3 -m living_wuxia --politics roof
+python3 -m living_wuxia --politics lake
+python3 -m living_wuxia --politics truce
+python3 -m living_wuxia --politics roll
+python3 -m living_wuxia --politics kilns
+python3 -m living_wuxia --politics shelf
+python3 -m living_wuxia --politics shade
 python3 -m living_wuxia --realm 8
 python3 -m unittest discover -s tests
 ```
@@ -417,10 +437,39 @@ The [Phase XIII guide](docs/phase-13.md) follows living individuals from first e
 
 `beasts` keeps species, individual histories, learned responses and evidence for change. `traces` preserves the signs an observer actually found. `companions` follows a creature’s choices, care, shared signals and the people a guardian recognises. `wilds` connects living places to delayed disturbances and counted harvests. `hunts` tracks distinct individuals, prey cues, the cost of a strike and the proof behind a bounty. The keeper judges causes and consequences. Reuse the existing body, gift, cultivation, soul and Inner World records for each creature.
 
+## Phase XIV · Politics, kingdoms, warfare and territorial development
+
+A carpenter has the king’s thumbprint and enough money for the first instalment on four beams. Start with `python3 -m living_wuxia --politics` or choose one of twenty openings. The [Phase XIV guide](docs/phase-14.md) connects the [full chapter](rules/phase-14.txt) to the [court](docs/court-guide.md), [district](docs/district-guide.md) and [field](docs/field-guide.md) guides. Keep the continuations private until a player has earned the relevant information.
+
+| Command | Opening |
+|---|---|
+| `--politics stakes` | The royal warrant reaches the village before a second rider. |
+| `--politics fish` | A widow brings a year of mooring receipts into the hearing room. |
+| `--politics sleep` | A ruler has time to hear only part of a century of petitions. |
+| `--politics plain` | A rider’s command ends when the last household arrives. |
+| `--politics tiles` | An honest witness identifies a blue sleeve. Two courts want different proof. |
+| `--politics arch` | A bridge gift and a winter shelter compete for the same last five hundred copper. |
+| `--politics ford` | A teacher and a dye merchant each need the village’s last roof timbers. |
+| `--politics causeway` | A cultivator can raise the road before tea. Who will lift the first cart onto it? |
+| `--politics chests` | A pilgrim can cross for four copper. The envoy refuses to part with his baggage. |
+| `--politics ribbon` | Transport across a tortoise’s shell leaves an argument over the pier. |
+| `--politics song` | A sea serpent signs a proposal. The harbour has yet to vote. |
+| `--politics fires` | Six market sheets agree about the fires on the summit. |
+| `--politics wagons` | An estate promises a hundred hands. Eighty answer and ten more bowls appear. |
+| `--politics roof` | One keeper can shelter either camp. The passage opens on the hour. |
+| `--politics lake` | Both escorts can take the terrace. Neither has brought a reader. |
+| `--politics truce` | The two valleys might agree on water. A third wants its mules back. |
+| `--politics roll` | The surgeon, the baker and the prison clerk each know a different part of the story. |
+| `--politics kilns` | A displaced potter can restore a shuttered bathhouse, but her neighbours still need a home. |
+| `--politics shelf` | An old frontier tower has become a library. A soldier’s grandson sends a parcel. |
+| `--politics shade` | A lawful bounty leaves the court enough to cover eight of nine boats. |
+
+`courts` follows delegations, motions, succession, warrants and movements. `justice` connects heard evidence to separate proceedings, enforcement and appeals. `diplomacy` keeps the exact terms, parties, reports, war aims and reasons for withdrawal. `districts` connects receipts, restricted accounts, public works and local services to the existing markets and places. `forces` follows people, provisions, field commitments and the outcome of each objective. The keeper decides what an act accomplishes and who actually hears about it.
+
 ## Preserve a session
 
 The private JSON journal contains all established facts, changes and accounts. The keeper can inspect any of them. Give a player only the appropriate account text. The observer view is a storytelling aid in trusted code. Access control remains the host’s responsibility. Use a neutral subject name for reports. Give later facts new keys to preserve earlier events.
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all thirteen journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records, `lw-11` with institutional, admission, roster, commission or household records, `lw-12` with market, profession, creation or workshop records, and `lw-13` with beast, trace, companion, wild habitat or hunt records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all fourteen journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records, `lw-11` with institutional, admission, roster, commission or household records, `lw-12` with market, profession, creation or workshop records, `lw-13` with beast, trace, companion, wild habitat or hunt records, and `lw-14` with court, justice, diplomatic, district or force records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.

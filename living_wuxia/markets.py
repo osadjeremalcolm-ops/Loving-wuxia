@@ -137,6 +137,10 @@ class Markets:
     def balance(self, name: str) -> int:
         return self._cash.get(label(name), 0)
 
+    def spendable(self, name: str) -> int:
+        """Balance available after restrictions and outstanding appropriations."""
+        return self._session.districts._spendable(name, 0)
+
     def entries(self, name: str) -> tuple[CashFlow, ...]:
         name = label(name)
         return tuple(e for e in self._entries if name in (e.payer, e.recipient))
@@ -155,7 +159,7 @@ class Markets:
         self._log("fund", name, amount, reason)
 
     def _check(self, payer, recipient, amount):
-        if payer == recipient or self.balance(payer) < _count(amount):
+        if payer == recipient or self.spendable(payer) < _count(amount):
             raise ValueError("expected a distinct recipient and sufficient cash")
 
     def _pay(self, payer: str, recipient: str, amount: int, reason: str) -> None:
@@ -373,7 +377,7 @@ class Markets:
             raise ValueError("expected an auction and an independent bidder")
         deposit = listing.deposit
         first = who not in self._bids[key]
-        funds = self.balance(who) + (0 if first else deposit)
+        funds = self._session.districts._spendable(who, 0 if first else deposit)
         if _count(amount) < deposit or amount > min(funds, _count(limit)):
             raise ValueError("bid outside deposit, funds or personal limit")
         if first and deposit:
@@ -431,7 +435,7 @@ class Markets:
                         or any(other.amount > price for other in self.bids(key))):
                     raise ValueError("expected a highest standing bid")
                 deposit = listing.deposit
-        if self.balance(payer) + deposit < price:
+        if self._session.districts._spendable(payer, deposit) < price:
             raise ValueError("buyer cannot cover the balance")
         if listing is not None:
             self._close(key)
