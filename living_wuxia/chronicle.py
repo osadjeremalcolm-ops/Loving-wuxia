@@ -35,6 +35,7 @@ from .geography import label as _label
 from .gifts import Gifts
 from .harvest import Harvest
 from .heaven import Heaven
+from .history import History
 from .households import Households
 from .hunts import Hunts
 from .institutions import Institutions
@@ -86,7 +87,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 26)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 27)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -135,6 +136,7 @@ class Chronicle:
     def __init__(self) -> None:
         self._time = Fraction(0)
         self._clocks: dict[str, _Clock] = {}
+        self.history = History(self)
         self._routes: dict[str, Passage] = {}
         self._facts: dict[str, str] = {}
         self._accounts: dict[str, list[Account]] = {}
@@ -293,6 +295,7 @@ class Chronicle:
             "inner": (24, self.inner_worlds),
             "organisation": (25, self.organisations),
             "pact": (25, self.pacts),
+            "history": (26, self.history),
         }
 
     @property
@@ -312,13 +315,19 @@ class Chronicle:
         speed = minutes(rate, "rate", positive=True)
         initial = minutes(reading)
         self._clocks[name] = _Clock(parent, speed, initial)
+        self.history._start(name, parent, speed)
         self._journal.append(["world", name, str(speed), parent, str(initial)])
 
     def change_rate(self, name: str, rate: Number, reason: str) -> None:
         reason = _label(reason)
         speed = minutes(rate, "rate", positive=True)
-        self._clocks[name].rate = speed
+        self._set_rate(name, speed)
         self._journal.append(["rate", name, str(speed), reason])
+
+    def _set_rate(self, name, speed):
+        self._clocks[name].rate = speed
+        for world, rate in self._rates().items():
+            self.history._clock(world, rate)
 
     def reading(self, name: str) -> Fraction:
         return self._clocks[name].reading

@@ -96,6 +96,7 @@ from .opera_mask import opera_mask
 from .orchard_bridge import orchard_bridge
 from .orchard_fire import orchard_fire
 from .orchard_sail import orchard_sail
+from .history_views import VIEWS as HISTORY_VIEWS, show_history
 from .organisation_views import VIEWS as ORGANISATION_VIEWS, show_organisations
 from .oven_snow import oven_snow
 from .pale_hoof import pale_hoof
@@ -933,6 +934,9 @@ def main() -> None:
     examples.add_argument("--power", choices=("reed", "scale", "reach", "endurance", "authority",
                                             *(str(item.rank) for item in REALMS)),
                           nargs="?", const="reed", help="play the red reed spar or inspect a realm from 1 to 20")
+    examples.add_argument("--history", choices=("seal", *HISTORY_VIEWS),
+                          nargs="?", const="seal",
+                          help="play The square seal or inspect history, lifespans and eras")
     examples.add_argument("--organisations", choices=("tide", *ORGANISATION_VIEWS),
                           nargs="?", const="tide",
                           help="play Returning Tide or compare sects, institutions and armies")
@@ -979,13 +983,13 @@ def main() -> None:
     examples.add_argument("--balance", choices=_BALANCE, nargs="?", const="willow",
                           help="open a Phase XVII scene (defaults to the north flag yard)")
     examples.add_argument("--rules", nargs="+", metavar="REF",
-                          help="print all, index, core, a chapter, a scale (S1 to S8) or sections")
+                          help="print all, index, core, a chapter, a scale (S1 to S9) or sections")
     examples.add_argument("--odds", type=int, metavar="THRESHOLD",
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
                           help="inspect a journal or a verified handover directory")
     parser.add_argument("--through", type=int, metavar="EDITION",
-                        help="last handover chapter, 17 before scales, 18 to 25 for scales I to VIII")
+                        help="last handover chapter, 17 before scales, 18 to 26 for scales I to IX")
     views = parser.add_mutually_exclusive_group()
     views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
@@ -1019,7 +1023,8 @@ def main() -> None:
     if (args.rules or args.odds is not None or args.cosmos == "scale" or args.surface == "scale"
             or args.terrain not in (None, "sail") or args.population not in (None, "fair")
             or args.cultivators not in (None, "lamps") or args.power not in (None, "reed")
-            or args.worlds not in (None, "harvest") or args.organisations not in (None, "tide")):
+            or args.worlds not in (None, "harvest") or args.organisations not in (None, "tide")
+            or args.history not in (None, "seal")):
         if args.save:
             parser.error("a reference lookup has no session to save")
         if args.cosmos == "scale":
@@ -1036,6 +1041,8 @@ def main() -> None:
             show_power(args.power)
         elif args.worlds:
             show_worlds(args.worlds)
+        elif args.history:
+            show_history(args.history)
         elif args.organisations:
             show_organisations(args.organisations)
         elif args.rules:
@@ -1060,7 +1067,11 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.organisations == "tide":
+    if args.history == "seal":
+        from .square_seal import square_seal
+        session = square_seal()
+        print(session.scenes.inspect())
+    elif args.organisations == "tide":
         from .returning_tide import returning_tide
         session = returning_tide()
         print(session.scenes.inspect())

@@ -255,7 +255,9 @@ class Scenes:
             end, owner, _ = self._stops[-1]
             # Private classification and tracking leave the scene, time, cast
             # and testimony intact. Actual crossings have progression events.
-            if all(event[0] == "practitioners" for event in self._session._journal[end:]):
+            if all(event[0] == "practitioners" or
+                   (event[0] == "history" and event[1] in ("align", "record", "generation"))
+                   for event in self._session._journal[end:]):
                 return owner
         raise ValueError("recover the current stopping point before resuming")
 
