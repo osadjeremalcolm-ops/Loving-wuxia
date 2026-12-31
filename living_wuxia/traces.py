@@ -126,7 +126,9 @@ class Traces:
         world = c.atlas.place(site).world
         spent = minutes(spent)
         if spent:
-            c._advance(c.reference_duration(world, spent))
+            duration = c.reference_duration(world, spent)
+            c.intervals.require_clear(duration)
+            c._advance(duration)
         found = []
         for key in examined:
             sign = self.get(key).sign

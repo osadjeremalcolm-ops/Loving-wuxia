@@ -210,7 +210,26 @@ class Rosters:
             raise ValueError("choose a new request in the present or future")
         if shift.recipient:
             c.people.person(shift.recipient)
-        busy = tuple(self._overlaps(world, shift.start, shift.end))
+        return self._options(institution, shift, world, shift.start)
+
+    def staffed(self, key: str) -> bool:
+        """Recheck the booked team and unit over the remaining local interval."""
+        c = self._session
+        booking = self.get(key)
+        allocation = booking.allocation
+        shift = allocation.shift
+        world = c.atlas.place(shift.place).world
+        first = max(shift.start, c.reading(world))
+        if (booking.released is not None or not allocation.workers or first >= shift.end
+                or not c.institutions.active(booking.institution) or not c.cosmos.supported(world)):
+            return False
+        hands, units = self._options(booking.institution, shift, world, first, current=allocation)
+        return (set(allocation.workers).issubset(hands)
+                and (not shift.unit or allocation.facility in units))
+
+    def _options(self, institution, shift, world, first, *, current=None):
+        c = self._session
+        busy = tuple(a for a in self._overlaps(world, first, shift.end) if a is not current)
         hands = []
         volunteers = list(shift.willing)
         for key in shift.offers:
@@ -223,7 +242,7 @@ class Rosters:
             c.people.person(who)
             if (not c.institutions.has(institution, who, shift.power)
                     or any(who in a.workers for a in busy)
-                    or any(owner.busy(who, world, shift.start, shift.end)
+                    or any(owner.busy(who, world, first, shift.end)
                            for owner in (c.calendar, c.forces, c.districts))):
                 continue
             try:
@@ -233,17 +252,24 @@ class Rosters:
             if not practice.qualified or not practice.available:
                 continue
             traits = set(practice.required_traits)
-            if any(c.atlas.position(body) == shift.place
-                   and traits.issubset(c.people.body(body).traits)
-                   for body in c.people.mind(who).focus):
+            for body in c.people.mind(who).focus:
+                if (c.atlas.position(body) != shift.place
+                        or not traits.issubset(c.people.body(body).traits)):
+                    continue
+                try:
+                    c.endurance.require(body, shift.skill)
+                except ValueError:
+                    continue
                 hands.append(who)
+                break
         units = []
         if shift.unit:
-            for key in shift.facilities or self._facilities:
+            candidates = (current.facility,) if current else shift.facilities or self._facilities
+            for key in candidates:
                 owner, unit = self._facilities[key]
                 if unit.hours:
-                    window = c.calendar.next(unit.hours, shift.start, place=shift.place)
-                    if not window or window.start > shift.start or window.end < shift.end:
+                    window = c.calendar.next(unit.hours, first, place=shift.place)
+                    if not window or window.start > first or window.end < shift.end:
                         continue
                 if (owner == institution and unit.place == shift.place
                         and set(shift.needs).issubset(unit.features)

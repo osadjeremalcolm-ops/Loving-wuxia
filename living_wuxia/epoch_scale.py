@@ -278,10 +278,9 @@ class GenerationWindow:
             raise ValueError("use one supported local clock")
         now = c.reading(world)
         stamp = now if at is None else minutes(at, "cohort date")
-        if stamp > now:
-            raise ValueError("choose an observed cohort")
+        areas = c.atlas.areas_at(site, stamp)
         context = {}
-        if self.start <= stamp < self.end and c.atlas.contains(self.place, site):
+        if self.start <= stamp < self.end and self.place in areas:
             context = dict(generation=self.generation, threshold=self.threshold, factor=self.factor)
         return site, stamp, context
 

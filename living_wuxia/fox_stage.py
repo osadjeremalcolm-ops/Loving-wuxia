@@ -71,8 +71,7 @@ def fox_stage() -> Chronicle:
 
 def _ready(c, duration):
     c.scenes.resume("visitor")
-    if c.intervals.intersections(duration)[0] < duration:
-        raise ValueError("resolve the intervening event first")
+    c.intervals.require_clear(duration)
 
 
 def inspect_fox(c):

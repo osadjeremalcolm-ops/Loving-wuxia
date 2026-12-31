@@ -57,6 +57,7 @@ class Atlas:
     def __init__(self, session: Chronicle):
         self._session = session
         self._places: dict[str, Place] = {}
+        self._parents: dict[str, list[tuple[Fraction, str | None]]] = {}
         self._routes: dict[str, Route] = {}
         self._base: dict[str, Conditions] = {}
         self._effects: dict[str, Environment] = {}
@@ -84,10 +85,11 @@ class Atlas:
 
     def add_place(self, key: str, place: Place) -> None:
         key = self._key(key, self._places, place, Place)
-        self._session.reading(place.world)
+        local = self._session.reading(place.world)
         if place.parent and self.place(place.parent).world != place.world:
             raise ValueError("parent must share the same world")
         self._places[key] = place
+        self._parents[key] = [(local, place.parent)]
         self._log("place", key, asdict(place))
 
     def place(self, key: str) -> Place:
@@ -101,6 +103,26 @@ class Atlas:
                 return True
             site = self.place(site).parent
         return False
+
+    def areas_at(self, site: str, at: Number) -> tuple[str, ...]:
+        """The site and its successive enclosing areas at an observed local minute.
+
+        Existing place and revision events supply the dates on replay. At a
+        shared instant use the last recorded boundary, even for an ancestor.
+        """
+        at = minutes(at)
+        if at > self._session.reading(self.place(site).world):
+            raise ValueError("choose a date already reached on the site's clock")
+        result = []
+        while site is not None:
+            result.append(site)
+            for since, parent in reversed(self._parents[site]):
+                if since <= at:
+                    site = parent
+                    break
+            else:
+                raise ValueError("the date precedes the first recorded location")
+        return tuple(result)
 
     def revise_place(self, key: str, place: Place, *, reason: str) -> None:
         """Preserve identity and connected records when a settlement changes."""
@@ -119,6 +141,8 @@ class Atlas:
             ancestor = parent.parent
         self._session.regions._check_parent(key, place.parent)
         self._session.terrain._remeasure(key, place.elevation)
+        if place.parent != self.place(key).parent:
+            self._parents[key].append((self._session.reading(place.world), place.parent))
         self._places[key] = place
         self._log("revise-place", key, asdict(place), reason)
 
@@ -377,14 +401,27 @@ class Atlas:
                          actor=actor, load=load)
         if live is None or live.legs != (leg,):
             raise ValueError("leg unavailable or changed, replan")
-        leg = live.legs[0]
-        remaining = self.budgets(actor).get(leg.mode)
+        self._commit_leg(live, record=True)
+
+    def _commit_leg(self, live: Journey, *, record: bool) -> Fraction:
+        """Commit a just-validated single leg. A measured method owns its replay."""
+        actor = live.actor
+        leg, = live.legs
         elapsed = self._session.reference_duration(live.world, live.arrival - live.start)
+        moving = leg.arrival - leg.departure
+        if not record:
+            self._session._advance(elapsed)
+            self._spend_budget(actor, leg.mode, moving)
+            self._locate(actor, leg.destination)
+            return elapsed
+        self._session.intervals.require_clear(elapsed)
+        remaining = self.budgets(actor).get(leg.mode)
         self._session.advance(elapsed)
         if remaining is not None:
-            self.set_budget(actor, leg.mode, remaining - (leg.arrival - leg.departure),
+            self.set_budget(actor, leg.mode, remaining - moving,
                             reason=f"Travelled by {leg.route}")
         self.locate(actor, leg.destination, reason=f"Travelled by {leg.route}")
+        return elapsed
 
     def add_vein(self, key: str, place: str, vein: Vein) -> None:
         key = self._key(key, self._veins, vein, Vein)

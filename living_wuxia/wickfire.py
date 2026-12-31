@@ -41,8 +41,10 @@ def wickfire() -> Chronicle:
                             Body("Human", senses=("sight", "hearing")), place=here)
         functions = (SKILL,) if key in CONTACTS else ("return a current through the thumb",)
         c.progression.establish(key, rank, basis=basis, functions=functions)
-        if home == "willowwake":
-            c.practitioners.track(home, key, martial=False, source="The lamp guild's home roll")
+        # Shell Bell Quay has no rank survey of its own. Jin stays on the
+        # enclosing reach's roll even while teaching in Willowwake.
+        series = "middle-reach" if home == "quay" else home
+        c.practitioners.track(series, key, martial=False, source="The lamp guild's home roll")
     for key in CONTACTS:
         c.people.set_practice(key, SKILL, Practice(True, teaching=key != "wei", available=True),
                               reason="The guild lists Wei for repairs only." if key == "wei"
@@ -99,8 +101,7 @@ def _watch(c, offer, who, minutes, observation, question):
     c.scenes._listener("lin", "hearing")
     c.scenes.unused("question")
     duration = c.reference_duration("sky", minutes)
-    if c.intervals.intersections(duration)[0] < duration:
-        raise ValueError("resolve the interruption before committing to the lesson")
+    c.intervals.require_clear(duration)
 
     if offer == "private":
         if c.services.quote(offer).service != PRIVATE:

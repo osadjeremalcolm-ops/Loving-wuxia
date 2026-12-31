@@ -9,6 +9,22 @@ from living_wuxia.wickfire import PRIVATE, SKILL, START, hire_guest, join_circle
 
 
 class WickfireTests(unittest.TestCase):
+    def test_visiting_teacher_changes_the_home_roll_once(self):
+        c = wickfire()
+        keys = ("middle-reach", "long-loom", "reed-sky")
+        prior = {key: c.practitioners.current(key) for key in keys}
+        c.progression.change("jin", "regression", surviving=2, functions=(SKILL,),
+                             basis="A damaged reserve", reason="Lost the crossing.")
+        c = Chronicle.loads(c.dumps())
+        self.assertEqual(c.practitioners.current("willowwake").at(3), Count(7))
+        self.assertFalse(c.standards.distributions("quay"))
+        for key, before in prior.items():
+            after = c.practitioners.current(key)
+            self.assertEqual(after.at(2), before.at(2) + Count(1))
+            self.assertEqual(after.at(3), before.at(3) - Count(1))
+            self.assertEqual(after.at_least(1), before.at_least(1))
+        self.assertNotIn("jin", teachers(c).present)
+
     def test_one_teacher_away_one_visiting_one_not_taking_pupils(self):
         c = wickfire()
         before = c.dumps()

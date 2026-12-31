@@ -289,8 +289,7 @@ def one_pass(c, *, face=None):
     c.scenes.unused("lesson")
     c.endurance.require("pupil", "pivot")
     c.reserves.check("pupil", {"legs": 1})
-    if c.intervals.intersections(10)[0] < 10:
-        raise ValueError("consider the interruption first")
+    c.intervals.require_clear(10)
     if face is not None and (type(face) is not int or not 1 <= face <= 20):
         raise ValueError("supply a legal face")
     measure = "Turn and recover on the painted line"

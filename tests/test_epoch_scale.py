@@ -159,6 +159,43 @@ class GenerationTests(unittest.TestCase):
         self.assertEqual(Chronicle.loads(before).lives.table("mei", "skill"), table)
         self.assertEqual(c.known("lan"), ())
 
+    def test_historical_generation_follows_old_local_boundary_after_parent_moves(self):
+        c, w = self.c, self.window
+        c.atlas.add_place("stall", Place("garden", "Bait stall", parent="pier"))
+        c.history.document("carp", w)
+        c.advance(1)  # Six minutes have passed in the garden.
+        c.change_rate("garden", 3, reason="Winter")
+        c.advance(2)
+        c.atlas.revise_place("pier", replace(c.atlas.place("pier"), parent="west"),
+                             reason="The Western bank takes over the floating pier.")
+        c.advance(1)
+        for book in (c, Chronicle.loads(c.dumps())):
+            self.assertTrue(book.atlas.contains("west", "stall"))
+            before = Fraction(23, 2)
+            self.assertEqual(book.atlas.areas_at("stall", before), ("stall", "pier", "beds"))
+            self.assertEqual(book.history.generations("stall", at=before), ("carp",))
+            self.assertEqual(book.history.generations("stall", at=12), ())
+            self.assertEqual(w.project(book, 10_000, site="stall", at=before)["Genius"], 5)
+            self.assertEqual(w.project(book, 10_000, site="stall", at=12)["Genius"], 1)
+        c.lives.begin("mei", "Diving school", concept="An apprentice")
+        table = w.weigh(c, "mei", field="skill", pool="Divers", site="stall", at=before)
+        self.assertIn("Carp return", table.basis)
+        self.assertEqual(Chronicle.loads(c.dumps()).lives.table("mei", "skill"), table)
+
+    def test_late_site_cannot_supply_an_earlier_cohort(self):
+        c, w = self.c, self.window
+        c.history.document("carp", w)
+        c.advance(2)
+        c.atlas.add_place("jetty", Place("garden", "New dock", parent="beds"))
+        self.assertEqual(c.history.generations("jetty", at=12), ("carp",))
+        before = c.dumps()
+        for at in (0, 9, 13):
+            with self.assertRaises(ValueError):
+                c.history.generations("jetty", at=at)
+            with self.assertRaises(ValueError):
+                w.project(c, 10_000, site="jetty", at=at)
+        self.assertEqual(c.dumps(), before)
+
     def test_incoherent_dates_places_and_factors_leave_no_record(self):
         c, window = self.c, self.window
         before = c.dumps()

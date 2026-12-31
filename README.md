@@ -37,6 +37,10 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## How the nine scales work together
+
+[When the garden bell rings](docs/scale-review.md) follows a shipment, a sword flight and a decision inside a willow leaf. Run the same journey with two different clock rates. The review also checks which sects can find masters, how far a cultivator can travel and whether the twenty realms leave room for different life histories.
+
 ## Scale I · Worlds, realms and working roads
 
 In [the puppet courtyard](docs/scale-01.md), Jian insists that the fox worked in Apricot Heaven. The bark seller knows a place called the Hollow Drum. Try the opening with `python3 -m living_wuxia --cosmos`. To see the keeper's numerical references without creating a session, run `python3 -m living_wuxia --cosmos scale`.

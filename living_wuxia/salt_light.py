@@ -59,8 +59,7 @@ def _watch(c, site, clarity_km, noticed):
         raise ValueError("recover the view from the steps at 18:55")
     c.scenes._listener("watcher", "sight")
     duration = c.reference_duration("sky", 2)
-    if c.intervals.intersections(duration)[0] < duration:
-        raise ValueError("resolve the intervening event first")
+    c.intervals.require_clear(duration)
     sight = c.surface.sight(site, "mirror-pan", eye_m=2, target_m=0, clarity_km=clarity_km)
     if site == "drying-rail":
         trip = c.atlas.plan("salt-steps", site, actor="watcher", allowed_routes=("loft-stair",))

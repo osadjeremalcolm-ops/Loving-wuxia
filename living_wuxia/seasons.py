@@ -33,6 +33,20 @@ def sustain_rate(c: Chronicle, world: str, duration: Number, *, body: str,
     available = c.reserves.get(body, reserve).amount
     payment = min(available, duration * cost)
     funded = payment / cost
+    if funded == duration:
+        c.intervals.require_clear(duration)
+    else:
+        # Parents precede children. Split the wheel's parent minutes at exhaustion
+        # and propagate its actual total to every descendant before paying.
+        elapsed = {}
+        for name, clock in c._clocks.items():
+            parent = duration if clock.parent is None else elapsed[clock.parent]
+            if name == world:
+                powered = parent * funded / duration
+                elapsed[name] = powered * clock.rate + (parent - powered) * fallback
+            else:
+                elapsed[name] = parent * clock.rate
+        c.intervals._require_clear_elapsed(elapsed)
     c.reserves.spend(body, {reserve: payment}, reason=reason, consequence=consequence)
     c.advance(funded)
     if payment == available:

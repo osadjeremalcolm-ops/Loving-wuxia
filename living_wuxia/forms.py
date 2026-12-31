@@ -152,6 +152,7 @@ class Forms:
         c = self._session
         duration = minutes(duration)
         elapsed = c.reference_duration(c.atlas.place(place).world, duration)
+        c.intervals.require_clear(elapsed)
         _, paid, reason, consequence = c.reserves._spend(
             body, costs, reason=reason, consequence=consequence)
         if elapsed:
