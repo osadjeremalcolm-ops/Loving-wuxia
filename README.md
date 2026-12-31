@@ -4,7 +4,7 @@ A text RPG about martial lives in a world of cultivation. The game master invent
 
 ## Rules
 
-Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt), [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt), [Phase VIII on Inner Worlds, civilisations and interaction between worlds](rules/phase-08.txt), [Phase IX on Dao, laws, supernatural abilities, manifestations and transformations](rules/phase-09.txt) and [Phase X on Heaven, tribulations, karma, souls and reincarnation](rules/phase-10.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
+Read the [52 original sections](rules/core.txt) together with [Phase I on cosmology, creation, world structure and history](rules/phase-01.txt), [Phase II on geography, territories and supernatural environments](rules/phase-02.txt), [Phase III on races, intelligent species, civilisations and populations](rules/phase-03.txt), [Phase IV on culture, religion, relationships and everyday life](rules/phase-04.txt), [Phase V on the Jianghu, Murim and independent martial society](rules/phase-05.txt), [Phase VI on cultivation anatomy, constitutions, bloodlines and innate abilities](rules/phase-06.txt), [Phase VII on the twenty realms, progression, longevity and breakthroughs](rules/phase-07.txt), [Phase VIII on Inner Worlds, civilisations and interaction between worlds](rules/phase-08.txt), [Phase IX on Dao, laws, supernatural abilities, manifestations and transformations](rules/phase-09.txt), [Phase X on Heaven, tribulations, karma, souls and reincarnation](rules/phase-10.txt) and [Phase XI on sects, ancient families, organisations and institutional life](rules/phase-11.txt). The Many Shores and the Reed Sky are optional settings. Running an example does not start a campaign or select a setting.
 
 ## Run the examples
 
@@ -62,6 +62,18 @@ python3 -m living_wuxia --heaven sixth
 python3 -m living_wuxia --heaven judge
 python3 -m living_wuxia --heaven lantern
 python3 -m living_wuxia --heaven ghost
+python3 -m living_wuxia --sect eaves
+python3 -m living_wuxia --sect pier
+python3 -m living_wuxia --sect court
+python3 -m living_wuxia --sect market
+python3 -m living_wuxia --sect verse
+python3 -m living_wuxia --sect rooms
+python3 -m living_wuxia --sect bells
+python3 -m living_wuxia --sect hands
+python3 -m living_wuxia --sect chestnuts
+python3 -m living_wuxia --sect orchards
+python3 -m living_wuxia --sect silk
+python3 -m living_wuxia --sect roads
 python3 -m living_wuxia --realm 8
 python3 -m unittest discover -s tests
 ```
@@ -300,10 +312,31 @@ Read the [Phase X guide](docs/phase-10.md) for the review, alternative histories
 
 `heaven` keeps offices, petitions, hearings and signs. `karma` follows the people affected by a deed, the rights they can use and the terms of supernatural bonds. `readings` separates an image from its interpretation and traces common sources. `ordeals` tracks danger, timing and the conditions of transformation. `souls` follows an established continuity, the actual means of intervention and the memories a new life can carry. The keeper resolves the causes and the player chooses whom to follow.
 
+## Phase XI · Sects, ancient families, organisations and institutional life
+
+The [Phase XI guide](docs/phase-11.md) reviews the chapter and follows twelve openings through decisions, discoveries, disappointments and changes of household. Start with one observer below. The guide contains keeper information.
+
+| Command | Opening |
+|---|---|
+| `--sect eaves` | The gate may close. The cook has thirty protected guests and sixty bowls of rice. |
+| `--sect pier` | The mirror measured a still body. The applicant draws qi on a turn. |
+| `--sect court` | Xiong flew over the false turn. A novice still needs to understand it on foot. |
+| `--sect market` | A fox tries to give directions to customers who have human noses. |
+| `--sect verse` | A guide’s old recording gives a route that runs straight into a tree. |
+| `--sect rooms` | Three pupils need different things from the last two quiet chambers. |
+| `--sect bells` | The mountain chime still rings. The shepherd’s goats refuse to follow it. |
+| `--sect hands` | Two pairs carry a paper pavilion through the rain. Someone wants its ribbon. |
+| `--sect chestnuts` | A groom stands accused of teaching a step the breeders claim as their own. |
+| `--sect orchards` | The heir owns the land. A foster sister knows the song that brings the cliffs together. |
+| `--sect silk` | The ancestral loom needs a blood key and a reader of a lost court language. |
+| `--sect roads` | Two departures, three available guides and a fourth pair of hands at the market. |
+
+`institutions` keeps charters, roles, decisions and dated assessments of standing. `admissions` records what an applicant demonstrated, which terms people accepted and who received a place. `rosters` checks real timetables, qualifications and room features. `commissions` keeps the agreed work, field events, reports and judgements separate. `households` follows kinship, succession, property, payment and marriage through changes of generation. These services reuse the existing people, gifts, calendars, travel, martial arts, proposals, harvests and discoveries.
+
 ## Preserve a session
 
 The private JSON journal contains all established facts, changes and accounts. The keeper can inspect any of them. Give a player only the appropriate account text. The observer view is a storytelling aid in trusted code. Access control remains the host’s responsibility. Use a neutral subject name for reports. Give later facts new keys to preserve earlier events.
 
 Use `python3 -m living_wuxia --save saves/example.json` after creating the local `saves` directory. The example writes a new file, checks it by reading it back and refuses an existing path. Keep private journals outside public commits. The example never uses a real player's save.
 
-Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all ten journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, and `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.
+Combine `--save` with any example. The optional future in the valleys demonstration uses a separate copy. The saved session remains at the first rehearsal. The reader accepts all eleven journal versions. It writes `lw-1` for the original chronicle, `lw-2` once geography appears, `lw-3` with people or census records, `lw-4` with Phase IV records, `lw-5` with martial arts, bouts, meetings, escorts or letters, `lw-6` with reserves, channels, spiritual roots or gifts, `lw-7` with training, advancement or longevity records, `lw-8` with interior, gate, harvest or discovery records, `lw-9` with path, art, form or law records, `lw-10` with divine offices, petitions, signs, karma, readings, ordeals or soul records, and `lw-11` with institutional, admission, roster, commission or household records. The private journal includes hidden game choices, folded drawings and what other people know. Show only the relevant scene, account or public game view to a player. The tests cover arithmetic, individual agency, travel choices and persistence. Campaign balance still needs play at the table.

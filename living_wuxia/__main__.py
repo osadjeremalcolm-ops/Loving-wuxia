@@ -8,25 +8,32 @@ from .afterlives import song_guest, wrong_house
 from .census import Census, Change
 from .chronicle import Chronicle
 from .clay_voice import clay_voice
+from .duan_orchards import duan_orchards
 from .dying_star import dying_star
 from .empty_oar import empty_oar
 from .examples import reed_sky
 from .expressions import guest_house, last_thread, red_ink, returning_flock, travelling_coat
+from .falling_chestnuts import falling_chestnuts
 from .furnace import last_coals
 from .geography import Claim, Environment
 from .green_stones import green_stones
 from .inner_scenes import funeral_embassy, ordinary_light, red_flakes, winter_sun
 from .kiln import kiln_yard
 from .kiln_heights import kiln_heights
+from .lantern_court import lantern_court
 from .moon_pears import moon_pears
+from .moving_pier import moving_pier
+from .night_market import night_market
 from .night_watch import night_watch
 from .oar_house import oar_house
 from .opera_mask import opera_mask
 from .orchard_fire import orchard_fire
 from .panels import glazed_panels
+from .quiet_chambers import quiet_chambers
 from .quiet_hills import quiet_hills
 from .rain_letter import rain_letter
 from .realms import REALMS, realm
+from .red_eaves import red_eaves
 from .red_ferry import red_ferry
 from .renewal import last_shelter, long_night, three_islands
 from .routes import Passage
@@ -36,15 +43,20 @@ from .seven_poles import seven_poles
 from .singing_clay import singing_clay
 from .sixth_place import sixth_place
 from .sleeping_drum import sleeping_drum
+from .small_bells import small_bells
 from .soft_ladder import soft_ladder
 from .south_wall import hundred_lamps, south_wall
+from .spare_hands import spare_hands
 from .split_fruit import split_fruit
 from .summer import little_summer
+from .summer_silk import summer_silk
 from .travelling_judge import travelling_judge
 from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
+from .western_room import western_room
 from .western_terrace import western_terrace
 from .white_pines import PRIZE, last_bout, white_pines
+from .winter_roads import winter_roads
 
 
 def example() -> Chronicle:
@@ -349,6 +361,26 @@ _HEAVEN = {
 }
 
 
+_SECTS = {
+    "eaves": (red_eaves, "cook", "Red Eaves · Ten minutes to breakfast"),
+    "pier": (moving_pier, "applicant", "The Moving Pier · The lake mirror"),
+    "court": (lantern_court, "xiong", "Nine Tails · A turn under two moons"),
+    "market": (night_market, "sui", "Nine Tails · The bun seller’s map"),
+    "verse": (western_room, "reed", "Western Room · The wick under the tablet"),
+    "rooms": (quiet_chambers, "bursar", "House of the Lime Tree · An hour before dusk"),
+    "bells": (small_bells, "junior", "Hall of Small Bells · The shepherd’s offer"),
+    "hands": (spare_hands, "blade", "Gathering of Spare Hands · Rain at Willow Ford"),
+    "chestnuts": (falling_chestnuts, "pupil", "House of Falling Chestnuts · The old pay book"),
+    "orchards": (duan_orchards, "heir", "Duan orchards · Ten minutes to dawn"),
+    "silk": (summer_silk, "reader", "Summer Loom · Ice at the reunion"),
+    "roads": (winter_roads, "steward", "Lantern Court · Half an hour to moonrise"),
+}
+
+
+def sect_demo(scene: str) -> Chronicle:
+    return _opening(*_SECTS[scene])
+
+
 def heaven_demo(scene: str) -> Chronicle:
     return _opening(*_HEAVEN[scene])
 
@@ -412,6 +444,8 @@ def main() -> None:
                           help="open a Phase IX scene (defaults to the Soft Ladder)")
     examples.add_argument("--heaven", choices=_HEAVEN, nargs="?", const="terrace",
                           help="open a Phase X scene (defaults to the western terrace)")
+    examples.add_argument("--sect", choices=_SECTS, nargs="?", const="eaves",
+                          help="open a Phase XI scene (defaults to Red Eaves)")
     examples.add_argument("--realm", type=int, choices=range(1, len(REALMS) + 1), metavar="RANK",
                           help="look up the common realm at a rank from 1 to 20")
     parser.add_argument("--save", type=Path,
@@ -427,7 +461,9 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.heaven:
+    if args.sect:
+        session = sect_demo(args.sect)
+    elif args.heaven:
         session = heaven_demo(args.heaven)
     elif args.dao:
         session = dao_demo(args.dao)

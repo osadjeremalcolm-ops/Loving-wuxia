@@ -138,7 +138,7 @@ class Routines:
         self._session._journal.append(["routine", "finish", key, reason])
 
     def next(self, key: str, at: Number | None = None, *,
-             place: str | None = None) -> Occurrence | None:
+             place: str | None = None, participant: str | None = None) -> Occurrence | None:
         """Earliest current or later occurrence, optionally in or around a venue."""
         key = label(key)
         world = self.routine(key).world
@@ -150,6 +150,8 @@ class Routines:
                 return None
         versions = self._versions[key]
         for i, (effective, rule) in enumerate(versions):
+            if participant is not None and participant not in rule.participants:
+                continue
             if place is not None and rule.place is not None:
                 if not (atlas.contains(place, rule.place) or atlas.contains(rule.place, place)):
                     continue
@@ -170,6 +172,21 @@ class Routines:
                     break
                 start += period
         return None
+
+    def busy(self, person: str, world: str, start: Number, end: Number) -> bool:
+        """Scheduled overlap on this clock. A slot ending at the start is clear."""
+        person, world = label(person), label(world)
+        self._session.people.person(person)
+        self._session.reading(world)
+        start, end = minutes(start), minutes(end)
+        if start >= end:
+            raise ValueError("expected a positive interval")
+        for key in self._versions:
+            if self.routine(key).world == world:
+                event = self.next(key, start, participant=person)
+                if event is not None and event.start < end:
+                    return True
+        return False
 
     def active(self, key: str, at: Number | None = None, *, place: str | None = None) -> bool:
         now = self._session.reading(self.routine(key).world) if at is None else minutes(at)
