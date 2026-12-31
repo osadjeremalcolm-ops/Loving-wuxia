@@ -15,10 +15,12 @@ from .folds import Folds
 from .geography import label as _label
 from .gifts import Gifts
 from .letters import Letters
+from .longevity import Longevity
 from .martial import Martial
 from .meetings import Meetings
 from .pastimes import Pastimes
 from .people import People
+from .progression import Progression
 from .register import CensusBook
 from .reserves import Reserves
 from .roots import Roots
@@ -26,9 +28,10 @@ from .routes import Passage, PassagePreview, minutes
 from .routines import Routines
 from .services import Services
 from .social import Social
+from .training import Training
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 7)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 8)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -99,6 +102,9 @@ class Chronicle:
         self.reserves = Reserves(self)
         self.gifts = Gifts(self)
         self.roots = Roots(self)
+        self.longevity = Longevity(self)
+        self.training = Training(self)
+        self.progression = Progression(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -119,6 +125,9 @@ class Chronicle:
             "reserve": (6, self.reserves),
             "gift": (6, self.gifts),
             "root": (6, self.roots),
+            "longevity": (7, self.longevity),
+            "training": (7, self.training),
+            "progression": (7, self.progression),
         }
 
     @property
@@ -172,6 +181,7 @@ class Chronicle:
         if duration == 0:
             return
         elapsed = {name: duration * rate for name, rate in self._rates().items()}
+        self.longevity._advance(elapsed)
         self.people._advance(elapsed)
         self.atlas._advance(elapsed)
         for name, delta in elapsed.items():
