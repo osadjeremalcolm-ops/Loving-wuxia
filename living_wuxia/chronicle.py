@@ -36,6 +36,7 @@ from .urban_life import UrbanLife
 from .neighbours import Neighbours
 from .sect_charters import Sects
 from .continuity import Continuity
+from .presentation import Panels
 from .folds import Folds
 from .frontiers import Frontiers
 from .forces import Forces
@@ -257,6 +258,7 @@ class Chronicle:
         self.neighbours = Neighbours(self)
         self.sects = Sects(self)
         self.continuity = Continuity(self)
+        self.panels = Panels(self)
         self.simulation = Simulation(self)
         self.recap = WorldRecap(self)
         # First supporting format and owner of each journal event family.

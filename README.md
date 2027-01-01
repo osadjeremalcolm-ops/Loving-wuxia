@@ -37,6 +37,20 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Open the cultivator record
+
+[**Package XXIII · Character panels and gameplay presentation**](docs/character-panels.md) gives you 17 views of the current campaign. At Birch Station, check your supplies and the unfinished guard drill. Answer Chen in your own words, then see what changed on the climb. You can also take a reading copy away from the game.
+
+```sh
+python3 -m living_wuxia --pine-pass --save station.json
+python3 -m living_wuxia --resume station.json --panel overview --width 32
+python3 -m living_wuxia --reply station.json --decision accept --say "Only for those two seals." --advance --panel auto --save pass.json
+python3 -m living_wuxia --resume pass.json --panel changes --since station.json
+python3 -m living_wuxia --resume pass.json --folio pass.html
+```
+
+Use `--panel menu` to find a view. With `--panel auto`, a turn that changes your holdings, condition or progress puts a short account above the scene. Dialogue can stand on its own. Open `pass.html` offline to browse the player record.
+
 ## Pick up an unfinished scene
 
 [**Package XXII · Narrative continuity and contextual GM integration**](docs/narrative-continuity.md) remembers the last visit, the exact words exchanged, who heard them and what remains of your instruction. Try a five-minute reminder while climbing Pine Pass. You can ask for clarification before deciding whether Chen may copy your footwork.
