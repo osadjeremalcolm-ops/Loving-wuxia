@@ -65,6 +65,7 @@ class Atlas:
         self._reports: dict[tuple[str, str], list[Report]] = {}
         self._budgets: dict[str, dict[str, Fraction]] = {}
         self._positions: dict[str, str] = {}
+        self._arrivals: dict[str, Fraction] = {}
         self._origins: dict[str, str | None] = {}
         self._veins: dict[str, Vein] = {}
         self._sites: dict[str, str] = {}
@@ -342,6 +343,7 @@ class Atlas:
     def _retire_body(self, actor: str) -> None:
         """Part of the loss event. Historical locations stay in the journal."""
         self._positions.pop(actor)
+        self._arrivals.pop(actor)
         self._origins.pop(actor, None)
         self._budgets.pop(actor, None)
 
@@ -356,7 +358,13 @@ class Atlas:
         if not self._session.interiors.active(self.place(place).world):
             raise ValueError("cannot place a body in a destroyed world")
         self._origins[actor] = self._positions.get(actor)
+        if self._origins[actor] != place:
+            self._arrivals[actor] = self._session.now
         self._positions[actor] = place
+
+    def arrived(self, actor: str) -> Fraction:
+        """Reference time of arrival at the current place, including a GM relocation."""
+        return self._arrivals[actor]
 
     def previous_position(self, actor: str) -> str | None:
         """The actual starting point of the last movement, including a GM relocation."""

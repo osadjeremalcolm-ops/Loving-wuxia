@@ -11,7 +11,7 @@ from fractions import Fraction
 from .background import Action, Ambition, Choice, _OPTIONS, _wire
 from .geography import _fields, label
 from .harvest import _count, _exact
-from .motives import CONDITIONS, Crossing, Heard, Identity, Interest, Affiliation, View
+from .motives import CONDITIONS, Crossing, Heard, Identity, Interest, Affiliation, Pursuing, View
 from .training import _distinct
 
 
@@ -39,7 +39,7 @@ class Experience:
         return f"{owner} remembers {self.aim} ({self.result} × {len(events)}, latest {events[-1]})."
 
 
-Condition = Heard | Identity | Interest | View | Crossing | Affiliation | Experience
+Condition = Heard | Identity | Interest | View | Crossing | Affiliation | Pursuing | Experience
 _CHECKS = {cls.__name__: cls for cls in (*CONDITIONS, Experience)}
 
 
@@ -184,11 +184,14 @@ class Personality:
         self._progress = {}
         self._retired = {}
 
-    def _log(self, start, *details):
+    def _log(self, start, *details, conditions):
         journal = self._session._journal
         family = "intentions" if any(e[0] == "encounters" for e in journal[start:]) else "personality"
         if any(e[0] == "associations" for e in journal[start:]):
             family = "collective"
+        if (any(e[0] == "practice" for e in journal[start:])
+                or any(isinstance(test, Pursuing) for test in conditions)):
+            family = "pursuit"
         journal[start:] = [[family, *details, journal[start:]]]
 
     def profiles(self, person):
@@ -224,7 +227,8 @@ class Personality:
                 raise ValueError("revise active goals before dropping their motives")
         row = Character(c.now, temperament, label(reason))
         self._profiles.setdefault(person, []).append(row)
-        self._log(len(c._journal), "set", person, temperament._record(), row.reason)
+        self._log(len(c._journal), "set", person, temperament._record(), row.reason,
+                  conditions=(test for r in temperament.reactions for test in r.when))
         return row
 
     def _prepare(self, body, place, goals, reason, review_after):
@@ -255,7 +259,8 @@ class Personality:
         self._progress[key] = {}
         self._retired[key] = set()
         self._log(start, "pursue", key, plan.body, plan.place, [g._record() for g in goals],
-                  t.at, t.period, t.through, row.reason, review_after)
+                  t.at, t.period, t.through, row.reason, review_after,
+                  conditions=(test for g in goals for test in g.requires))
         return row
 
     def revise(self, key, goals, *, reason):
@@ -268,7 +273,8 @@ class Personality:
         row = c.background._revise(key, plan, reason=reason)
         self._goals[key] = goals
         self._retired[key].clear()
-        self._log(start, "revise", key, [g._record() for g in goals], row.reason)
+        self._log(start, "revise", key, [g._record() for g in goals], row.reason,
+                  conditions=(test for g in goals for test in g.requires))
         return row
 
     def consider(self, key):
@@ -337,7 +343,9 @@ class Personality:
                 setbacks.append(goal.aim)
             if choice.index is not None and first <= choice.index < first + len(goal.options):
                 aim, motive = goal.aim, goal.motive
-                primary = choice.index == first
+                primary = choice.index == first and c.background._credit(choice.action)
+                if choice.index == first and not primary and not c.background._needs_answer(choice.action):
+                    setbacks.append(aim)
                 if primary:
                     earned[aim] += 1
                 break

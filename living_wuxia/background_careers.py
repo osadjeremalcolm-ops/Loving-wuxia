@@ -118,6 +118,8 @@ class Rehearse:
         issue = _obstacle(c, body, place, protected, course, self.work, self.minutes, self.skill)
         if issue:
             return issue
+        if not c.cultivation._practice_window(self.course, body, place, self.minutes):
+            return "Too little practice time here since the last change or crossing."
         if self.step and self.step not in course.remaining:
             return f"Already completed {self.step}."
         if (c.reading(c.atlas.place(place).world) < self.minutes

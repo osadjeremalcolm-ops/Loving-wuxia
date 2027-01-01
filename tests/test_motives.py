@@ -6,7 +6,7 @@ import json
 import unittest
 
 from living_wuxia import Body, Chronicle, Institution, Opportunity, Person, Place
-from living_wuxia.motives import CONDITIONS, Affiliation, Crossing, Heard, Identity, Interest, View
+from living_wuxia.motives import CONDITIONS, Affiliation, Crossing, Heard, Identity, Interest, Pursuing, View
 
 
 class MotivesTests(unittest.TestCase):
@@ -125,9 +125,14 @@ class MotivesTests(unittest.TestCase):
         self.c.groups.prepare("hall", Institution("Oar", "Guild", "gate", "Train pilots",
                                                   "Fares", "Students", "One vote each"))
         self.check(Affiliation("hall"), False)
+        self.c.progression.establish("li", 0, basis="Piloting lessons.")
+        self.c.training.begin("footing", "li", "Stand amid the waves", target=1, steps=("rock",))
+        self.check(Pursuing("footing", step="rock"), True)
+        with self.assertRaises(ValueError):
+            Pursuing("footing").validate(self.c, "su")
         examples = (Heard("trial", within=3), View("su", "trust", "low"),
                     Identity("loyalties", "Crews"), Interest("exam", intent="enter"),
-                    Crossing("failure"), Affiliation("hall", "leader"))
+                    Crossing("failure"), Affiliation("hall", "leader"), Pursuing("footing"))
         self.assertEqual(set(CONDITIONS), {type(item) for item in examples})
         for item in examples:
             with self.assertRaises(KeyError):
