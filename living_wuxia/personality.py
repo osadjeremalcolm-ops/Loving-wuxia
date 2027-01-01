@@ -202,6 +202,8 @@ class Personality:
             family = "instinct"
         if any(e[0] == "family" for e in journal[start:]):
             family = "household_goals"
+        if any(e[0] == "world_action" for e in journal[start:]):
+            family = "world_goal"
         journal[start:] = [[family, *details, journal[start:]]]
 
     def profiles(self, person):
@@ -295,7 +297,7 @@ class Personality:
         owner, protected = row.owner, c.background.protected()
         profiles = self._profiles[owner]
         temperament = profiles[-1].temperament
-        if issue := c.background._unavailable(row, protected):
+        if issue := c.background._unavailable(row, protected) or c.simulation._guard(key):
             return Reflection(c.now, owner, len(profiles), None, None, (), (), (), (),
                               (), False, False, Choice(None, None, (issue,), ()))
 
@@ -339,7 +341,7 @@ class Personality:
                 i = offsets[goal.aim]
                 indexes.extend(range(i, i + len(goal.options)))
 
-        choice = c.background._choose(row, protected, indexes)
+        choice = c.background._choose(row, protected, indexes, key=key)
         if not indexes:
             choice = Choice(None, None, ("No current aim is both wanted and in reach.",),
                             choice.claims)

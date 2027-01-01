@@ -922,6 +922,8 @@ def show_worlds(kind):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
+    examples.add_argument("--lantern-weir", nargs="?", choices=("share", "keep"), const="share",
+                          help="Let the grove share its spring with the school or keep the flow")
     examples.add_argument("--rain-lock", nargs="?", choices=("paid", "short"), const="paid",
                           help="See how one copper changes the succession at Rain Lock")
     examples.add_argument("--thunder-orchard", nargs="?", choices=("four", "five"), const="four",
@@ -1096,7 +1098,11 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.rain_lock:
+    if args.lantern_weir:
+        from .lantern_weir import lantern_weir
+        session = lantern_weir(divert=args.lantern_weir == "share")
+        print(session.scenes.inspect())
+    elif args.rain_lock:
         from .rain_lock import rain_lock
         session = rain_lock(short=args.rain_lock == "short")
         print(session.scenes.inspect())

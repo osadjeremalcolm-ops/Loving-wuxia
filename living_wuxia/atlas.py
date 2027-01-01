@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from collections.abc import Mapping
 from copy import copy
 from dataclasses import asdict, dataclass, replace
@@ -74,6 +75,9 @@ class Atlas:
         self._sites: dict[str, str] = {}
         self._demands: dict[str, dict] = {}
         self._delivered: dict[str, dict] = {}
+        # One snapshot per physical or draw change, never per elapsed minute.
+        self._flow_changes = {}
+        self._enacted_draws = set()
 
     def _log(self, *event):
         self._session._journal.append(["atlas", *event])
@@ -482,6 +486,8 @@ class Atlas:
         self.place(place)
         self._sites[key], self._veins[key] = place, vein
         self._delivered[key], self._demands[key] = {}, {}
+        self._flow_changes[key] = []
+        self._snapshot_flow(key)
         self._log("vein", key, place, asdict(vein))
 
     def vein(self, key: str) -> Vein:
@@ -494,6 +500,7 @@ class Atlas:
         if not isinstance(vein, Vein):
             raise TypeError("expected a Vein")
         self._veins[key] = vein
+        self._snapshot_flow(key)
         self._log("revise-vein", key, asdict(vein), reason)
 
     def set_draw(self, key: str, demands: Mapping[str, Number], *, reason: str) -> None:
@@ -501,7 +508,34 @@ class Atlas:
         reason = label(reason)
         self.vein(key).advance(0, demands)
         self._demands[key] = {k: Fraction(v) for k, v in demands.items()}
+        self._snapshot_flow(key)
         self._log("draw", key, self._demands[key].copy(), reason)
+
+    def demands(self, key: str) -> dict[str, Fraction]:
+        """Current requested rates per local minute, before proportional shortfall."""
+        return self._demands[key].copy()
+
+    def _snapshot_flow(self, key):
+        at = self._session.reading(self.place(self._sites[key]).world)
+        history = self._flow_changes[key]
+        if history and history[-1][0] == at:
+            history.pop()
+        history.append((at, self.vein(key), self.demands(key), self.delivered(key)))
+
+    def delivered_at(self, key: str, local: Number) -> dict[str, Fraction]:
+        """Cumulative delivery at an actual local reading, including any shortfall."""
+        at = minutes(local)
+        history = self._flow_changes[key]
+        if at < history[0][0] or at > self._session.reading(self.place(self._sites[key]).world):
+            raise ValueError("choose a reading within the recorded life of the vein")
+        i = bisect_right(history, at, key=lambda row: row[0]) - 1
+        start, vein, demands, previous = history[i]
+        result = previous.copy()
+        if start == at:
+            return result
+        for name, amount in vein.advance(at - start, demands).delivered.items():
+            result[name] = result.get(name, Fraction()) + amount
+        return result
 
     def delivered(self, key: str) -> dict[str, Fraction]:
         return self._delivered[key].copy()

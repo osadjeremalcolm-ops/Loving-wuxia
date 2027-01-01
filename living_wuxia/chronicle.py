@@ -67,6 +67,8 @@ from .pastimes import Pastimes
 from .paths import Paths
 from .people import People
 from .personality import Personality
+from .simulation import Simulation
+from .world_recap import WorldRecap
 from .population import Population
 from .practitioners import Practitioners
 from .power import Power
@@ -98,7 +100,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 37)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 38)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -239,6 +241,8 @@ class Chronicle:
         self.commerce = Commerce(self)
         self.frontiers = Frontiers(self)
         self.network = SocialNetwork(self)
+        self.simulation = Simulation(self)
+        self.recap = WorldRecap(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -346,6 +350,10 @@ class Chronicle:
             "lineage": (36, self.lineages),
             "family": (36, self.background),
             "household_goals": (36, self.personality),
+            "simulation": (37, self.simulation),
+            "shared_flow": (37, self.reserves),
+            "world_action": (37, self.background),
+            "world_goal": (37, self.personality),
         }
 
     @property
@@ -516,6 +524,9 @@ class Chronicle:
                 or not isinstance(data["events"], list)):
             raise ValueError("unsupported chronicle format")
         result = cls()
+        # Old saves could assign the same flow to both crops and cultivation.
+        # Replay those decisions as recorded, then preview with one shared balance.
+        result.reserves._loading = True
         for index, event in enumerate(data["events"]):
             try:
                 match event:
@@ -543,11 +554,12 @@ class Chronicle:
                             raise ValueError("event requires a later journal version")
                         owner._replay(details)
                         if (owner in (result.background, result.personality, result.bouts,
-                                      result.scenes, result.relationships, result.wilds)
+                                      result.scenes, result.relationships, result.wilds, result.reserves)
                                 and result._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:
                         raise ValueError("unknown event")
             except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
                 raise ValueError(f"invalid event at index {index}") from exc
+        result.reserves._loading = False
         return result

@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Decide who gets the spring at Lantern Weir
+
+At [**Lantern Weir**](docs/integrated-world.md), two council seals can send spirit qi to a cultivation school. The same spring ripens the pears that pay a family's debts. Compare `python3 -m living_wuxia --lantern-weir share` and `python3 -m living_wuxia --lantern-weir keep`. Only one ballot changes. You play the ferry keeper, and the decision on the landing stays yours.
+
+Package XIII lets actual decisions start other work. Build a response with `c.simulation.follow`, leave the choice of goal to a character with `c.simulation.pursue`, or date a local environmental consequence with `c.simulation.effect`. The [guide](docs/integrated-world.md) covers evidence, delays, competing claims, shared qi and separate recaps for the keeper and each witness. New events use `lw-37` with the existing Scale IX rulebook.
+
 ## Take the ferry at Rain Lock
 
 In [**Rain Lock**](docs/living-lineages.md), Xie Fei hears the current his grandmother heard. His adopted sister Yun has a claim on the brass key. A potter is still waiting for nine copper. Compare `python3 -m living_wuxia --rain-lock paid` and `python3 -m living_wuxia --rain-lock short` to see what one missing coin changes over the course of a succession.

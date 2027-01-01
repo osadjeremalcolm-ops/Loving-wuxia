@@ -74,7 +74,11 @@ class Reserves:
         self._history: dict[tuple[str, str], list[ReserveChange]] = {}
         self._lots: dict[tuple[str, str], Intake] = {}
         self._received: dict[tuple[str, str], Fraction] = {}
-        self._claimed: dict[tuple[str, str], Fraction] = {}
+        # Legacy branches track both the gross intake (for replay checks)
+        # and how much must still be retired alongside wild growth.
+        self._claimed: dict[tuple[str, str], tuple[Fraction, Fraction]] = {}
+        self._joined = set()
+        self._loading = False
 
     def _log(self, *event):
         self._session._journal.append(["reserve", *event])
@@ -190,15 +194,67 @@ class Reserves:
         return entry
 
     def from_vein(self, body: str, lot: str, vein: str, branch: str, amount: Number) -> Intake:
-        """Allocate actual branch deliveries across bodies without drawing a second time."""
+        """Allocate actual branch deliveries once, including across wild blooms."""
+        return self._draw(body, lot, vein, branch, amount)
+
+    def _legacy_claim(self, key, amount=Fraction()):
+        # Old journals could charge the same unit to both ledgers. Preserve
+        # those outcomes without letting a past overlap consume future qi.
+        gross, pending = self._claimed.get(key, (Fraction(), Fraction()))
+        c, (vein, branch) = self._session, key
+        delivered = c.atlas.delivered(vein).get(branch, 0)
+        spent = sum(hi - lo for lo, hi in c.ecology._spent.get(key, ()))
+        self._claimed[key] = gross + amount, min(pending + amount, delivered - spent)
+
+    def _merge(self, vein, branch):
+        clock, key = self._session.ecology, (vein, branch)
+        if key in self._claimed:
+            pending = self._claimed[key][1]
+            return clock._allocation(vein, branch, Fraction(), pending)[1]
+        return clock._spent.get(key, ())
+
+    def _join(self, key):
+        clock = self._session.ecology
+        if key not in self._claimed or key not in clock._watered:
+            raise ValueError("no separate claims to combine")
+        clock._spent[key] = self._merge(*key)
+        self._joined.add(key)
+        del self._claimed[key]
+        self._session._journal.append(["shared_flow", "join", *key])
+
+    def _share(self):
+        """Bring old allocations into a mixed-use branch before new decisions."""
+        for key in sorted(self._claimed.keys() & self._session.ecology._watered):
+            self._join(key)
+
+    def _available(self, vein, branch, amount, since=None):
+        c = self._session
+        baseline = Fraction() if since is None else c.atlas.delivered_at(vein, since).get(branch, 0)
+        return c.ecology._allocation(vein, branch, baseline, amount,
+                                     previous=self._merge(vein, branch))
+
+    def _draw(self, body, lot, vein, branch, amount, *, since=None, legacy=False):
         body, lot, vein = self._body(body), label(lot), label(vein)
         label(branch)  # Branch IDs on the atlas preserve exact spelling.
         amount = minutes(amount, "intake", positive=True)
-        total = self._claimed.get((vein, branch), Fraction()) + amount
+        c, key = self._session, (vein, branch)
+        if not legacy and (since is not None or key in c.ecology._watered or key in self._joined):
+            allocated, spent = self._available(vein, branch, amount, since)
+            if allocated != amount:
+                raise ValueError("insufficient unclaimed delivery on this branch")
+            entry = self._receive(body, lot, amount, f"{vein} / {branch}")
+            c.ecology._spent[key] = spent
+            self._claimed.pop(key, None)
+            self._joined.add(key)
+            c._journal.append(["shared_flow", "draw", body, lot, vein, branch, amount, since])
+            return entry
+        if key in self._joined:
+            raise ValueError("the branch now uses shared deliveries")
+        total = self._claimed.get(key, (0, 0))[0] + amount
         if total > self._session.atlas.delivered(vein).get(branch, 0):
             raise ValueError("insufficient unclaimed delivery on this branch")
         entry = self._receive(body, lot, amount, f"{vein} / {branch}")
-        self._claimed[vein, branch] = total
+        self._legacy_claim(key, amount)
         self._log("vein", body, lot, vein, branch, amount)
         return entry
 
@@ -249,7 +305,11 @@ class Reserves:
             case ["intake", body, lot, amount, source]:
                 self.intake(body, lot, _exact(amount), source=source)
             case ["vein", body, lot, vein, branch, amount]:
-                self.from_vein(body, lot, vein, branch, _exact(amount))
+                self._draw(body, lot, vein, branch, _exact(amount), legacy=True)
+            case ["join", vein, branch]:
+                self._join((vein, branch))
+            case ["draw", body, lot, vein, branch, amount, None]:
+                self._draw(body, lot, vein, branch, _exact(amount))
             case ["refine", body, lot, key, amount, method, yielded]:
                 self.refine(body, lot, key, _exact(amount), method=method, yielded=_exact(yielded))
             case ["recover", body, key, amount, reason, condition]:
