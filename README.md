@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Play 240 years later at Warm Ford
+
+[The ninth measure](docs/warm-ford.md) follows nine stewards, a potter, a small sect and two outside levies from 51 to 291 OF. Start at Lan Zhi's first disputed delivery with `python3 -m living_wuxia --centuries`. The engine resolves the earlier years in a fresh chronicle and stops before Zhi acts.
+
+Use `python3 -m living_wuxia --centuries compare` for the keeper's five histories under the same weather. Add `--blight` to halve three harvests or `--weather 7` to repeat the comparison with a different pattern of rainfall.
+
 ## How the nine scales work together
 
 [When the garden bell rings](docs/scale-review.md) follows a shipment, a sword flight and a decision inside a willow leaf. Run the same journey with two different clock rates. The review also checks which sects can find masters, how far a cultivator can travel and whether the twenty realms leave room for different life histories.

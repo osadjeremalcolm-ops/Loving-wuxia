@@ -175,6 +175,7 @@ from .upland_stakes import upland_stakes
 from .valleys import SKILL, next_feast, six_valleys
 from .veins import Vein
 from .walking_forge import walking_forge
+from .warm_ford import PATHS as FORD_PATHS, SEED as FORD_SEED, comparison, simulate
 from .warm_handles import warm_handles
 from .wedding_bark import wedding_bark
 from .western_room import western_room
@@ -921,6 +922,12 @@ def show_worlds(kind):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
+    examples.add_argument("--centuries", choices=(*FORD_PATHS, "compare"), nargs="?", const="stores",
+                          help="play Warm Ford after 240 years or compare five local histories")
+    parser.add_argument("--blight", action="store_true",
+                        help="halve three consecutive millet crops at Warm Ford")
+    parser.add_argument("--weather", type=int, metavar="SEED",
+                        help="select the harvest weather record for --centuries")
     examples.add_argument("--cosmos", choices=("fox", "scale"), nargs="?", const="fox",
                           help="visit the puppet theatre or inspect the keeper's scale")
     examples.add_argument("--surface", choices=("light", "scale"), nargs="?", const="light",
@@ -999,6 +1006,8 @@ def main() -> None:
     parser.add_argument("--save", type=Path,
                         help="write a new private example journal, never overwrite one")
     args = parser.parse_args()
+    if (args.weather is not None or args.blight) and not args.centuries:
+        parser.error("choose --centuries for weather or blight")
     if args.through is not None and (args.resume is None or not args.resume.is_dir()):
         parser.error("select an earlier edition only for a handover directory")
     if args.resume is not None:
@@ -1067,7 +1076,16 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.history == "seal":
+    if args.centuries:
+        seed = FORD_SEED if args.weather is None else args.weather
+        if args.centuries == "compare":
+            if args.save:
+                parser.error("choose a single history to save")
+            print(comparison(seed=seed, blight=args.blight))
+            return
+        session = simulate(args.centuries, seed=seed, blight=args.blight).session
+        print(session.scenes.inspect())
+    elif args.history == "seal":
         from .square_seal import square_seal
         session = square_seal()
         print(session.scenes.inspect())
