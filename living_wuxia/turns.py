@@ -568,10 +568,18 @@ class Turns:
         return c.intervals.end(label(reason))
 
     def respond(self, key, words, *, source="You"):
-        """Speak freely to a messenger. Never consume an invitation or a private review."""
+        """Answer a direct line or a messenger. Keep proposals and private reviews distinct."""
         c = self._session
         key, source = label(key), label(source)
         label(words)
+        if c.intervals.current() is None:
+            if self.current() or c.intervals.due() or key in c.directions._orders:
+                raise ValueError("resolve the pending work before a fresh reply")
+            line = c.scenes.addressed()
+            c.scenes.unused(f"turn/{key}/1")
+            step = Step(Clause("quote", words, listener=line.body), Say(line.subject, source))
+            self.plan(key, c.scenes.body(), words, (step,), limits="Only the words supplied.")
+            return self.play(key)
         span, still = c.requests._view()
         due = c.intervals.due()
         if span.paused or len(due) != 1 or key in c.directions._orders:

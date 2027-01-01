@@ -9,6 +9,7 @@ from unicodedata import combining, east_asian_width
 from .geography import _labels, label
 from .harvest import _count
 from .identity import Body, Person
+from .roots import POTENTIAL_DOMAINS
 from .training import _distinct
 
 
@@ -91,6 +92,8 @@ class Lives:
         self._tables = {}
         self._current = {}
         self._entered = set()
+        self._residents = set()
+        self._openings = set()
         self._lines = {}
 
     def _log(self, *event):
@@ -206,9 +209,7 @@ class Lives:
         self._log("draw", who, field, ticket, reroll)
         return row
 
-    def enter(self, who, person: Person, body: Body, *, place, reason):
-        """Apply the keeper's resulting profile through the ordinary people service."""
-        who, place, reason = map(label, (who, place, reason))
+    def _ready(self, who, person, body):
         self._fresh(who)
         facts = self.current(who)
         if self._tables[who].keys() - facts.keys():
@@ -217,9 +218,52 @@ class Lives:
             raise TypeError("use a Person and a Body")
         if facts.get("name", person.name) != person.name:
             raise ValueError("keep the established name")
+        return facts
+
+    def enter(self, who, person: Person, body: Body, *, place, reason):
+        """Apply the keeper's resulting profile through the ordinary people service."""
+        who, place, reason = map(label, (who, place, reason))
+        self._ready(who, person, body)
         self._session.people._register(who, person, body, place=place, reason=reason, newborn=True)
         self._entered.add(who)
         self._log("enter", who, asdict(person), asdict(body), place, reason)
+
+    def arrive(self, who, person: Person, body: Body, *, place, age, reason):
+        """Register a resident whose earlier years precede the first campaign instant."""
+        c = self._session
+        who, place, reason = map(label, (who, place, reason))
+        facts = self._ready(who, person, body)
+        if facts.get("age", str(age)) != str(_count(age, zero=True)):
+            raise ValueError("keep the established starting age")
+        if who in c.people._people or who in c.atlas._positions or c.atlas.budgets(who):
+            raise ValueError("introduce a new identity")
+        c._inherit_memories(None, who)
+        # Prior memories can have evidence from years before registration. Only a
+        # recorded birth or separation establishes an independent beginning now.
+        first = len(c._journal)
+        c.people.add_person(who, person, body, place=place, reason=reason)
+        c.longevity.register(who, age, reason=reason)
+        self._entered.add(who)
+        self._residents.add(who)
+        c._journal[first:] = [["resident", "arrive", who, asdict(person), asdict(body),
+                              place, age, reason, facts]]
+
+    def confirm(self, who):
+        """Cross-check the opening books once. Later changes have their own causes."""
+        c, who = self._session, label(who)
+        if who not in self._residents or who in self._openings or c.people.owner(who) != who:
+            raise ValueError("confirm a newly introduced resident once")
+        root = c.roots.root(who)
+        pool = c.reserves.get(who, "stamina")
+        summary = dict(
+            name=c.people.person(who).name, age=str(c.longevity.exposure(who).age),
+            place=c.atlas.position(who), coins=c.markets.balance(who),
+            stamina=[str(pool.amount), str(pool.capacity)], rank=c.progression.get(who).rank,
+            root=list(root.affinities), quality=root.grade,
+            aptitude={d: c.roots.potential(who, d).aptitude for d in POTENTIAL_DOMAINS},
+            courses=list(c.training.courses(who)))
+        self._openings.add(who)
+        c._journal.append(["resident", "confirm", who, summary])
 
     def pin(self, observer, field, subject, *, index, evidence):
         """Choose an account already received by this observer. No keeper facts."""
@@ -251,6 +295,35 @@ class Lives:
         local = int(c.reading(c.atlas.place(place).world))
         return f"{local // 60 % 24:02}:{local % 60:02}"
 
+    def _display(self, observer):
+        """Refresh only self-observations pinned at entry. Keep earlier testimony intact."""
+        c = self._session
+        rows = self.lines(observer)
+        values = {row.field: row.reading for row in rows}
+        if observer not in self._openings:
+            return values
+        opening = {row.field for row in rows if row.evidence == "known"
+                   and row.subject == "opening/" + row.field.lower().replace(" ", "-")}
+        if c.people._owners.get(observer) == observer:
+            if "Age" in opening:
+                values["Age"] = str(int(c.longevity.exposure(observer).age))
+            if "Stamina" in opening:
+                pool = c.reserves.get(observer, "stamina")
+                values["Stamina"] = f"{pool.amount}/{pool.capacity}"
+        else:
+            for field in opening.intersection(("Age", "Stamina")):
+                values.pop(field)
+        if "Realm" in opening:
+            current = c.progression.get(observer).current
+            values["Realm"] = current.name if current else "Before Body Tempering"
+        if "Cultivation Progress" in opening and "foundation" in c.training.courses(observer):
+            course = c.training.get("foundation")
+            if course.history:
+                values["Cultivation Progress"] = (
+                    f"{course.spent} minutes, {len(course.completed)} of {len(course.steps)} "
+                    "exercises demonstrated in the opening course.")
+        return values
+
     def panel(self, observer, *, fields=None, classic=False, clock=False, purse=False,
               heading="Cultivator Record"):
         """A read-only view. Opt into the observer's own clock and purse when known."""
@@ -258,7 +331,7 @@ class Lives:
         self._session.people.person(observer)
         if any(type(x) is not bool for x in (classic, clock, purse)):
             raise TypeError("set display flags explicitly")
-        values = {row.field: row.reading for row in self.lines(observer)}
+        values = self._display(observer)
         if purse:
             values["Purse"] = f"{self._session.markets.balance(observer)} coppers"
         if fields is not None:
@@ -323,6 +396,14 @@ class Lives:
                 self.draw(who, field, ticket=ticket, reroll=reroll)
             case ["enter", who, dict() as profile, dict() as body, place, reason]:
                 self.enter(who, Person(**profile), Body(**body), place=place, reason=reason)
+            case ["arrive", who, dict() as profile, dict() as body, place, age, reason, facts]:
+                if self.current(who) != facts:
+                    raise ValueError("the starting profile differs from the recorded draws")
+                self.arrive(who, Person(**profile), Body(**body), place=place, age=age, reason=reason)
+            case ["confirm", who, dict() as summary]:
+                self.confirm(who)
+                if self._session._journal[-1][-1] != summary:
+                    raise ValueError("the initial campaign books disagree with the opening")
             case ["pin", who, field, subject, index, evidence]:
                 self.pin(who, field, subject, index=index, evidence=evidence)
             case ["unpin", who, field]:

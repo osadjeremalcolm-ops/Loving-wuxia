@@ -28,6 +28,7 @@ from .carved_fish import carved_fish
 from .cast_antler import cast_antler
 from .census import Census, Change
 from .chronicle import Chronicle, _unique_fields
+from .campaign import CharacterDraft
 from .clay_fish import clay_fish
 from .clay_voice import clay_voice
 from .cliff_bells import cliff_bells
@@ -209,12 +210,12 @@ def example() -> Chronicle:
     return c
 
 
-def save_new(session: Chronicle, path: Path) -> None:
+def save_new(session: Chronicle | CharacterDraft, path: Path) -> None:
     """Use an exclusive new file with owner-only permissions on POSIX."""
     with open(path, "x", encoding="utf-8",
               opener=lambda name, flags: os.open(name, flags, 0o600)) as f:
         f.write(session.dumps())
-    if Chronicle.loads(path.read_text(encoding="utf-8")).dumps() != session.dumps():
+    if type(session).loads(path.read_text(encoding="utf-8")).dumps() != session.dumps():
         raise RuntimeError("save did not round-trip")
 
 
@@ -920,9 +921,58 @@ def show_worlds(kind):
         print(" ", row.guidance)
 
 
+def _creation_args(parser, examples):
+    examples.add_argument("--new", action="store_true", help="start a fresh campaign at Tern Harbour")
+    examples.add_argument("--create", type=Path, nargs="?", const=True, metavar="DRAFT",
+                          help="begin character creation or continue a private draft")
+    group = parser.add_argument_group("Starting a life")
+    group.add_argument("--concept", help="private memo only, use --choose for each binding part of the concept")
+    group.add_argument("--choose", nargs=2, action="append", metavar=("FIELD", "VALUE"),
+                       help="fix a supplied choice, e.g. --choose household ferry")
+    group.add_argument("--draw", action="append", metavar="FIELD", help="draw one open field")
+    group.add_argument("--seed", help="make filling the remaining fields reproducible")
+    group.add_argument("--reroll", metavar="FIELD", help="replace an authorised draw before play")
+    group.add_argument("--reason", help="record why the player requested this reroll")
+    group.add_argument("--fill", action="store_true", help="complete the draft for review")
+    group.add_argument("--enter", action="store_true", help="finish a draft and start play")
+    group.add_argument("--brief", action="store_true", help="begin in the middle of the scene")
+
+
+def _first_sitting(args):
+    if (args.reroll is None) != (args.reason is None):
+        raise ValueError("give both --reroll FIELD and --reason TEXT")
+    if args.seed is not None and not (args.new or args.fill or args.enter or args.draw):
+        raise ValueError("use --seed when filling the remaining fields")
+    if args.brief and not (args.enter or args.new):
+        raise ValueError("use --brief when entering play")
+    choices = dict(args.choose or ())
+    if len(choices) != len(args.choose or ()):
+        raise ValueError("supply each choice only once")
+    if isinstance(args.create, Path):
+        if args.concept is not None:
+            raise ValueError("a saved draft already has a concept")
+        draft = CharacterDraft.loads(args.create.read_text(encoding="utf-8"))
+        for field, value in choices.items():
+            draft.choose(field, value)
+    else:
+        options = {"concept": args.concept} if args.concept is not None else {}
+        draft = CharacterDraft(choices=choices, **options)
+    if args.reroll is not None:
+        draft.reroll(args.reroll, reason=args.reason)
+    for field in args.draw or ():
+        draft.draw(field, seed=args.seed)
+    if args.new or args.enter or args.fill:
+        draft.fill(seed=args.seed)
+    if args.new or args.enter:
+        c = draft.start(brief=args.brief)
+        return c, c.scenes.inspect()
+    return draft, draft.preview()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
+    _creation_args(parser, examples)
     examples.add_argument("--pine-pass", action="store_true",
                           help="buy medicine, train on the climb and meet a seal carver")
     examples.add_argument("--ink-fan", action="store_true",
@@ -1027,7 +1077,7 @@ def main() -> None:
     parser.add_argument("--plan", type=Path, metavar="JSON",
                         help="private GM interpretation of the player's words for --turn")
     examples.add_argument("--speak", type=Path, metavar="FILE",
-                          help="speak freely to the messenger on display")
+                          help="answer the displayed direct speech or messenger")
     examples.add_argument("--reply", type=Path, metavar="FILE",
                           help="answer the displayed invitation in a new journal")
     examples.add_argument("--clarify", type=Path, metavar="FILE",
@@ -1065,6 +1115,20 @@ def main() -> None:
         parser.error("supply the speaker's words with --say")
     if args.reply is not None and (not args.decision or not args.say):
         parser.error("a reply requires both --decision and --say")
+    if args.new or args.create:
+        if args.record or args.purse or args.recall is not None:
+            parser.error("use --resume FILE to inspect a playable campaign")
+        try:
+            session, view = _first_sitting(args)
+            if args.save:
+                save_new(session, args.save)
+            print(view)
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            parser.error(str(exc))
+        return
+    if (args.concept is not None or args.choose or args.draw or args.seed is not None or args.reroll
+            or args.reason or args.fill or args.enter or args.brief):
+        parser.error("select --new or --create for character choices")
     if saved is not None:
         if args.resume and args.save:
             parser.error("resuming is read only")

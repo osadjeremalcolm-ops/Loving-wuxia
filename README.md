@@ -37,6 +37,18 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Begin a life at Tern Harbour
+
+[**Package XV · Character creation and campaign initialization**](docs/campaign-creation.md) opens a new campaign at 06:20 on the first morning of spring. A household of fishers, potters or herbalists has work to do. The people repairing the riverbank have been up all night. Your aunt has a question.
+
+```sh
+python3 -m living_wuxia --new --choose name "Huo Yun" --choose age 15 --choose household ferry --choose training untrained --save spring.json
+python3 -m living_wuxia --resume spring.json --record narrow
+python3 -m living_wuxia --speak spring.json --say "Hold the net still. How big is the hole?" --save reply.json
+```
+
+For a surprise, use `--new --save spring.json` on its own. For a character you can review and reroll before play, start with `--create --save draft.json`. A campaign save can take a [free-form turn](docs/free-form-turns.md) immediately. Resume an existing life with `--resume FILE`.
+
 ## Climb to Pine Pass
 
 [**Package XIV · Free-form turns**](docs/free-form-turns.md) follows one player's instruction from an apothecary to a mountain tea stall. Buy three pills, practise the Plum Sword on the way and try to read a stranger's cultivation quietly. Halfway through a drill, a seal carver asks for something only you can give.
