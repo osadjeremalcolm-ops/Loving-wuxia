@@ -85,6 +85,10 @@ class Households:
         self._receipts: set[str] = set()
         self._partly_paid: set[str] = set()
         self._matches: dict[str, Marriage] = {}
+        # Rebuilt by the original family exchanges on replay. A prospective
+        # spouse never needs a scan of unrelated petitions or market deals.
+        self._questions = {}
+        self._between = {}
 
     def _log(self, *event):
         self._session._journal.append(["household", *event])

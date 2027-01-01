@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Take the ferry at Rain Lock
+
+In [**Rain Lock**](docs/living-lineages.md), Xie Fei hears the current his grandmother heard. His adopted sister Yun has a claim on the brass key. A potter is still waiting for nine copper. Compare `python3 -m living_wuxia --rain-lock paid` and `python3 -m living_wuxia --rain-lock short` to see what one missing coin changes over the course of a succession.
+
+The guide follows three generations through a birth, a skipped gift, a death, a petition for the key and a single surviving chance to read a flood diagram. It also shows how to arrange a marriage or foster relationship, trace a bloodline and pass a teaching to another branch.
+
 ## Hear the fifth bell
 
 In [**Thunder Orchard**](docs/living-ecology.md), a pair of hush apricots can swallow the echo of a thunderclap. A fruit picker has an order for four. Compare `python3 -m living_wuxia --thunder-orchard four` and `python3 -m living_wuxia --thunder-orchard five`. You keep the bells in the town below. What will Mei ask of you at morning practice?

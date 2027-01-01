@@ -64,6 +64,19 @@ class Gloss:
 
 
 @dataclass(frozen=True, slots=True)
+class Excerpt:
+    """One custodian's reading at the time of transcription, even if later retracted."""
+
+    source: str
+    part: str
+    author: str
+    glimpse: int
+    text: str
+    house: str
+    branch: str
+
+
+@dataclass(frozen=True, slots=True)
 class Reconstruction:
     when: Fraction
     person: str
@@ -84,6 +97,8 @@ class Legacies:
         self._remaining: dict[str, int | None] = {}
         self._lost: dict[tuple[str, str], tuple[Fraction, str]] = {}
         self._versions: dict[str, Reconstruction] = {}
+        # Rebuilt by the corresponding transcription decisions on replay.
+        self._excerpts: dict[str, Excerpt] = {}
 
     def _log(self, *event):
         self._session._journal.append(["legacy", *event])
@@ -119,6 +134,19 @@ class Legacies:
 
     def get(self, key) -> Bequest:
         return self._sources[label(key)]
+
+    def excerpt(self, key) -> Excerpt:
+        return self._excerpts[label(key)]
+
+    def transmission(self, key) -> tuple[Excerpt, ...]:
+        """Read the chain of surviving versions from the earliest copy forward."""
+        key = label(key)
+        self.get(key)
+        rows = []
+        while key in self._excerpts:
+            rows.append(self.excerpt(key))
+            key = rows[-1].source
+        return tuple(reversed(rows))
 
     def remaining(self, key) -> int | None:
         return self._remaining[label(key)]

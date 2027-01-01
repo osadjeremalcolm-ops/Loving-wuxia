@@ -7,6 +7,7 @@ current books. An unresolved turning remains a hard boundary across save/load.
 import json
 from dataclasses import asdict, dataclass
 from fractions import Fraction
+from itertools import chain
 
 from .background_adventures import ACTIONS as OUTINGS, Approach, Undertake
 from .background_careers import ACTIONS as CAREERS, Rehearse, SeekBreakthrough
@@ -25,6 +26,12 @@ from .background_finance import (ACTIONS as FINANCE, Consign, Hammer, OfferBid, 
                                  ReturnLot)
 from .background_commerce import (ACTIONS as COUNTERS, ReadBoard, Reprice, SeekGoods, Shop,
                                   StockStall, WithdrawOrder)
+from .background_blood import AwakenBlood
+from .background_estates import ACTIONS as ESTATES, ClaimRight, JudgeRight, PayHouseDebt, VacateRight
+from .background_family import (ACTIONS as FAMILY, AnswerFamily, CelebrateMarriage, OfferKinship,
+                                OfferMarriage, RecogniseKin, SeparateMarriage, SettleHome)
+from .background_heritage import (ACTIONS as HERITAGE, GrantPart, LosePart, PreservePart, ReadCopy)
+from .lineages import Birth, Development, Passing
 from .background_freight import ACTIONS as FREIGHT, Haul
 from .background_gathering import ACTIONS as GATHERING, EatShare, Forage, ReadSign, RestoreHabitat
 from .background_beasts import (ACTIONS as BEASTS, AnswerCue, BeginChange, LearnCue, MatureBeast,
@@ -105,7 +112,11 @@ Action = (Purchase | Contribute | Disburse | Provision | TakeWatch | Petition | 
           | Muster | StandDown | AwardWorks | BeginWorks | InspectWorks | PayCrew | TendWorks
           | HoldPost | OpenPost | Forage | ReadSign | EatShare | RestoreHabitat
           | AnswerCue | BeginChange | LearnCue | MatureBeast | ResolveChange | RingBell
-          | SignalPartner | Migrate | PayBounty | Pounce | RecoverProof | SetRange | SightBeast)
+          | SignalPartner | Migrate | PayBounty | Pounce | RecoverProof | SetRange | SightBeast
+          | AnswerFamily | CelebrateMarriage | OfferKinship | OfferMarriage | RecogniseKin
+          | SeparateMarriage | SettleHome | ClaimRight | JudgeRight | PayHouseDebt | VacateRight
+          | GrantPart | LosePart | PreservePart | ReadCopy | AwakenBlood)
+_LINEAGE = (*FAMILY, *ESTATES, *HERITAGE, AwakenBlood)
 _WILD = (*GATHERING, *BEASTS, *WILDLIFE)
 _POLITICS = (*COURT, *DIPLOMACY, *MILITARY, *WORKS, *FRONTIERS)
 _COMMERCE = (*COUNTERS, *FREIGHT, *FINANCE, *PRODUCTION)
@@ -115,7 +126,7 @@ _COLLECTIVE = (*GROUPS, *AIMS, *COUNCIL, *UNION)
 _ENCOUNTERS = (*SOCIAL, *TESTIMONY)
 _OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS,
                                           *_ENCOUNTERS, *_COLLECTIVE, *_PRACTICE, *_ADVENTURES,
-                                          *_COMMERCE, *_POLITICS, *_WILD, Invite)}
+                                          *_COMMERCE, *_POLITICS, *_WILD, *_LINEAGE, Invite)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -163,7 +174,7 @@ class Revision:
 @dataclass(frozen=True, slots=True)
 class Choice:
     index: int | None
-    action: Action | Bloom | Disturbance | Recover | Weathering | None
+    action: Action | Bloom | Disturbance | Recover | Weathering | Birth | Development | Passing | None
     obstacles: tuple[str, ...]
     claims: tuple[str, ...]
 
@@ -230,7 +241,9 @@ class Background:
         family = "background"
         if details[0] in ("plan", "revise"):
             actions = self._plans[details[1]][-1].ambition.options
-            if any(type(a) in _WILD for a in actions):
+            if any(type(a) in _LINEAGE for a in actions):
+                family = "family"
+            elif any(type(a) in _WILD for a in actions):
                 family = "wildlife"
             elif any(type(a) in _POLITICS for a in actions):
                 family = "statecraft"
@@ -289,8 +302,10 @@ class Background:
                 aim = c.intervals.get(review).cause if review else row.ambition.aim
                 rows.append(Appointment(key, row.owner, aim, world, at, c.now + delay, review))
         if owner is None:
-            for key, process in c.ecology._plans.items():
-                if place is not None and c.wilds.member(process.member).place != place:
+            changes = ((k, p, c.wilds.member(p.member).place) for k, p in c.ecology._plans.items())
+            lives = ((k, p, p.place) for k, p in c.lineages._plans.items())
+            for key, process, site in chain(changes, lives):
+                if place is not None and site != place:
                     continue
                 world = c.intervals.get(key).world
                 history = self._decisions[key]
@@ -358,9 +373,17 @@ class Background:
                   row.owner, row.contacts)
         return row
 
+    def _clock(self, key):
+        c = self._session
+        if key in c.ecology._plans:
+            return c.ecology
+        if key in c.lineages._plans:
+            return c.lineages
+        return None
+
     def cancel(self, key, *, reason):
         key = label(key)
-        if key not in self._plans and key not in self._session.ecology._plans:
+        if key not in self._plans and not self._clock(key):
             raise KeyError(key)
         start = len(self._session._journal)
         self._session.intervals.withdraw(key, reason=reason)
@@ -386,8 +409,7 @@ class Background:
     def preview(self, key):
         """What would happen here and now? Never step time or reserve resources."""
         key = label(key)
-        clock = self._session.ecology
-        if key in clock._plans:
+        if clock := self._clock(key):
             event = f"activity/{key}/{len(self._session.intervals._outcomes[key]) + 1}"
             issue, claims = clock._preview(key, event)
             if issue:
@@ -415,7 +437,7 @@ class Background:
             # a supplier or spends from the same purse at this exact instant.
             if hasattr(action, "claims"):
                 claims.update(action.claims(c, a.body, a.place))
-            if isinstance(action, (_ADVENTURES + _COMMERCE + _POLITICS + _WILD)):
+            if isinstance(action, (_ADVENTURES + _COMMERCE + _POLITICS + _WILD + _LINEAGE)):
                 world = c.atlas.place(a.place).world
                 task = (c.adventures.method(action.lead, action.method)
                         if isinstance(action, Undertake) else action)
@@ -443,7 +465,7 @@ class Background:
         if isinstance(action, Drill):
             return action.held
         if isinstance(action, (*OUTINGS, Haul, FinishBatch, FieldAction, Pounce,
-                               LearnCue, AnswerCue, ResolveChange)):
+                               LearnCue, AnswerCue, ResolveChange, AwakenBlood)):
             return action.succeeds(self._session)
         return True
 
@@ -505,10 +527,10 @@ class Background:
         """Give one due ambition precedence by a keeper's explicit, recorded ruling."""
         return self._act(label(key), label(reason))
 
-    def _occur(self, key, priority, now):
-        """One actual or blocked environmental event, sharing the normal decision limit."""
+    def _occur(self, key, priority, now, clock):
+        """One dated world or life event, sharing the normal decision limit."""
         c = self._session
-        process = c.ecology.get(key)
+        process = clock.get(key)
         choice = self.preview(key)
         number = len(c.intervals._outcomes[key]) + 1
         event = f"activity/{key}/{number}"
@@ -519,7 +541,7 @@ class Background:
         review = f"review/{key}/{number}" if process.review and changed else None
         self._check_keys(choice.action, event, review)
         start = len(c._journal)
-        outcome = (choice.action.apply(c.ecology, process, event) if changed
+        outcome = (choice.action.apply(clock, process, event) if changed
                    else " ".join(choice.obstacles))
         c.intervals.resolve(key, outcome)
         if review:
@@ -544,8 +566,8 @@ class Background:
             due = c.intervals.due()
             if (key != due[0] or self._stop(due) or self._disputes(due)):
                 raise ValueError("a ruling is needed before automatic action")
-        if key in c.ecology._plans:
-            return self._occur(key, priority, now)
+        if clock := self._clock(key):
+            return self._occur(key, priority, now, clock)
         row = self._plans[key][-1]
         a = row.ambition
         reflection = c.personality.consider(key) if key in c.personality._goals else None
@@ -614,7 +636,7 @@ class Background:
         c = self._session
         if any(c.intervals.next_at(k) < c.reading(c.intervals.get(k).world) for k in due):
             return "overdue"
-        if any(k not in self._plans and k not in c.ecology._plans for k in due):
+        if any(k not in self._plans and not self._clock(k) for k in due):
             return "question"
         return ""
 
@@ -629,6 +651,9 @@ class Background:
             # change to that sign or its source still needs an ordering.
             reads = {k[5:] for k in choice.claims if k.startswith("read/")}
             writes = {k for k in choice.claims if not k.startswith("read/")}
+            if isinstance(choice.action, Study):
+                legacy = choice.action.legacy
+                reads.add(f"legacy-part/{len(legacy)}/{legacy}/{choice.action.part}")
             shared.update(seen & (reads | writes), readers & writes)
             readers.update(reads)
             seen.update(writes)

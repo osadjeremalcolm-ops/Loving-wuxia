@@ -65,6 +65,8 @@ from .laws import OUTCOMES, Contest, Laws, Ruling, Score
 from .leads import Closure, Encounter, Interest, Leads, Opportunity, Prospect
 from .legacies import Admission, Bequest, Glimpse, Gloss, Legacies, Legacy, Reconstruction
 from .letters import Custody, Delivery, Edition, Letters
+from .lineages import (Birth, BloodlineMember, Descent, Development, LifeEvent, Lineages, Passing,
+                       BloodTransmission)
 from .lives import Lives, RecordLine, Roll, Table
 from .longevity import Exposure, Forecast, Longevity, Renewal, RenewalChange
 from .markets import Bid, CashFlow, Listing, Markets, SpiritStone, TradeNote, Ware
@@ -190,6 +192,7 @@ __all__ = [
     "Institutions", "Instruction", "Intake", "Interest", "Interior", "Interiors", "Interpretation",
     "Intervals", "Intervention", "Investment", "Invocation", "Journey", "Justice", "Karma",
     "Keeping", "Kinship", "Laws", "Leads", "Leg", "Legacies", "Legacy", "Lesson", "Letters",
+    "Birth", "BloodlineMember", "Descent", "Development", "LifeEvent", "Lineages", "Passing", "BloodTransmission",
     "LifeStage", "Link", "Listing", "Lives", "Loan", "Longevity", "Lot", "LotChange", "Lure",
     "MASTERY", "Mandate", "Manifest", "Market", "Markets", "Marriage", "Martial", "Material", "Meeting",
     "Meetings", "Merit", "Mind", "Motion", "Movement", "OUTCOMES", "Objective", "Obligation",
