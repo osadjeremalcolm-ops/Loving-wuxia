@@ -10,11 +10,15 @@ from fractions import Fraction
 
 from .background_careers import ACTIONS as CAREERS, Rehearse, SeekBreakthrough
 from .background_conflicts import ACTIONS as CONFLICTS, Petition, Provision, TakeWatch
+from .background_groups import ACTIONS as GROUPS, Gather, Join, Leave, Scout
 from .background_news import ACTIONS as NEWS, Investigate, Relay
 from .background_social import ACTIONS as SOCIAL, Overture, Respond, Support
 from .background_testimony import ACTIONS as TESTIMONY, Disclose, Recount
 from .background_trade import ACTIONS as TRADE, Contribute, Disburse, Purchase
 from .geography import _fields, label
+from .group_aims import ACTIONS as AIMS, Launch, Sponsor
+from .group_council import ACTIONS as COUNCIL, Challenge, Back, Resolve
+from .group_union import ACTIONS as UNION, Compact, Ratify, Seal
 from .harvest import _count, _exact
 from .intervals import Turning
 
@@ -59,9 +63,12 @@ class Invite:
 
 Action = (Purchase | Contribute | Disburse | Provision | TakeWatch | Petition | Rehearse
           | SeekBreakthrough | Invite | Relay | Investigate | Overture | Respond | Support
-          | Disclose | Recount)
+          | Disclose | Recount | Gather | Join | Leave | Scout | Launch | Sponsor
+          | Challenge | Back | Resolve | Compact | Ratify | Seal)
+_COLLECTIVE = (*GROUPS, *AIMS, *COUNCIL, *UNION)
 _ENCOUNTERS = (*SOCIAL, *TESTIMONY)
-_OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS, *_ENCOUNTERS, Invite)}
+_OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS,
+                                          *_ENCOUNTERS, *_COLLECTIVE, Invite)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -175,7 +182,9 @@ class Background:
         family = "background"
         if details[0] in ("plan", "revise"):
             actions = self._plans[details[1]][-1].ambition.options
-            if any(type(a) in _ENCOUNTERS for a in actions):
+            if any(type(a) in _COLLECTIVE for a in actions):
+                family = "associations"
+            elif any(type(a) in _ENCOUNTERS for a in actions):
                 family = "encounters"
             elif any(type(a) in NEWS for a in actions):
                 family = "news"
@@ -350,7 +359,12 @@ class Background:
         """Reserved consent is not evidence of an in-world refusal."""
         c, a = self._session, row.ambition
         action = a.options[index]
-        if isinstance(action, (Purchase, Rehearse, *_ENCOUNTERS)):
+        if hasattr(action, "reserved"):
+            return action.reserved(c, protected)
+        if isinstance(action, Scout):
+            choice = action._select(c, a.body, a.place, frozenset())
+            return bool(choice and c.people.owner(choice.guest) in protected)
+        if isinstance(action, (Purchase, Rehearse, *_ENCOUNTERS, *_COLLECTIVE)):
             return row.contacts[index] in protected
         if isinstance(action, Contribute):
             return action.fund in protected
@@ -370,9 +384,9 @@ class Background:
         if isinstance(action, Rehearse):
             if f"background/lesson/{event}" in c.calendar._versions:
                 raise ValueError("a routine already uses the lesson key")
-        if isinstance(action, (Invite, Relay, Overture, Respond, Recount)):
+        if isinstance(action, (Invite, Relay, Overture, Respond, Recount, Gather, Join, Scout)):
             c.scenes.unused(event)
-        if isinstance(action, (Invite, Overture)) and event in c.social._proposals:
+        if isinstance(action, (Invite, Overture, Gather, Scout, Compact)) and event in c.social._proposals:
             raise ValueError("the invitation already exists")
         if isinstance(action, SeekBreakthrough):
             if event in c.progression._attempts or f"crossing/{event}" in c.social._proposals:

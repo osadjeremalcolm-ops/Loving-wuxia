@@ -5,8 +5,8 @@ from fractions import Fraction
 import json
 import unittest
 
-from living_wuxia import Body, Chronicle, Opportunity, Person, Place
-from living_wuxia.motives import CONDITIONS, Crossing, Heard, Identity, Interest, View
+from living_wuxia import Body, Chronicle, Institution, Opportunity, Person, Place
+from living_wuxia.motives import CONDITIONS, Affiliation, Crossing, Heard, Identity, Interest, View
 
 
 class MotivesTests(unittest.TestCase):
@@ -118,9 +118,16 @@ class MotivesTests(unittest.TestCase):
             View("absent", "trust", "low").validate(self.c, "li")
         with self.assertRaises(KeyError):
             Interest("unknown").validate(self.c, "li")
+        with self.assertRaises(KeyError):
+            Affiliation("unknown").validate(self.c, "li")
+        with self.assertRaises(ValueError):
+            Affiliation("hall", "secret lineage")
+        self.c.groups.prepare("hall", Institution("Oar", "Guild", "gate", "Train pilots",
+                                                  "Fares", "Students", "One vote each"))
+        self.check(Affiliation("hall"), False)
         examples = (Heard("trial", within=3), View("su", "trust", "low"),
                     Identity("loyalties", "Crews"), Interest("exam", intent="enter"),
-                    Crossing("failure"))
+                    Crossing("failure"), Affiliation("hall", "leader"))
         self.assertEqual(set(CONDITIONS), {type(item) for item in examples})
         for item in examples:
             with self.assertRaises(KeyError):

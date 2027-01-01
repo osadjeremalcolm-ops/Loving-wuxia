@@ -156,4 +156,31 @@ class Crossing:
         return f"{owner} remembers {result.outcome} by {result.attempt.method} at {result.when}."
 
 
-CONDITIONS = (Heard, View, Identity, Interest, Crossing)
+@dataclass(frozen=True, slots=True)
+class Affiliation:
+    """Rely only on one's own current position or a recorded personal departure."""
+
+    group: str
+    status: str = "member"
+
+    def __post_init__(self):
+        _text(self, "group", "status")
+        if self.status not in ("member", "leader", "departed"):
+            raise ValueError("choose a personal membership status")
+
+    def validate(self, c, owner):
+        c.groups.spec(self.group)
+        c.people.person(owner)
+
+    def evidence(self, c, owner):
+        joined = owner in c.groups.members(self.group)
+        if self.status == "departed":
+            if not joined and any(x.actor == owner and x.action == "leave"
+                                  for x in c.groups.history(self.group)):
+                return f"{owner} left {self.group}."
+        elif joined and (self.status == "member" or c.groups.leader(self.group) == owner):
+            return f"{owner} serves as {self.status} in {self.group}."
+        return ""
+
+
+CONDITIONS = (Heard, View, Identity, Interest, Crossing, Affiliation)

@@ -11,7 +11,7 @@ from fractions import Fraction
 from .background import Action, Ambition, Choice, _OPTIONS, _wire
 from .geography import _fields, label
 from .harvest import _count, _exact
-from .motives import CONDITIONS, Crossing, Heard, Identity, Interest, View
+from .motives import CONDITIONS, Crossing, Heard, Identity, Interest, Affiliation, View
 from .training import _distinct
 
 
@@ -39,7 +39,7 @@ class Experience:
         return f"{owner} remembers {self.aim} ({self.result} × {len(events)}, latest {events[-1]})."
 
 
-Condition = Heard | Identity | Interest | View | Crossing | Experience
+Condition = Heard | Identity | Interest | View | Crossing | Affiliation | Experience
 _CHECKS = {cls.__name__: cls for cls in (*CONDITIONS, Experience)}
 
 
@@ -187,6 +187,8 @@ class Personality:
     def _log(self, start, *details):
         journal = self._session._journal
         family = "intentions" if any(e[0] == "encounters" for e in journal[start:]) else "personality"
+        if any(e[0] == "associations" for e in journal[start:]):
+            family = "collective"
         journal[start:] = [[family, *details, journal[start:]]]
 
     def profiles(self, person):
