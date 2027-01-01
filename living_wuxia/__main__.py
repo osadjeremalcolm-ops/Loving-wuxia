@@ -28,7 +28,8 @@ from .carved_fish import carved_fish
 from .cast_antler import cast_antler
 from .census import Census, Change
 from .chronicle import Chronicle, _unique_fields
-from .campaign import CharacterDraft
+from .campaign import CharacterDraft, new_draft
+from .origins import catalogue
 from .clay_fish import clay_fish
 from .clay_voice import clay_voice
 from .cliff_bells import cliff_bells
@@ -922,10 +923,14 @@ def show_worlds(kind):
 
 
 def _creation_args(parser, examples):
-    examples.add_argument("--new", action="store_true", help="start a fresh campaign at Tern Harbour")
+    examples.add_argument("--new", action="store_true", help="start a fresh campaign, default Tern Harbour")
+    examples.add_argument("--origins", action="store_true", help="list available starting districts")
     examples.add_argument("--create", type=Path, nargs="?", const=True, metavar="DRAFT",
                           help="begin character creation or continue a private draft")
     group = parser.add_argument_group("Starting a life")
+    group.add_argument("--origin", action="append", help="tern, sky for a regional draw, or a district from --origins")
+    group.add_argument("--form", action="append", help="choose a form from the regional rolls")
+    group.add_argument("--standing", action="append", help="choose a regional household standing")
     group.add_argument("--concept", help="private memo only, use --choose for each binding part of the concept")
     group.add_argument("--choose", nargs=2, action="append", metavar=("FIELD", "VALUE"),
                        help="fix a supplied choice, e.g. --choose household ferry")
@@ -948,15 +953,26 @@ def _first_sitting(args):
     choices = dict(args.choose or ())
     if len(choices) != len(args.choose or ()):
         raise ValueError("supply each choice only once")
+    if any(len(values) > 1 for values in (args.origin, args.form, args.standing) if values):
+        raise ValueError("supply each choice only once")
+    origin = args.origin[0] if args.origin else None
+    for key, values in (("people", args.form), ("standing", args.standing)):
+        if values:
+            if key in choices:
+                raise ValueError("supply each choice only once")
+            choices[key] = values[0]
     if isinstance(args.create, Path):
+        if origin is not None:
+            if origin in ("sky", "tern") or "origin" in choices:
+                raise ValueError("a saved draft already has a sampling population")
+            choices["origin"] = origin
         if args.concept is not None:
             raise ValueError("a saved draft already has a concept")
         draft = CharacterDraft.loads(args.create.read_text(encoding="utf-8"))
         for field, value in choices.items():
             draft.choose(field, value)
     else:
-        options = {"concept": args.concept} if args.concept is not None else {}
-        draft = CharacterDraft(choices=choices, **options)
+        draft = new_draft(origin=origin, concept=args.concept, choices=choices)
     if args.reroll is not None:
         draft.reroll(args.reroll, reason=args.reason)
     for field in args.draw or ():
@@ -1127,8 +1143,14 @@ def main() -> None:
             parser.error(str(exc))
         return
     if (args.concept is not None or args.choose or args.draw or args.seed is not None or args.reroll
-            or args.reason or args.fill or args.enter or args.brief):
+            or args.reason or args.fill or args.enter or args.brief
+            or args.origin is not None or args.form is not None or args.standing is not None):
         parser.error("select --new or --create for character choices")
+    if args.origins:
+        if args.save or args.record or args.purse or args.recall is not None:
+            parser.error("the starting district list is read only")
+        print(catalogue())
+        return
     if saved is not None:
         if args.resume and args.save:
             parser.error("resuming is read only")

@@ -160,50 +160,11 @@ def establish(c, who, profile):
     stage = profile["training"]
     if stage not in dict(training_weights(profile["age"])):
         raise ValueError("the selected training history does not fit this age")
-    if (c.people.owner(who) != who or c.people.person(who).name != profile["name"]
-            or c.longevity.exposure(who).age != int(profile["age"])):
-        raise ValueError("apply this draw to its original person at entry")
-    if any(profile[field] not in dict(weights) for field, weights in TABLES.items()):
-        raise ValueError("unrecognised harbour aptitude")
-    if c.roots.history(who) or any(c.roots.appraisals(who, d) for d, _, _ in _DOMAINS):
-        raise ValueError("keep the existing root and appraisals")
-    try:
-        c.training.get("foundation")
-    except KeyError:
-        pass
-    else:
-        raise ValueError("this campaign already has a foundation exercise")
-    if stage == "teacher":
-        c.atlas.place("market")
-        try:
-            c.people.owner("former-pupil")
-        except KeyError:
-            pass
-        else:
-            raise ValueError("the pupil already has a history")
+    _check_entry(c, who, profile)
     load = _EXERCISES[profile["household"]]
     rank, functions, history, goal = _lesson(stage, load)
-    affinity, grade = profile["root"], profile["quality"]
-    affinities = _COMBINATIONS.get(affinity, (affinity,))
-    weight, expression = _RESPONSES[affinity]
-    root = SpiritRoot(affinities, grade, _REFINEMENT[grade], expression,
-                      scarcity=f"{weight} of {sum(n for _, n in TABLES['root'])} local tickets",
-                      responses=affinities)
-
-    state = c.progression.establish(who, rank, basis=history, functions=functions)
-    c.roots.set_root(who, root, cause="Inherited affinity at the start of the campaign.")
-    for domain, field, outlook in _DOMAINS:
-        conditions = "Compare like opportunities with the same instruction."
-        if domain == "weapon":
-            conditions = f"First comparison with {profile['weapon']} movement."
-        elif domain == "profession":
-            conditions = f"Begin with familiar work carrying {load}."
-        potential = Potential(
-            profile[field], history if domain == "cultivation" else "No formal assessment yet.",
-            ", ".join(functions) if domain == "cultivation" and functions else "To be observed.",
-            conditions, outlook)
-        c.roots.set_potential(who, domain, potential, reason=BASES[field])
-
+    state = _aptitudes(c, who, profile, rank, functions, history,
+                       profession=f"Begin with familiar work carrying {load}.")
     c.training.begin("foundation", who, goal, target=rank + 1 if stage != "untrained" else None,
                      steps=("settle", "shift", "recover"))
     if stage != "untrained":
@@ -221,3 +182,53 @@ def establish(c, who, profile):
                                             supply="stamina"), reason=history)
         public["Former pupil"] = _teach(c, who, profile["name"])
     return public
+
+
+def _check_entry(c, who, profile, *, locality="harbour"):
+    """Validate the identity and common aptitude records before any new entry."""
+    if (c.people.owner(who) != who or c.people.person(who).name != profile["name"]
+            or c.longevity.exposure(who).age != int(profile["age"])):
+        raise ValueError("apply this draw to its original person at entry")
+    if any(profile[field] not in dict(weights) for field, weights in TABLES.items()):
+        raise ValueError(f"unrecognised {locality} aptitude")
+    if c.roots.history(who) or any(c.roots.appraisals(who, d) for d, _, _ in _DOMAINS):
+        raise ValueError("keep the existing root and appraisals")
+    try:
+        c.training.get("foundation")
+    except KeyError:
+        pass
+    else:
+        raise ValueError("this campaign already has a foundation exercise")
+    if profile["training"] == "teacher":
+        c.atlas.place("market")
+        try:
+            c.people.owner("former-pupil")
+        except KeyError:
+            pass
+        else:
+            raise ValueError("the pupil already has a history")
+
+
+def _aptitudes(c, who, profile, rank, functions, history, *, profession):
+    """Keep the same private scale and recorded evidence across the opening regions."""
+    affinity, grade = profile["root"], profile["quality"]
+    affinities = _COMBINATIONS.get(affinity, (affinity,))
+    weight, expression = _RESPONSES[affinity]
+    root = SpiritRoot(affinities, grade, _REFINEMENT[grade], expression,
+                      scarcity=f"{weight} of {sum(n for _, n in TABLES['root'])} local tickets",
+                      responses=affinities)
+
+    state = c.progression.establish(who, rank, basis=history, functions=functions)
+    c.roots.set_root(who, root, cause="Inherited affinity at the start of the campaign.")
+    for domain, field, outlook in _DOMAINS:
+        conditions = "Compare like opportunities with the same instruction."
+        if domain == "weapon":
+            conditions = f"First comparison with {profile['weapon']} movement."
+        elif domain == "profession":
+            conditions = profession
+        potential = Potential(
+            profile[field], history if domain == "cultivation" else "No formal assessment yet.",
+            ", ".join(functions) if domain == "cultivation" and functions else "To be observed.",
+            conditions, outlook)
+        c.roots.set_potential(who, domain, potential, reason=BASES[field])
+    return state

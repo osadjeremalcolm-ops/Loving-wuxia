@@ -37,6 +37,19 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Start elsewhere on the Reed Sky
+
+[**Package XVI · Universal origins and starting worlds**](docs/starting-worlds.md) adds six starting districts. A travelling ember can seek a place at a sect lodge, a speaking fox can join a frontier household, and a river eel can slip under the market bridges while the public way slows for a funeral procession. Each start has a household, an elder with a question and neighbours with plans of their own.
+
+```sh
+python3 -m living_wuxia --origins
+python3 -m living_wuxia --new --origin crown --form eel --standing noble --choose name "Ni Shui" --choose morning delayed --save crown.json
+python3 -m living_wuxia --resume crown.json --record narrow
+python3 -m living_wuxia --speak crown.json --say "Did both families take in the brood?" --save lamps.json
+```
+
+Use `--new --origin sky` for a weighted draw across all six districts. Use `--create --origin sky --fill --save review.json` to review a life before entering it. The original `--new` command still begins at Tern Harbour.
+
 ## Begin a life at Tern Harbour
 
 [**Package XV · Character creation and campaign initialization**](docs/campaign-creation.md) opens a new campaign at 06:20 on the first morning of spring. A household of fishers, potters or herbalists has work to do. The people repairing the riverbank have been up all night. Your aunt has a question.
