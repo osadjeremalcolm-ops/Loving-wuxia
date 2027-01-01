@@ -89,9 +89,11 @@ class Arts:
         self._changes: dict[tuple[str, str], list[RepertoireChange]] = {}
         self._works: dict[str, Working] = {}
         self._standing: set[str] = set()
+        self._historical = False
 
     def _log(self, *event):
-        self._session._journal.append(["art", *event])
+        family = "art_check" if event[0] == "invoke_checked" else "art"
+        self._session._journal.append([family, *event])
 
     def define(self, key: str, ability: Ability, *, parent=None, costs=None):
         """Minimum activation costs are binding even when the user omits them."""
@@ -205,6 +207,16 @@ class Arts:
             missing.append("directed attention")
         if key not in self.repertoire(who):
             missing.append("learned use")
+        if not self._historical:
+            # Match named functions on the measured and direct paths. A wounded
+            # hand need not prevent a technique performed through a different limb.
+            uses = ["invoke", key, a.action, *a.functions, *a.senses, *a.traits,
+                    *a.expressions, *a.occupies]
+            if a.technique:
+                form_art = c.martial.teaching(a.technique).art
+                uses.extend((a.technique, *form_art.traits, *form_art.senses))
+            blocked = {u for injury in c.endurance.active(body).values() for u in injury.blocked}
+            missing.extend(name for name in uses if name in blocked)
         context = _labels(conditions)
         for required, present in ((a.requires, context), (a.traits, form.traits),
                                   (a.senses, form.senses), (a.expressions, c.gifts.expressions(body))):
@@ -283,7 +295,9 @@ class Arts:
         self._works[use] = item
         if duration != 0:
             self._standing.add(use)
-        self._log("invoke", use, key, body, target, result, context, paid, duration, consequence)
+        checked = not self._historical and self._session.endurance.active(body)
+        action = "invoke_checked" if checked else "invoke"
+        self._log(action, use, key, body, target, result, context, paid, duration, consequence)
         return item
 
     def _finish(self, key, reason, remains=""):
@@ -343,12 +357,17 @@ class Arts:
                 self.learn(who, key, evidence=why)
             case ["retire", who, key, why]:
                 self.retire(who, key, reason=why)
-            case ["invoke", use, key, body, target, result, conditions, dict() as costs,
+            case ["invoke" | "invoke_checked", use, key, body, target, result, conditions, dict() as costs,
                   duration, consequence]:
-                self.invoke(use, key, body, target=target, result=result, conditions=conditions,
-                            costs={k: _number(v) for k, v in costs.items()},
-                            duration=None if duration is None else _number(duration),
-                            consequence=consequence)
+                # Preserve older deeds, even when newer rules would forbid a repeat.
+                self._historical = event[0] == "invoke"
+                try:
+                    self.invoke(use, key, body, target=target, result=result, conditions=conditions,
+                                costs={k: _number(v) for k, v in costs.items()},
+                                duration=None if duration is None else _number(duration),
+                                consequence=consequence)
+                finally:
+                    self._historical = False
             case ["end", key, reason, remains]:
                 self.end(key, reason=reason, remains=remains)
             case _:

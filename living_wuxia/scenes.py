@@ -344,6 +344,10 @@ class Scenes:
             # Private classification and tracking leave the scene, time, cast
             # and testimony intact. Actual crossings have progression events.
             if all(event[0] in ("practitioners", "continuity") or
+                   event[:2] == ["fight", "plan"] or
+                   event[:2] == ["armament", "survey"] or
+                   (event[0] == "combat_method" and event[1] in ("calibrate", "adapt", "define")) or
+                   (event[0] == "combat" and event[1] in ("open", "position", "terrain", "close")) or
                    (event[0] in ("relationships", "recognition")
                     and event[1] in ("watch", "unwatch", "follow")) or
                    (event[0] in ("groups", "cultivation") and event[1] == "prepare") or

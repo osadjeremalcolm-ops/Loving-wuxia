@@ -37,6 +37,10 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Resolve a fight
+
+[**Package XXX · Combat at the table**](docs/universal-combat.md) follows a free-form move from the player's words through timing, a reply and a lasting result. Try a [first-touch lesson with a willing teacher](docs/combat-world.md), inspect [techniques and capabilities](docs/combat-methods.md), or see how a [forged weapon, armour and active pill](docs/combat-gear.md) change the outcome. The GM chooses the stakes and narrates the result. The shared campaign clock handles effort and interruptions.
+
 ## Run an estate or earn a living
 
 [**Package XXIX · Living estates, production and local economies**](docs/living-economy.md) connects [working buildings](docs/living-estates.md), [veins, crops and beasts](docs/living-husbandry.md), and [crafts, alchemy and teaching](docs/living-crafts.md) to the campaign clock and existing ledgers. Start penniless, work a shift and buy rice. The guide also follows a school's harvest into a paid firing and the patient's qi reserve.

@@ -122,8 +122,11 @@ def _strength(c, school, war, place):
               if c.atlas._positions.get(m) == place and c.people.experience(m).state == "active"
               and not c.turns.travelling(m) and any(r.role not in ("founder", "bursar")
                                                    for r in c.institutions.roles(school, m))}
-    return len(guards) + min(3, len(guides)) + int("yard" in facilities(c, school)) + int(
-        bool(allies(c, school)))
+    # Older campaigns recorded the lease alone. A surveyed yard must also be
+    # operational, including during repairs and after damage to the fittings.
+    yard = ("yard" in facilities(c, school) if school not in c.estates.keys() else
+            c.estates.capacity(school, "yard") > 0)
+    return len(guards) + min(3, len(guides)) + int(yard) + int(bool(allies(c, school)))
 
 
 def _clash(c, war, place):

@@ -13,7 +13,7 @@ from .harvest import _count
 
 # Willowwake reference and keeper defaults. Products are units, never currencies.
 BASKET = dict(tea=1, meal=3, grain=2, loft=5, room=180, ferry=2, paper=1, ink=8,
-              shoes=30, clothes=85, staff=22, spear=240, weapon=900, instruction=6,
+              shoes=30, clothes=85, staff=22, spear=240, weapon=900, armour=900, instruction=6,
               lesson=60, chamber=90, stone=300, pill=160, herb=12, feed=2,
               greens=3, manual=300, technique=600, tool=80, beast=600, fuel=2, sundries=50)
 WAGES = dict(apprentice=8, porter=40, guard=55, smith=80, pilot=120)
