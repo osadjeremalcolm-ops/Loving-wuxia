@@ -19,7 +19,7 @@ from .turn_tasks import Buy, Practice, Travel
 from .wayfarer_work import Fieldwork
 from .sovereign_work import CityTask
 from .urban_life import StreetTask
-from . import neighbours
+from . import neighbours, sect_play
 
 
 @dataclass(frozen=True, slots=True)
@@ -199,7 +199,10 @@ class Turns:
         family = "turn"
         if details[0] == "plan":
             steps = self.get(details[1]).steps
-            if any(isinstance(step.action, StreetTask) and step.action.task in neighbours.ACTIONS
+            if any(isinstance(step.action, StreetTask) and step.action.task in sect_play.ACTIONS
+                   for step in steps):
+                family = "sectwork"
+            elif any(isinstance(step.action, StreetTask) and step.action.task in neighbours.ACTIONS
                    for step in steps):
                 family = "neighbourwork"
             elif any(isinstance(step.action, StreetTask) for step in steps):

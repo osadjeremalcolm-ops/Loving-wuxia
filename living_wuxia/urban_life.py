@@ -2,7 +2,7 @@
 
 from dataclasses import asdict, dataclass
 
-from . import neighbours, urban_careers, urban_house, urban_trades, urban_works
+from . import neighbours, sect_play, urban_careers, urban_house, urban_trades, urban_works
 from .background import Ambition, Traverse
 from .background_careers import _occupied
 from .demography import apportion
@@ -13,7 +13,7 @@ from .turn_tasks import _attendance, _free, _same
 from .urban_streets import LANES, MOVES, SITES, Town, generate, lay_out, parent, resident, route_id, streets
 
 _MODULES = (urban_house, urban_trades, urban_careers, urban_works)
-_TASKS = {key: module for module in (*_MODULES, neighbours) for key in module.ACTIONS}
+_TASKS = {key: module for module in (*_MODULES, neighbours, sect_play) for key in module.ACTIONS}
 CHOICES = (*MOVES, *_TASKS, "wait")
 _LEISURE = ("wait", "meal", "lodge", "sleep")
 _GREETINGS = {
@@ -219,6 +219,7 @@ class UrbanLife:
         if town:
             yield from self._notices(town, body)
             yield from neighbours.guide(c, town, body)
+            yield from sect_play.guide(c, town, body)
             if site == town.site("quay"):
                 yield "The bazaar leads to the auction, night market and watch."
             if site == town.site("bazaar"):
@@ -292,6 +293,8 @@ class UrbanLife:
                         paces=(Pace(body, "stamina", rate, draw=1),))
         if carry or limit is not None:
             raise ValueError("only journeys take cargo and travel limits")
+        if way in ("convene", "found"):
+            c.sects._open(self.at(site), body, way, option)
         if way == "meet":
             c.neighbours._found(self.at(site), body)
         action = StreetTask(way, site, option)
