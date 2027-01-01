@@ -105,6 +105,7 @@ from .organisation_views import VIEWS as ORGANISATION_VIEWS, show_organisations
 from .oven_snow import oven_snow
 from .pale_hoof import pale_hoof
 from .panels import glazed_panels
+from .presentation import VIEWS
 from .paper_wake import paper_wake
 from .pear_skin import pear_skin
 from .pearskin_ford import pearskin_ford
@@ -1136,6 +1137,14 @@ def main() -> None:
                         help="include this person in a private --keeper view, repeat for others")
     parser.add_argument("--depth", type=int, help="number of memories per context view")
     views = parser.add_mutually_exclusive_group()
+    views.add_argument("--panel", choices=(*VIEWS, "auto", "changes"),
+                       help="read a player panel or show changes as you play")
+    views.add_argument("--folio", type=Path, metavar="NEW.html",
+                       help="export the player panels to a new offline HTML file")
+    parser.add_argument("--width", type=int, help="text panel width from 28 to 96 columns")
+    parser.add_argument("--page", type=int, help="show one numbered section of a panel")
+    parser.add_argument("--since", type=Path, metavar="EARLIER.json",
+                        help="compare a saved point with an earlier journal on the same branch")
     views.add_argument("--context", action="store_true", help="recall the scene and unfinished work")
     views.add_argument("--keeper", action="store_true", help="private GM briefing, includes spoilers")
     views.add_argument("--paths", action="store_true", help="view paths and available cargo here")
@@ -1152,6 +1161,19 @@ def main() -> None:
     thread_file = args.remember or args.dismiss or args.revisit
     saved = (args.resume or args.reply or args.clarify or args.play_on or args.speak
              or args.turn or args.journey or thread_file)
+    if args.panel and not (saved or args.new or (args.create and args.enter)):
+        parser.error("choose a playable campaign before opening a panel")
+    if args.folio and (not args.resume or args.folio.suffix.lower() != ".html"):
+        parser.error("use --resume FILE --folio NEW.html")
+    if args.since and not (args.resume and args.panel == "changes"):
+        parser.error("use --since with --resume FILE --panel changes")
+    if args.panel == "changes" and not args.since:
+        parser.error("give an earlier journal with --since EARLIER.json")
+    if args.page is not None and (not args.panel or args.panel in ("auto", "changes") or args.page < 1):
+        parser.error("give a positive --page with a named panel")
+    if args.width is not None and (not args.panel or not 28 <= args.width <= 96):
+        parser.error("choose a --width of 28 to 96 for a panel")
+    width = args.width or 42
     context = args.context or args.keeper
     if context and not args.resume:
         parser.error("use --context or --keeper with --resume FILE")
@@ -1193,6 +1215,9 @@ def main() -> None:
             parser.error("use --resume FILE to inspect a playable campaign")
         try:
             session, view = _first_sitting(args)
+            if args.panel:
+                panel = "overview" if args.panel == "auto" else args.panel
+                view = session.panels.render(panel, width=width, page=args.page) + "\n\n" + view
             if args.save:
                 save_new(session, args.save)
             print(view)
@@ -1220,6 +1245,7 @@ def main() -> None:
             else:
                 c = Chronicle.loads(saved.read_text(encoding="utf-8"))
             if not args.resume:
+                before = c.panels.mark() if args.panel == "auto" else None
                 if args.remember:
                     c.continuity.remember(args.thread, after=args.after, index=args.receipt,
                                           subject=args.subject[0] if args.subject else None)
@@ -1251,8 +1277,30 @@ def main() -> None:
                     c.requests.clarify(args.say)
                 else:
                     c.requests.play_on()
+                if args.panel:
+                    if args.panel == "auto":
+                        view = c.panels.present(before, width=width)
+                    else:
+                        view = c.panels.render(args.panel, width=width, page=args.page)
+                        view += "\n\n" + c.scenes.inspect()
                 save_new(c, args.save)
-            if args.context:
+            if args.folio:
+                html = c.panels.folio()
+                with open(args.folio, "x", encoding="utf-8",
+                          opener=lambda name, flags: os.open(name, flags, 0o600)) as out:
+                    out.write(html)
+                print(f"Wrote {args.folio.name}")
+            elif args.panel:
+                if not args.resume:
+                    print(view)
+                elif args.panel == "changes":
+                    earlier = Chronicle.loads(args.since.read_text(encoding="utf-8"))
+                    receipt = c.panels.changes(earlier)
+                    print(receipt.render(width=width) if receipt else "No visible changes.")
+                else:
+                    panel = "overview" if args.panel == "auto" else args.panel
+                    print(c.panels.render(panel, width=width, page=args.page))
+            elif args.context:
                 print(c.continuity.player(*args.subject, limit=args.depth or 6).render())
             elif args.keeper:
                 print(c.continuity.keeper(*args.subject, cast=args.actor, limit=args.depth or 4).render())
