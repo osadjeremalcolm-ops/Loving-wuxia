@@ -287,6 +287,8 @@ class Arts:
         if not check.possible:
             raise ValueError(f"unavailable working: {check.missing or check.occupied or check.shortage}")
         c = self._session
+        paid = dict(check.costs)
+        c.protection.check_release(body, paid)
         site = c.atlas.position(body)
         local = c.reading(c.atlas.place(site).world)
         end = None if duration is None else local + duration
@@ -300,9 +302,9 @@ class Arts:
             c.gates._dispatch(conduit, "power", 1, detail=use)
         item = Working(key, c.people.owner(body), body, site, target, result, c.now, local,
                        end, check.costs, closes)
-        paid = dict(check.costs)
         if paid:
             c.reserves._spend(body, paid, reason=result, consequence=consequence)
+            c.protection._released(body, paid)
         c.energy.consume(body, key)
         self._works[use] = item
         if duration != 0:

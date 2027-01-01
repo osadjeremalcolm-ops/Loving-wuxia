@@ -4,6 +4,8 @@ from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from fractions import Fraction
 
+from .combat_moves import Move
+from .combat_orders import choose, command
 from .endurance import Pace
 from .energy import _ratio
 from .energy_scale import capacity
@@ -37,6 +39,7 @@ class Sustained:
     def __init__(self, session):
         self._session = session
         self._terms = {}
+        self._commands = {}
         self._pushes = {}
 
     def push(self, encounter, body, art, aspect, *, steps=1, evidence):
@@ -116,6 +119,45 @@ class Sustained:
         return tuple(key for fight, key in self._terms if fight == f.key
                      and c.arts.get(key).body == body and c.arts.active(key))
 
+    def direct(self, encounter, working, target, *priorities, evidence):
+        """Give a live autonomous working an ordered list of (cue, Move) permissions."""
+        c = self._session
+        f = c.combat._live(encounter)
+        body = c.arts.get(working).body
+        if (working not in self.active(encounter, body)
+                or self._terms[encounter, working][1].mode != "autonomous"
+                or c.turns.current() or c.intervals.current() or c.intervals.due()
+                or any(h.exposed for h in f.history)):
+            raise ValueError("direct a live autonomous working between decisions")
+        self.paces(f)
+        order = command(c, f, working, target, priorities, evidence)
+        self._commands[encounter, working] = order
+        c._journal.append(["standing_command", "direct", encounter, working, asdict(order)])
+        return order
+
+    def recall(self, encounter, working, *, reason):
+        """Cancel the orders without dismissing or refunding the working."""
+        c, reason = self._session, label(reason)
+        if ((encounter, working) not in self._commands or c.turns.current()
+                or c.intervals.current() or c.intervals.due()):
+            raise ValueError("recall an existing order between decisions")
+        del self._commands[encounter, working]
+        c._journal.append(["standing_command", "recall", encounter, working, reason])
+
+    def instruction(self, encounter, body, target, *, incoming=None, **timing):
+        """Read the first currently feasible instruction. No orders implies no choice."""
+        c = self._session
+        if not self._commands or c.turns.current() or c.intervals.current() or c.intervals.due():
+            return None
+        f = c.combat._live(encounter)
+        for key in self.active(encounter, body):
+            order = self._commands.get((encounter, key))
+            if order:
+                move = choose(c, f, body, target, order, incoming, timing)
+                if move:
+                    return move
+        return None
+
     def maintain(self, encounter, working, *, evidence, mode="sustained", intensity="standard",
                  units=1, factor=1, links=(), conditions=(), opponent="", pressure=0,
                  counter="", zone="torso", review_after=None):
@@ -149,6 +191,8 @@ class Sustained:
         terms = {**self._terms, (encounter, working): (stamp, entry, clock)}
         self._meter(f, terms, reviewing=True)
         self._terms = terms
+        if mode != "autonomous":
+            self._commands.pop((encounter, working), None)
         c._journal.append(["sustained", encounter, working, asdict(entry)])
         return entry
 
@@ -353,6 +397,9 @@ class Sustained:
         for key in self.active(fight.key, body):
             entry = self._terms[fight.key, key][1]
             yield f"Maintaining {key} · {entry.mode} · {entry.intensity} × {entry.units}"
+            if order := self._commands.get((fight.key, key)):
+                rules = " → ".join(f"{cue} · {move.intent}" for cue, move in order.priorities)
+                yield f"{key} against {order.target} · {rules}"
         try:
             for pace in self.paces(fight):
                 if pace.body == body:
@@ -362,6 +409,11 @@ class Sustained:
 
     def _replay(self, event):
         match event:
+            case ["direct", encounter, working, dict() as data]:
+                rules = tuple((cue, Move(**move)) for cue, move in data["priorities"])
+                self.direct(encounter, working, data["target"], *rules, evidence=data["evidence"])
+            case ["recall", encounter, working, reason]:
+                self.recall(encounter, working, reason=reason)
             case ["push", encounter, body, art, aspect, steps, evidence]:
                 self.push(encounter, body, art, aspect, steps=steps, evidence=evidence)
             case [encounter, working, dict() as terms]:

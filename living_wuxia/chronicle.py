@@ -133,7 +133,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 55)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 56)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -467,6 +467,11 @@ class Chronicle:
             "renewal_flow": (52, self.renewal_flow),
             "spiritual_resource": (52, self.spiritual_resources),
             "cultivated_fight": (52, self.combat),
+            "combat_review": (55, self.combat),
+            "standing_command": (55, self.sustained),
+            "reconstruction": (55, self.regeneration),
+            "protection_flow": (55, self.protection),
+            "scar_consequence": (55, self.battlefield_damage),
             "attrition": (54, self.combat),
             "protection": (54, self.protection),
             "trauma": (54, self.regeneration),
@@ -564,6 +569,7 @@ class Chronicle:
         elapsed = {name: duration * rate for name, rate in self._speeds.items()}
         renewal = self.renewal_flow._preview(elapsed)
         self.longevity._advance(elapsed)
+        self.regeneration._advance(elapsed)
         self.forms._advance(elapsed)
         self.people._advance(elapsed)
         self.atlas._advance(elapsed)

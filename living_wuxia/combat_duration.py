@@ -74,7 +74,30 @@ def _costs(c, fight, bodies, intensity):
             yield active
 
 
-def sustain(c, key, encounter, duration, intensity, activity):
+def _reviews(c, paces, now, review_at):
+    """First crossing of each requested fraction of a measured reserve, on local time."""
+    remaining = {(p.body, p.pool): p for p in paces}
+    for body, pool, percent in review_at:
+        p = remaining.pop((label(body), label(pool)), None)
+        if p is None or type(percent) is not int or not 0 < percent < 100:
+            raise ValueError("choose each participating store once and an integer percentage from 1 to 99")
+        store = c.reserves.get(body, pool)
+        available = store.amount - store.capacity * percent / 100
+        if available <= 0:
+            raise ValueError(f"{body} already reached the {pool} review point")
+        if pool == "qi" and c.renewal_flow.connected(body):
+            seconds = c.renewal_flow.status(body).exhaustion(available, p.draw / (60 * p.per))
+            if seconds is None:
+                continue
+            delay = seconds / 60
+        elif p.draw > p.restore:
+            delay = available * p.per / (p.draw - p.restore)
+        else:
+            continue
+        yield now + delay, f"{body} · {pool} at {percent}%"
+
+
+def sustain(c, key, encounter, duration, intensity, activity, review_at):
     """One campaign interval for every engaged body. Active preparations expire normally."""
     key, encounter, activity = map(label, (key, encounter, activity))
     duration = minutes(duration, "local minutes of fighting", positive=True)
@@ -90,7 +113,7 @@ def sustain(c, key, encounter, duration, intensity, activity):
     now = c.reading(world)
     ends = tuple(_expires(c, fight, world, now, bodies))
     paces, extra = c.sustained.stretch(fight, _costs(c, fight, bodies, intensity), now)
-    ends = tuple(dict.fromkeys((*ends, *extra)))
+    ends = tuple(dict.fromkeys((*ends, *extra, *_reviews(c, paces, now, review_at))))
     cap = min((now + duration, *(t for t, _ in ends if t > now)))
     first = len(c._journal)
     c.intervals.begin(key, bodies[0], now + duration, activity=activity,
@@ -105,6 +128,9 @@ def sustain(c, key, encounter, duration, intensity, activity):
     result = Stretch(encounter, activity, intensity, duration, point.local - now, effort, stops)
     c.combat._stretches[key] = result
     c.combat._fights[encounter] = replace(fight, revision=fight.revision + 1)
-    c._journal[first:] = [["enduring_fight", "sustain", key, encounter, str(duration),
-                           intensity, activity, str(result.elapsed), list(stops)]]
+    event = ["enduring_fight", "sustain", key, encounter, str(duration),
+             intensity, activity, str(result.elapsed), list(stops)]
+    if review_at:
+        event[:2] = ["combat_review", "review", review_at]
+    c._journal[first:] = [event]
     return result

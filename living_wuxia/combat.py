@@ -181,20 +181,22 @@ class Combat:
         now = c.reading(world)
         return evaluate(c, f, action, now if start is None else start, now, world)
 
-    def sustain(self, key, encounter, duration, *, activity, intensity="intense", preview=False):
-        """Delegate local minutes of unchanged pressure. No technique or victory is implied."""
+    def sustain(self, key, encounter, duration, *, activity, intensity="intense", preview=False,
+                review_at=()):
+        """Delegate local minutes, optionally stopping at (body, pool, percent) decisions."""
         from .combat_duration import sustain
         c = self._session
         if type(preview) is not bool:
             raise ValueError("state whether to preview this interval")
+        review_at = tuple(tuple(entry) for entry in review_at)
         if preview or not c.reserves._loading:
             # The existing shared interval validates agendas, simultaneous draw,
             # and exact renewal. A rejected proposal must leave no opened watch.
             trial = deepcopy(c, {id(c._journal): list(c._journal)})
-            estimate = sustain(trial, key, encounter, duration, intensity, activity)
+            estimate = sustain(trial, key, encounter, duration, intensity, activity, review_at)
             if preview:
                 return estimate
-        return sustain(c, key, encounter, duration, intensity, activity)
+        return sustain(c, key, encounter, duration, intensity, activity, review_at)
 
     def stretch(self, key):
         return self._stretches[label(key)]
@@ -222,9 +224,14 @@ class Combat:
         """Draft straightforward uses of personal arts. Complex intent stays with the keeper."""
         c, f = self._session, self._live(key)
         candidates = []
+        directed = {c.arts.get(k).ability for k in c.sustained.active(key, body)
+                    if (key, k) in c.sustained._commands}
         for art in c.arts.repertoire(f.owners[body]):
             if art not in c.methods._methods:
                 continue
+            rule = c.expressions._rules.get(art)
+            if rule and rule[0].working in directed:
+                continue  # Do not silently reoffer a conditional order as an unconditional attack.
             ability, method = c.arts.ability(art), c.methods.get(art)
             for action in method.actions or (ability.action,):
                 if responding and action in ("guard", "counter", "parry", "evade"):
@@ -243,6 +250,9 @@ class Combat:
         person, p = f.owners[target], f.positions[target]
         if person in c.background.protected():
             raise ValueError("ask the player for an explicit response")
+        ordered = c.sustained.instruction(key, target, actor, incoming=move, **timing)
+        if ordered:
+            return Decision(ordered, "Standing response · " + ordered.intent)
         npc = p.entrant
         try:
             values = c.personality.profiles(person)[-1].temperament.priorities
@@ -331,6 +341,10 @@ class Combat:
         candidates = []
         outlook = c.guidance.outlook(key, actor, **circumstances)
         if options is None:
+            if not outlook.consider_yield:
+                ordered = c.sustained.instruction(key, actor, target)
+                if ordered:
+                    return ordered
             options = self.repertoire(key, actor)
             if outlook.consider_yield:
                 options = (*options, Move("Concede before the next breach.", tactic="surrender"))
@@ -665,8 +679,10 @@ class Combat:
                           bout=bout, authority=authority, _legacy=event[0] == "open",
                           _prior=event[0] == "engage", _cultivate=event[0] == "cultivate",
                           _endure=event[0] == "endure")
-            case ["sustain", key, encounter, duration, intensity, activity, elapsed, stops]:
-                result = self.sustain(key, encounter, Fraction(duration), activity=activity, intensity=intensity)
+            case (["sustain", key, encounter, duration, intensity, activity, elapsed, stops] |
+                  ["review", _, key, encounter, duration, intensity, activity, elapsed, stops]):
+                result = self.sustain(key, encounter, Fraction(duration), activity=activity, intensity=intensity,
+                                      review_at=event[1] if event[0] == "review" else ())
                 if str(result.elapsed) != elapsed or list(result.stops) != stops:
                     raise ValueError("the time or cause of interruption has changed")
             case ["position", key, body, evidence, recover, changes]:

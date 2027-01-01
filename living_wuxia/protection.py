@@ -59,6 +59,7 @@ class Order:
     zones: tuple[str, ...]
     allies: tuple[str, ...]
     conserve: int
+    reserve_flow: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +82,7 @@ class ProtectiveArts:
         self._orders = {}
         self._counters = {}
         self._bursts = {}
+        self._releases = {}
 
     def define(self, art, terms, *, evidence):
         """Charge automatically on harm. An existing release cost cannot be waived."""
@@ -106,7 +108,8 @@ class ProtectiveArts:
         self._counters[art] = points, against
         c._journal.append(["protection", "pierce", art, points, against, evidence])
 
-    def attune(self, body, *arts, evidence, keep=0, minimum=1, zones=(), allies=(), conserve=0):
+    def attune(self, body, *arts, evidence, keep=0, minimum=1, zones=(), allies=(), conserve=0,
+               reserve_flow=0):
         """Choose ordered alternatives, a reserve floor and optional dependants. Empty disables."""
         c, body, evidence = self._session, label(body), label(evidence)
         owner = c.people.owner(body)
@@ -114,6 +117,9 @@ class ProtectiveArts:
         _count(keep, zero=True)
         _count(conserve, zero=True)
         _count(minimum)
+        _count(reserve_flow, zero=True)
+        if reserve_flow > 100 or reserve_flow and not arts:
+            raise ValueError("reserve a percentage of flow for an attuned protection")
         if (keep > 100 or conserve > 100 or body in allies or c.turns.current()
                 or c.intervals.current() or c.intervals.due()):
             raise ValueError("choose valid standing orders between actions")
@@ -125,9 +131,12 @@ class ProtectiveArts:
                 raise ValueError("learn the protective application at the required attainment")
         if allies and not any(self._definitions[k].reach_m for k in arts):
             raise ValueError("protection of others needs a measured reach")
-        self._orders[body] = Order(owner, arts, keep, minimum, zones, allies, conserve)
-        c._journal.append(["protection", "attune", body, arts, evidence, keep,
-                           minimum, zones, allies, conserve])
+        self._orders[body] = Order(owner, arts, keep, minimum, zones, allies, conserve, reserve_flow)
+        args = body, arts, evidence, keep, minimum, zones, allies, conserve
+        if reserve_flow:
+            c._journal.append(["protection_flow", "reserve", *args, reserve_flow])
+        else:
+            c._journal.append(["protection", "attune", *args])
 
     def ready(self, body):
         order = self._orders.get(body)
@@ -149,6 +158,61 @@ class ProtectiveArts:
         order = self._orders[body]
         pct = max(order.keep, order.conserve) if steady else order.keep
         return c.reserves.get(body, pool).capacity * pct / 100
+
+    def _share(self, body):
+        order = self._orders.get(body)
+        return order.reserve_flow if order and order.reserve_flow and self.ready(body) else 0
+
+    @staticmethod
+    def _usage(table, body, pool, world, when):
+        entry = table.get((body, pool))
+        if entry and entry[0] == world and when < entry[1] + Fraction(1, 60):
+            return entry[2]
+        return Fraction()
+
+    def _record_burst(self, table, body, pool, amount):
+        c = self._session
+        world = c.atlas.place(c.atlas.position(body)).world
+        when = c.reading(world)
+        spent = self._usage(table, body, pool, world, when)
+        if spent:
+            when = table[body, pool][1]
+        table[body, pool] = world, when, spent + amount
+
+    def _released(self, body, costs):
+        """Record actual releases, including ones just before a change of orders."""
+        for pool in ("qi", "stamina"):
+            if amount := costs.get(pool):
+                self._record_burst(self._releases, body, pool, amount)
+
+    def release_limit(self, body, *, at=None):
+        """Remaining discretionary burst at a local minute, or None without a flow order."""
+        share = self._share(body)
+        if not share:
+            return None
+        c = self._session
+        pool = "stamina" if c.energy._rank(body) == 1 else "qi"
+        if (body, pool) not in c.reserves._history:
+            return Fraction()
+        store = c.reserves.get(body, pool)
+        flow = store.outlet
+        if pool == "qi":
+            p = c.energy.profile(body)
+            flow = min(flow, p.outlet, p.circulation)
+        world = c.atlas.place(c.atlas.position(body)).world
+        when = c.reading(world) if at is None else at
+        used = self._usage(self._releases, body, pool, world, when)
+        blocked = self._usage(self._bursts, body, pool, world, when)
+        # A block can borrow unused attack flow. Do not earmark its paid share twice.
+        return max(Fraction(), flow - used - max(blocked, flow * share / 100))
+
+    def check_release(self, body, costs, *, at=None):
+        if not costs or not self._share(body):
+            return
+        pool = "stamina" if self._session.energy._rank(body) == 1 else "qi"
+        amount = costs.get(pool, 0)
+        if amount and amount > (limit := self.release_limit(body, at=at)):
+            raise ValueError(f"defensive flow reserve leaves {limit} {pool} for this release")
 
     def expiry(self, guardian, art):
         """Return a borrowed function's expiry on the guardian's local clock."""
@@ -205,7 +269,7 @@ class ProtectiveArts:
                     continue
                 yield guardian, key, t, rank
 
-    def _supply(self, body, rank, *, steady, committed):
+    def _supply(self, body, rank, *, steady, committed, preview):
         c = self._session
         pool = "stamina" if rank == 1 else "qi"
         if (body, pool) not in c.reserves._history:
@@ -220,32 +284,46 @@ class ProtectiveArts:
             p = c.energy.profile(body)
             ref = energy_scale(rank).capacity / (p.control * p.purity)
             flow = min(flow, p.outlet, p.circulation)
+        amount = store.amount
         if not steady:
             world = c.atlas.place(c.atlas.position(body)).world
+            share = self._share(body)
             when = c.reading(world)
-            if (body, pool) in self._bursts:
-                place, last, spent = self._bursts[body, pool]
-                if world == place and when < last + Fraction(1, 60):
-                    flow -= spent
+            pending = (committed or {}).get(body, {}).get(pool, 0)
+            if share and preview:
+                when += preview.duration
+                for pace in preview.paces:
+                    if (pace.body, pace.pool) == (body, pool):
+                        drawn = pace.draw * preview.duration / pace.per
+                        amount += pace.restore * preview.duration / pace.per - drawn
+                        if pool == "qi":
+                            amount += c.renewal_flow.recovery(body, preview.duration * 60, drawn=drawn)
+                amount = min(store.capacity, amount) - pending
+            flow -= self._usage(self._bursts, body, pool, world, when)
             # Secondary area targets settle after the initial exchange. The
             # same guardian cannot reuse the outlet already spent on their reply.
             simultaneous = Fraction()
             for change in reversed(c.reserves._history[body, pool]):
-                if change.when != c.now:
+                if change.when != c.now or when != c.reading(world):
                     break
                 if change.kind == "spend" and not change.reason.startswith("Intercept · "):
                     simultaneous -= change.delta
-            flow -= max(simultaneous, (committed or {}).get(body, {}).get(pool, 0))
-            if pool == "qi":
+            if share:
+                active = self._usage(self._releases, body, pool, world, when)
+                # Commit precedes the actual impact. Only a forecast has an unpaid release.
+                flow -= max(active + pending if preview else active, pending, simultaneous)
+            else:
+                flow -= max(simultaneous, pending)
+            if pool == "qi" and not share:
                 try:
                     c.energy._settled(body)
                 except ValueError:
                     return None
-            flow = min(flow, store.amount - self.floor(body))
-        return (pool, ref, flow) if ref and flow > 0 else None
+            flow = min(flow, amount - self.floor(body))
+        return (pool, ref, flow, amount) if ref and flow > 0 else None
 
     def quote(self, fight, body, kind, depth, *, zone="torso", actor="", art="",
-              committed=None, steady=False, area=False):
+              committed=None, steady=False, area=False, _preview=None):
         """Read-only. Depth is the pressure left after physical and prepaid protection."""
         c = self._session
         _count(depth, zero=True)
@@ -258,10 +336,10 @@ class ProtectiveArts:
             order = self._orders[guardian]
             if depth < order.minimum:
                 continue
-            supply = self._supply(guardian, rank, steady=steady, committed=committed)
+            supply = self._supply(guardian, rank, steady=steady, committed=committed, preview=_preview)
             if not supply:
                 continue
-            pool, ref, flow = supply
+            pool, ref, flow, amount = supply
             # Depth was measured against the recipient. A weaker guardian
             # cannot reprice a world-scale breach as an apprentice's tap.
             if guardian != body:
@@ -285,7 +363,7 @@ class ProtectiveArts:
             bypass = min(depth, bypass) if not against or key in against else 0
             percent = t.percent
             balance = c.reserves.get(guardian, pool)
-            if not steady and balance.amount * 100 <= order.conserve * balance.capacity:
+            if not steady and amount * 100 <= order.conserve * balance.capacity:
                 percent = min(50, percent)
             desired = (depth - bypass) * percent // 100
             absorbed = min(desired, t.limit, isqrt(flow // unit))
@@ -313,9 +391,17 @@ class ProtectiveArts:
         shell = max(0, target.equipment.protection - hit.equipment.penetration)
         depth = pressure(hit.force, target.defence(m.kind), shell, margin)
         committed = {s.body: dict(s.costs) for s in (hit, target)}
-        return self.quote(f, target.body, m.kind, max(0, depth - target.buffer - target.ward),
-                          zone=m.zone, actor=hit.body, art=m.art, committed=committed,
-                          area=bool(hit.method.area))
+        area = bool(hit.method.area)
+        r = self.quote(f, target.body, m.kind, max(0, depth - target.buffer - target.ward),
+                       zone=m.zone, actor=hit.body, art=m.art, committed=committed,
+                       area=area, _preview=row)
+        if r and r.mode == "convert" and not area:
+            return replace(r, recovered=self._conversion(r, dict(hit.method.costs).get("qi", 0)))
+        return r
+
+    def _conversion(self, r, incoming):
+        # Only freshly released qi at the point of contact can be recaptured.
+        return min(Fraction(incoming), r.spent) * self._definitions[r.art].conversion / 100
 
     def intercept(self, fight, body, move, depth, actor, committed, incoming):
         c = self._session
@@ -327,19 +413,11 @@ class ProtectiveArts:
         if not r or not r.absorbed:
             return r
         b, pool = r.guardian, r.pool
-        world = c.atlas.place(fight.site).world
-        when = c.reading(world)
         c.reserves.spend(b, {pool: r.spent}, reason="Intercept · " + r.art)
         # All members protected by one guardian share its burst, even in an area attack.
-        previous = self._bursts.get((b, pool))
-        load = r.spent
-        if previous and previous[0] == world and when < previous[1] + Fraction(1, 60):
-            when = previous[1]
-            load += previous[2]
-        self._bursts[b, pool] = world, when, load
+        self._record_burst(self._bursts, b, pool, r.spent)
         if r.mode == "convert" and incoming and not area:
-            # Only freshly released qi at the point of contact can be recaptured.
-            returned = min(incoming, r.spent) * self._definitions[r.art].conversion / 100
+            returned = self._conversion(r, incoming)
             applied = c.reserves.recover(b, pool, returned, reason="Converted · " + r.art)
             r = replace(r, recovered=applied.delta)
         return r
@@ -348,6 +426,9 @@ class ProtectiveArts:
         if self.ready(body):
             yield (f"On impact · {', '.join(self.ready(body))} · keep {self.floor(body)}"
                    f" · minimum pressure {self._orders[body].minimum}")
+            if share := self._share(body):
+                yield (f"Reserve {share}% of burst flow · next active release up to "
+                       f"{self.release_limit(body)} before other limits")
         for h in fight.history[-1:]:
             for hit in (h.impact, *h.effects):
                 if hit and (r := hit.interception) and r.guardian == body:
@@ -360,6 +441,9 @@ class ProtectiveArts:
                 self.define(art, ProtectiveArt(**data), evidence=evidence)
             case ["pierce", art, points, against, evidence]:
                 self.pierce(art, points, against=against, evidence=evidence)
+            case ["reserve", body, arts, evidence, keep, minimum, zones, allies, conserve, share]:
+                self.attune(body, *arts, evidence=evidence, keep=keep, minimum=minimum,
+                            zones=zones, allies=allies, conserve=conserve, reserve_flow=share)
             case ["attune", body, arts, evidence, keep, minimum, zones, allies, conserve]:
                 self.attune(body, *arts, evidence=evidence, keep=keep, minimum=minimum,
                             zones=zones, allies=allies, conserve=conserve)

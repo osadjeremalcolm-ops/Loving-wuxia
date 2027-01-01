@@ -205,7 +205,7 @@ def standing_orders(c, blueprint):
             if "pierce" in record:
                 c.protection.pierce(f"{prefix}/art/{i}", **record["pierce"], evidence=record["evidence"])
         policy = object_fields(entry.get("defence", {}),
-                               ("keep", "minimum", "conserve", "zones", "allies"), "defence")
+                               ("keep", "minimum", "conserve", "zones", "allies", "reserve_flow"), "defence")
         if arts:
             c.protection.attune(person, *arts, evidence="Standing order at entry", **policy)
         elif policy:
