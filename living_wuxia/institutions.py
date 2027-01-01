@@ -149,6 +149,11 @@ class Institutions:
 
     def has(self, key: str, person: str, power: str) -> bool:
         key, person, power = map(label, (key, person, power))
+        groups = self._session.groups
+        if key in groups._formed and groups.spec(key).kind == "faction":
+            # A post inside a school depends on still belonging to the school.
+            if person not in groups.members(key):
+                return False
         return (self.active(key) and self._session.people.experience(person).state == "active"
                 and any(power in r.powers for r in self.roles(key, person)))
 
@@ -182,6 +187,33 @@ class Institutions:
                             duties=duties, agreement=agreement)
         self._log("grant", label(key), entry.person, entry.role, entry.by, entry.reason,
                   entry.powers, entry.duties, entry.agreement)
+        return entry
+
+    def _seat_leader(self, key, person, *, by, reason):
+        """The founding agreement or council result owns this change and its replay.
+
+        Authority comes from that mandate even when the previous leader died.
+        Preserve ordinary memberships, unrelated appointments and their duties.
+        """
+        key, person, by, reason = map(label, (key, person, by, reason))
+        c = self._session
+        c.people._active(person)
+        c.people._active(by)
+        if (not self.active(key) or person not in self.members(key) or by not in self.members(key)
+                or c.admissions.managed(key, "leader")):
+            raise ValueError("the council cannot fill this office")
+        roll = self._rolls[key]
+        old = [(i, r) for i, r in enumerate(roll) if r.role == "leader" and r.until is None]
+        if len(old) > 1:
+            raise ValueError("resolve incompatible claims to the office first")
+        if old and old[0][1].person == person:
+            return old[0][1]
+        entry = Role(c.now, person, "leader", by, reason, _distinct(c.groups.powers), (), None)
+        if old:
+            index, post = old[0]
+            roll[index] = replace(post, until=c.now, ended_by=by, cause=reason)
+            c.organisations._departure(key, post.person)
+        roll.append(entry)
         return entry
 
     def leave(self, key: str, person: str, role: str, *, by: str, reason: str, surviving=()) -> Role:

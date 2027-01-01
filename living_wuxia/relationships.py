@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 from fractions import Fraction
 
 from .background import Purchase, Rehearse, _wire
+from .background_groups import Gather, Join, Scout
 from .background_social import Overture, Respond, Support
 from .background_testimony import Disclose, Recount
 from .geography import _fields, label
@@ -256,17 +257,24 @@ class Relationships:
             detail = f"{action.amount} copper"
             record(other, speaker, "aid", action.reason, detail)
             record(speaker, other, "gave", action.reason, detail)
+        elif isinstance(action, (Gather, Scout)):
+            invite = c.groups.invitation(key)
+            record(invite.listener, speaker, "offer", f"group/{invite.group}", invite.terms)
         elif isinstance(action, Overture):
             other = c.people.owner(action.guest)
             self._offers.setdefault((other, speaker, action.subject), []).append(key)
             record(other, speaker, "offer", action.subject, action.words)
-        elif isinstance(action, Respond):
+        elif isinstance(action, (Respond, Join)):
             other = c.people.owner(action.guest)
-            self._answered.add(self.offers(speaker, other, action.subject)[-1])
+            if isinstance(action, Join):
+                subject = f"group/{action.group}"
+            else:
+                subject = action.subject
+                self._answered.add(self.offers(speaker, other, subject)[-1])
             kind = {"accept": "accepted", "decline": "declined", "undecided": "undecided"}
-            record(other, speaker, kind[action.decision], action.subject, action.words)
+            record(other, speaker, kind[action.decision], subject, action.words)
             if action.decision == "accept":
-                record(speaker, other, "joined", action.subject, action.words)
+                record(speaker, other, "joined", subject, action.words)
         elif isinstance(action, Disclose):
             guest = c.people.owner(action.guest)
             detail = c.social.confidence(action.confidence).request

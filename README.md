@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Follow a sword school through a contested election
+
+In [**The Cinder Bell**](docs/group-politics.md), five martial artists found a school while you tend a shrine across the pass. Two of them organise a faction to teach the children of the kiln. One voter receives a warning about the founder. Try `python3 -m living_wuxia --cinder-bell believe` and `python3 -m living_wuxia --cinder-bell doubt`. The same words can change who holds the school seal and what the visitors ask of you.
+
+The guide also covers autonomous recruitment, rival offers, defections, sponsorships, succession, mergers and the records a group leaves behind.
+
 ## Let a rivalry change offscreen
 
 In [**The Split Oar**](docs/social-networks.md), two rival racers have twenty minutes to decide whether to enter together. You hold the last bronze tag downstream. Try `python3 -m living_wuxia --split-oar paired` and `python3 -m living_wuxia --split-oar short`. One extra copper in Xiu’s purse determines whether she can help Tan twice and still get home.
