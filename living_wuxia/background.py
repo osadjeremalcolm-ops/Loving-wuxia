@@ -27,6 +27,9 @@ from .background_finance import (ACTIONS as FINANCE, Consign, Hammer, OfferBid, 
 from .background_commerce import (ACTIONS as COUNTERS, ReadBoard, Reprice, SeekGoods, Shop,
                                   StockStall, WithdrawOrder)
 from .background_blood import AwakenBlood
+from .background_observers import (ACTIONS as OBSERVERS, CheckPassage, CountYield, ReadRuling,
+                                   VisitService)
+from .background_water import ACTIONS as WATER, ChannelQi, SetDraw
 from .background_estates import ACTIONS as ESTATES, ClaimRight, JudgeRight, PayHouseDebt, VacateRight
 from .background_family import (ACTIONS as FAMILY, AnswerFamily, CelebrateMarriage, OfferKinship,
                                 OfferMarriage, RecogniseKin, SeparateMarriage, SettleHome)
@@ -115,7 +118,9 @@ Action = (Purchase | Contribute | Disburse | Provision | TakeWatch | Petition | 
           | SignalPartner | Migrate | PayBounty | Pounce | RecoverProof | SetRange | SightBeast
           | AnswerFamily | CelebrateMarriage | OfferKinship | OfferMarriage | RecogniseKin
           | SeparateMarriage | SettleHome | ClaimRight | JudgeRight | PayHouseDebt | VacateRight
-          | GrantPart | LosePart | PreservePart | ReadCopy | AwakenBlood)
+          | GrantPart | LosePart | PreservePart | ReadCopy | AwakenBlood
+          | CheckPassage | CountYield | ReadRuling | VisitService | ChannelQi | SetDraw)
+_WORLD = (*OBSERVERS, *WATER)
 _LINEAGE = (*FAMILY, *ESTATES, *HERITAGE, AwakenBlood)
 _WILD = (*GATHERING, *BEASTS, *WILDLIFE)
 _POLITICS = (*COURT, *DIPLOMACY, *MILITARY, *WORKS, *FRONTIERS)
@@ -126,7 +131,7 @@ _COLLECTIVE = (*GROUPS, *AIMS, *COUNCIL, *UNION)
 _ENCOUNTERS = (*SOCIAL, *TESTIMONY)
 _OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS,
                                           *_ENCOUNTERS, *_COLLECTIVE, *_PRACTICE, *_ADVENTURES,
-                                          *_COMMERCE, *_POLITICS, *_WILD, *_LINEAGE, Invite)}
+                                          *_COMMERCE, *_POLITICS, *_WILD, *_LINEAGE, *_WORLD, Invite)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -241,7 +246,9 @@ class Background:
         family = "background"
         if details[0] in ("plan", "revise"):
             actions = self._plans[details[1]][-1].ambition.options
-            if any(type(a) in _LINEAGE for a in actions):
+            if any(type(a) in _WORLD for a in actions):
+                family = "world_action"
+            elif any(type(a) in _LINEAGE for a in actions):
                 family = "family"
             elif any(type(a) in _WILD for a in actions):
                 family = "wildlife"
@@ -368,6 +375,7 @@ class Background:
         if (row.owner, ambition.body, ambition.place) != (
                 old.owner, old.ambition.body, old.ambition.place):
             raise ValueError("use a new plan after a change of actor or site")
+        c.simulation._revision(key, row)
         self._plans[key].append(row)
         self._log(len(c._journal), "revise", key, ambition._record(), row.reason,
                   row.owner, row.contacts)
@@ -419,11 +427,11 @@ class Background:
             return self._session.personality.consider(key).choice
         row = self._plans[key][-1]
         protected = self.protected()
-        if issue := self._unavailable(row, protected):
+        if issue := self._unavailable(row, protected) or self._session.simulation._guard(key):
             return Choice(None, None, (issue,), ())
-        return self._choose(row, protected, range(len(row.ambition.options)))
+        return self._choose(row, protected, range(len(row.ambition.options)), key=key)
 
-    def _choose(self, row, protected, indexes):
+    def _choose(self, row, protected, indexes, *, key):
         c, a = self._session, row.ambition
         claims = {f"person/{row.owner}"}
         obstacles = []
@@ -437,7 +445,8 @@ class Background:
             # a supplier or spends from the same purse at this exact instant.
             if hasattr(action, "claims"):
                 claims.update(action.claims(c, a.body, a.place))
-            if isinstance(action, (_ADVENTURES + _COMMERCE + _POLITICS + _WILD + _LINEAGE)):
+            if (isinstance(action, (_ADVENTURES + _COMMERCE + _POLITICS + _WILD + _LINEAGE + _WORLD))
+                    or key in c.simulation._started):
                 world = c.atlas.place(a.place).world
                 task = (c.adventures.method(action.lead, action.method)
                         if isinstance(action, Undertake) else action)
@@ -525,7 +534,12 @@ class Background:
 
     def act(self, key, *, reason):
         """Give one due ambition precedence by a keeper's explicit, recorded ruling."""
-        return self._act(label(key), label(reason))
+        c, key, reason = self._session, label(key), label(reason)
+        span = c.intervals._active()
+        if (c.reading(span.world) <= span.until
+                and c.intervals.next_at(key) == c.reading(c.intervals.get(key).world)):
+            c.reserves._share()
+        return self._act(key, reason)
 
     def _occur(self, key, priority, now, clock):
         """One dated world or life event, sharing the normal decision limit."""
@@ -541,6 +555,7 @@ class Background:
         review = f"review/{key}/{number}" if process.review and changed else None
         self._check_keys(choice.action, event, review)
         start = len(c._journal)
+        before = c.simulation._capture(key)
         outcome = (choice.action.apply(clock, process, event) if changed
                    else " ".join(choice.obstacles))
         c.intervals.resolve(key, outcome)
@@ -550,7 +565,9 @@ class Background:
         decision = Decision(key, event, c.now, now, 1, choice, outcome,
                             priority or process.reason, successes, stalled, review)
         previous.append(decision)
-        self._log(start, "act", key, priority, asdict(decision))
+        receipt = asdict(decision)
+        c.simulation._finish(decision, before, changed, receipt)
+        self._log(start, "act", key, priority, receipt)
         self._cleared = None
         return decision
 
@@ -590,6 +607,7 @@ class Background:
         reason = row.reason if priority is None else priority
         start = len(c._journal)
         memories = []
+        before = c.simulation._capture(key)
         if choice.action is None:
             outcome = " ".join(choice.obstacles)
         else:
@@ -625,6 +643,7 @@ class Background:
             c.personality._remember(key, event, reflection, needs_answer)
             receipt["reflection"] = asdict(reflection)
             del receipt["reflection"]["choice"]  # Stored once on the decision.
+        c.simulation._finish(decision, before, earned, receipt)
         self._log(start, "act", key, priority, receipt)
         # Every remaining claim in this tie was disjoint. A new entry (including
         # a manual ruling) or a changed due set invalidates that fact. Recheck
@@ -684,6 +703,7 @@ class Background:
             at_cap = len(decisions) >= limit
             checking = bool(c.adventures._waiting or c.ecology._links)
             point = c.history.review(watch=watch, proceed=not at_cap and not checking)
+            c.reserves._share()
             if point.reassess and point.boundary.when == c.now:
                 return Batch("lifespan", c.now, tuple(decisions), c.intervals.due(), point.reassess)
             if checking:

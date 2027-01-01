@@ -85,6 +85,8 @@ class Intervals:
 
     def schedule(self, key, turning: Turning):
         key = label(key)
+        if self._session.simulation._reserved(key):
+            raise ValueError("a conditional plan reserves this appointment")
         if key in self._turnings or not isinstance(turning, Turning):
             raise ValueError("supply a fresh question")
         if turning.at < self._session.reading(turning.world):

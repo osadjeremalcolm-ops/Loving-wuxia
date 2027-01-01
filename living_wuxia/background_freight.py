@@ -52,8 +52,9 @@ class Haul(Traverse):
             if (self.stock != self.crop or not self.crop.startswith("activity/") or not name
                     or not number.isascii() or not number.isdigit() or number.startswith("0")):
                 raise
-            plan = c.background.revisions(name)[-1].ambition
-            if ((plan.body, plan.place) != (body, place)
+            plan = (c.background.revisions(name)[-1].ambition if name in c.background._plans
+                    else c.simulation.get(name).ambition)
+            if (plan is None or (plan.body, plan.place) != (body, place)
                     or not any(isinstance(a, Forage) for a in plan.options)):
                 raise
         if self.payee == c.people.owner(body):

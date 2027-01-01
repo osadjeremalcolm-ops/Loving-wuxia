@@ -143,35 +143,12 @@ class Bloom:
     def _yield(self, clock, row):
         if not self.vein:
             return self.quantity, 0
-        # A late registration may use new flow before an older bloom is due.
-        # Keep earlier, unspent deliveries available to that older bloom.
-        spent = clock._spent.get((self.vein, self.branch), ())
-        delivered = clock._session.atlas.delivered(self.vein).get(self.branch, 0)
-        cursor, gaps = row.baseline, []
-        for lo, hi in spent:
-            if cursor < lo:
-                gaps.append((cursor, lo))
-            cursor = max(cursor, hi)
-        if cursor < delivered:
-            gaps.append((cursor, delivered))
-        available = sum(hi - lo for lo, hi in gaps)
-        units = min(self.quantity, available // self.per_unit)
-        remaining = self.per_unit * units
-        used = list(spent)
-        for lo, hi in gaps:
-            if not remaining:
-                break
-            take = min(remaining, hi - lo)
-            used.append((lo, lo + take))
-            remaining -= take
-        # Adjacent draws coalesce, so ordinary recurring yields need one span.
-        merged = []
-        for lo, hi in sorted(used):
-            if merged and merged[-1][1] == lo:
-                merged[-1] = (merged[-1][0], hi)
-            else:
-                merged.append((lo, hi))
-        return units, tuple(merged)
+        # Historical decisions saw the old, separate books until an explicit
+        # join. A preview of the next decision sees both, without writing.
+        reserves = clock._session.reserves
+        previous = None if reserves._loading else reserves._merge(self.vein, self.branch)
+        return clock._allocation(self.vein, self.branch, row.baseline, self.quantity,
+                                 per_unit=self.per_unit, previous=previous)
 
     def blocked(self, clock, row, event):
         units, _ = self._yield(clock, row)
@@ -184,7 +161,10 @@ class Bloom:
         units, spent = self._yield(clock, row)
         clock._session.wilds.season(self.source, self.grade, units, evidence=row.reason)
         if self.vein:
-            clock._spent[self.vein, self.branch] = spent
+            key = self.vein, self.branch
+            clock._spent[key] = spent
+            if key in clock._session.reserves._claimed:
+                clock._session.reserves._legacy_claim(key)
         return f"{units} {self.grade} formed at {self.source}."
 
 
@@ -277,7 +257,43 @@ class EcologyClock:
         self._links = {}
         self._sent = set()
         self._spent = {}
+        self._watered = set()
         self._effects = {}
+
+    def _allocation(self, vein, branch, baseline, quantity, *, per_unit=None, previous=None):
+        """Preview a single spend against the branch, by bloom or practitioner."""
+        # A late registration may use new flow before an older bloom is due.
+        # Keep earlier, unspent deliveries available to that older bloom.
+        spent = self._spent.get((vein, branch), ()) if previous is None else previous
+        delivered = self._session.atlas.delivered(vein).get(branch, 0)
+        cursor, gaps = baseline, []
+        for lo, hi in spent:
+            if cursor < lo:
+                gaps.append((cursor, lo))
+            cursor = max(cursor, hi)
+        if cursor < delivered:
+            gaps.append((cursor, delivered))
+        available = sum(hi - lo for lo, hi in gaps)
+        if per_unit is None:
+            units = remaining = min(quantity, available)
+        else:
+            units = min(quantity, available // per_unit)
+            remaining = per_unit * units
+        used = list(spent)
+        for lo, hi in gaps:
+            if not remaining:
+                break
+            take = min(remaining, hi - lo)
+            used.append((lo, lo + take))
+            remaining -= take
+        # Adjacent draws coalesce, so ordinary recurring yields need one span.
+        merged = []
+        for lo, hi in sorted(used):
+            if merged and merged[-1][1] == lo:
+                merged[-1] = (merged[-1][0], hi)
+            else:
+                merged.append((lo, hi))
+        return units, tuple(merged)
 
     def _log(self, start, *data):
         journal = self._session._journal
@@ -293,6 +309,8 @@ class EcologyClock:
         if isinstance(change, Bloom) and change.vein:
             baseline = c.atlas.delivered(change.vein).get(change.branch, Fraction())
         c.intervals.schedule(key, turning)
+        if isinstance(change, Bloom) and change.vein:
+            self._watered.add((change.vein, change.branch))
         self._plans[key] = Process(member, change, reason, review, via, baseline)
         c.background._decisions[key] = []
         return turning
