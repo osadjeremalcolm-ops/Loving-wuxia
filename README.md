@@ -37,6 +37,23 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Pick up an unfinished scene
+
+[**Package XXII · Narrative continuity and contextual GM integration**](docs/narrative-continuity.md) remembers the last visit, the exact words exchanged, who heard them and what remains of your instruction. Try a five-minute reminder while climbing Pine Pass. You can ask for clarification before deciding whether Chen may copy your footwork.
+
+```sh
+python3 -m living_wuxia --pine-pass --save station.json
+python3 -m living_wuxia --resume station.json --context
+python3 -m living_wuxia --remember station.json --thread seals --after 5 --save marked.json
+python3 -m living_wuxia --reply marked.json --decision ask --say "Whose wedding?" --save question.json
+python3 -m living_wuxia --clarify question.json --say "My sister's." --save answer.json
+python3 -m living_wuxia --reply answer.json --decision accept --say "For that pair only." --advance --save ridge.json
+python3 -m living_wuxia --resume ridge.json --context --subject plum
+python3 -m living_wuxia --play-on ridge.json --save pass.json
+```
+
+At 06:15 the reminder catches you three minutes up the ridge. The next command to continue the climb honours the remaining seven minutes and the assessment at the pass. Use `--resume FILE --context` for the player view. The separate `--keeper` view contains private GM information.
+
 ## Convene the schools on the teaching terrace
 
 [**Package XXI · Dynamic sects, clans and cultivation organisations**](docs/living-sects.md) opens a contest over who may learn Jade Lock. Speak for the gate elder, take one of Ember Stair’s two places, or found your own school. The vote, the applicants and the dispute over irrigation all move forward while you travel.

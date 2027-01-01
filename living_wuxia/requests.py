@@ -270,8 +270,12 @@ class Requests:
             moment = "The time you set aside has passed."
         elif batch.reason == "limit":
             moment = "The watch is still in progress."
+        elif batch.reason == "reminder":
+            moment = "You can continue this watch from here."
         else:
             moment = "The watch pauses here for the game master."
+        if batch.reminders:
+            moment = "\n".join((*batch.reminders, moment))
         return c.scenes.pause(span.body, moment, location=still.location,
                               last=incoming[-1].subject if incoming else None,
                               awaiting="What do you do next?")

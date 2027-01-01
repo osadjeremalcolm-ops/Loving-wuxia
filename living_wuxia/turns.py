@@ -160,6 +160,7 @@ class Stop:
     detail: str = ""
     disputed: tuple[str, ...] = ()
     reassess: tuple[str, ...] = ()
+    reminders: tuple[str, ...] = ()
 
 
 class Turns:
@@ -477,11 +478,12 @@ class Turns:
         c, plan = self._session, self.get(key)
         key = plan.key
         count = len(self._history[key])
+        reminders = ()
 
         def stop(reason, detail="", batch=None):
             return Stop(reason, c.now, self.event(key), tuple(self._history[key][count:]),
                         c.intervals.due(), detail, batch.disputed if batch else (),
-                        batch.reassess if batch else ())
+                        batch.reassess if batch else (), reminders)
 
         while True:
             if key != self.current():
@@ -494,9 +496,12 @@ class Turns:
                 if self._span and self._span != self.event(key):
                     batch = c.background.run(limit=limit)
                     limit -= len(batch.decisions)
+                    reminders = batch.reminders
                     if batch.reason != "endpoint":
                         return stop(batch.reason, batch=batch)
                     self._release(key)
+                    if reminders:
+                        return stop('reminder')
                     continue
                 _, step, binding = self._next(key)
                 if not self._span and self._duration(plan, step, binding):
@@ -505,6 +510,7 @@ class Turns:
                     self._validate()
                     batch = c.background.run(limit=limit)
                     limit -= len(batch.decisions)
+                    reminders = batch.reminders
                     if batch.reason != "endpoint":
                         return stop(batch.reason, batch=batch)
                     if not limit:
@@ -516,6 +522,8 @@ class Turns:
                 return stop("blocked", str(exc))
             if row.result != "success":
                 return stop(row.result)
+            if reminders and self.current():
+                return stop("reminder")
             limit -= 1
 
     def _message(self, review, plan):
@@ -554,7 +562,7 @@ class Turns:
                 location = step.location or "At your destination"
         if self.travelling(plan.body):
             location = "On the way"
-        lines = [o.text for o in report.outcomes]
+        lines = [*report.reminders, *(o.text for o in report.outcomes)]
         last = None
         for review in report.due:
             if (d := self._message(review, plan)) is not None:
@@ -574,6 +582,8 @@ class Turns:
             lines.append("The action pauses here for the game master.")
         elif report.reason == "depleted":
             lines.append("You cannot sustain this effort any longer.")
+        elif report.reason == "reminder":
+            lines.append("Your instruction is paused. You can continue from here.")
         elif report.reason == "limit":
             lines.append("Your instruction is still in progress.")
         company = ()
