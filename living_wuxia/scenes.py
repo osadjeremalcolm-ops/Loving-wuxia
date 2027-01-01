@@ -85,10 +85,12 @@ class Scenes:
         self._past_words = {}
         self._outgoing = {}
         self._receipts = {}
+        self._recognised = {}
         self._speakers = {}
         self._opinions = {}
         self._stops = []
         self._viewpoint = None
+        self._company = ()
 
     def _log(self, *event):
         self._session._journal.append(["scene", *event])
@@ -102,6 +104,9 @@ class Scenes:
     def _inherit(self, original, new):
         self._topics[new] = {k: items.copy() for k, items in self._topics.get(original, {}).items()}
         self._outgoing[new] = self._outgoing.get(original, set()).copy()
+        for (listener, speaker), indices in tuple(self._recognised.items()):
+            if listener == original:
+                self._recognised[new, speaker] = indices.copy()
 
     def received(self, observer, subject, *, source=None):
         """Personal reports and their original positions in known(observer, subject).
@@ -184,6 +189,8 @@ class Scenes:
         for owner in dict.fromkeys(owners):
             c._receive(owner, subject, source, words, about=about)
             self._receipts[key, owner] = c._accounts[owner][-1]
+            if owner in recognised:
+                self._recognised.setdefault((owner, speaker), []).append(len(c._accounts[owner]) - 1)
         for listener in dict.fromkeys(owners[1:1+len(to)]):
             self._past_words.setdefault((speaker, listener), []).append((topics, words))
         return row
@@ -294,6 +301,8 @@ class Scenes:
         self._log("pause", body, moment, location, awaiting, cast, last)
         self._stops.append((len(c._journal), owner, stop))
         self._viewpoint = body
+        self._company = tuple(cast)
+        c.continuity._visit(owner, body, place, stop)
         return stop
 
     def history(self, player):
@@ -305,7 +314,7 @@ class Scenes:
             end, owner, _ = self._stops[-1]
             # Private classification and tracking leave the scene, time, cast
             # and testimony intact. Actual crossings have progression events.
-            if all(event[0] == "practitioners" or
+            if all(event[0] in ("practitioners", "continuity") or
                    (event[0] in ("relationships", "recognition")
                     and event[1] in ("watch", "unwatch", "follow")) or
                    (event[0] in ("groups", "cultivation") and event[1] == "prepare") or

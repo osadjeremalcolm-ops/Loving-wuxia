@@ -1119,7 +1119,25 @@ def main() -> None:
                         help="after a final reply continue the existing watch to its next stop")
     parser.add_argument("--through", type=int, metavar="EDITION",
                         help="last handover chapter, 17 before scales, 18 to 26 for scales I to IX")
+    examples.add_argument("--remember", type=Path, metavar="FILE",
+                          help="follow a witnessed line or the current moment in a new journal")
+    examples.add_argument("--dismiss", type=Path, metavar="FILE",
+                          help="retire a personal reminder without changing any agreement")
+    examples.add_argument("--revisit", type=Path, metavar="FILE",
+                          help="speak to the original speaker on an earlier subject")
+    parser.add_argument("--thread", metavar="NAME", help="a personal name for this thread")
+    parser.add_argument("--after", type=int, metavar="MINUTES",
+                        help="pause delegated work after this many local minutes")
+    parser.add_argument("--subject", action="append", default=[],
+                        help="an account topic, repeat for more than one in a context view")
+    parser.add_argument("--receipt", type=int, metavar="N",
+                        help="zero-based account number for --remember with --subject")
+    parser.add_argument("--actor", action="append",
+                        help="include this person in a private --keeper view, repeat for others")
+    parser.add_argument("--depth", type=int, help="number of memories per context view")
     views = parser.add_mutually_exclusive_group()
+    views.add_argument("--context", action="store_true", help="recall the scene and unfinished work")
+    views.add_argument("--keeper", action="store_true", help="private GM briefing, includes spoilers")
     views.add_argument("--paths", action="store_true", help="view paths and available cargo here")
     views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
@@ -1131,7 +1149,26 @@ def main() -> None:
     args = parser.parse_args()
     if (args.weather is not None or args.blight) and not args.centuries:
         parser.error("choose --centuries for weather or blight")
-    saved = args.resume or args.reply or args.clarify or args.play_on or args.speak or args.turn or args.journey
+    thread_file = args.remember or args.dismiss or args.revisit
+    saved = (args.resume or args.reply or args.clarify or args.play_on or args.speak
+             or args.turn or args.journey or thread_file)
+    context = args.context or args.keeper
+    if context and not args.resume:
+        parser.error("use --context or --keeper with --resume FILE")
+    if args.actor and not args.keeper:
+        parser.error("private cast notes require --keeper")
+    if args.depth is not None and (not context or args.depth <= 0):
+        parser.error("give a positive --depth with a context view")
+    if args.subject and not (context or args.remember):
+        parser.error("select --context, --keeper or --remember for a subject")
+    if args.after is not None and not args.remember:
+        parser.error("use --after with --remember FILE")
+    if args.receipt is not None and not (args.remember and args.subject):
+        parser.error("use --receipt with --remember FILE and --subject")
+    if args.remember and len(args.subject) > 1:
+        parser.error("choose one subject for a reminder")
+    if bool(thread_file) != (args.thread is not None):
+        parser.error("pair --thread NAME with --remember, --dismiss or --revisit FILE")
     if args.paths and not args.resume:
         parser.error("use --paths with --resume FILE")
     if args.journey and not args.way:
@@ -1145,9 +1182,9 @@ def main() -> None:
         parser.error("select an earlier edition only for a handover directory")
     if args.reply is None and (args.decision or args.advance):
         parser.error("use --reply FILE for a spoken decision")
-    if args.say is not None and not (args.reply or args.clarify or args.speak):
-        parser.error("use --say with --reply, --speak or --clarify")
-    if (args.clarify or args.speak) and not args.say:
+    if args.say is not None and not (args.reply or args.clarify or args.speak or args.revisit):
+        parser.error("use --say with --reply, --speak, --revisit or --clarify")
+    if (args.clarify or args.speak or args.revisit) and not args.say:
         parser.error("supply the speaker's words with --say")
     if args.reply is not None and (not args.decision or not args.say):
         parser.error("a reply requires both --decision and --say")
@@ -1183,7 +1220,14 @@ def main() -> None:
             else:
                 c = Chronicle.loads(saved.read_text(encoding="utf-8"))
             if not args.resume:
-                if args.journey:
+                if args.remember:
+                    c.continuity.remember(args.thread, after=args.after, index=args.receipt,
+                                          subject=args.subject[0] if args.subject else None)
+                elif args.dismiss:
+                    c.continuity.dismiss(args.thread)
+                elif args.revisit:
+                    c.continuity.revisit(args.thread, args.say)
+                elif args.journey:
                     pack = c.exploration.pack()
                     cargo = []
                     for index, units in args.carry or ():
@@ -1208,7 +1252,13 @@ def main() -> None:
                 else:
                     c.requests.play_on()
                 save_new(c, args.save)
-            if args.paths:
+            if args.context:
+                print(c.continuity.player(*args.subject, limit=args.depth or 6).render())
+            elif args.keeper:
+                print(c.continuity.keeper(*args.subject, cast=args.actor, limit=args.depth or 4).render())
+            elif args.remember or args.dismiss:
+                print(c.continuity.player(*args.subject).render())
+            elif args.paths:
                 print(c.exploration.guide())
             elif args.record:
                 print(c.lives.panel(c.scenes.player(), classic=args.record == "classic",

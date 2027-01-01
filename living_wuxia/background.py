@@ -227,6 +227,7 @@ class Batch:
     due: tuple[str, ...]
     reassess: tuple[str, ...] = ()
     disputed: tuple[str, ...] = ()
+    reminders: tuple[str, ...] = ()
 
 
 def _contact(action):
@@ -725,7 +726,10 @@ class Background:
             if reason := self._stop(due):
                 return Batch(reason, c.now, tuple(decisions), due)
             at_cap = len(decisions) >= limit
-            checking = bool(c.adventures._waiting or c.ecology._links or c.turns._span)
+            # Project from the original clock again after every change of rate.
+            alarm = c.continuity._delay(span.person)
+            checking = bool(c.adventures._waiting or c.ecology._links or c.turns._span
+                            or alarm is not None)
             point = c.history.review(watch=watch, proceed=not at_cap and not checking)
             c.reserves._share()
             if point.reassess and point.boundary.when == c.now:
@@ -734,8 +738,14 @@ class Background:
                 if c.ecology.refresh() or c.adventures.refresh():
                     # A new visible sign can be a question at this same instant.
                     continue
+                # An invitation or an NPC due at this instant takes precedence.
+                if alarm == 0 and not due and not at_cap:
+                    reason = "endpoint" if c.reading(span.world) == span.until else "reminder"
+                    return Batch(reason, c.now, tuple(decisions), (), reminders=c.continuity._ring())
                 if point.boundary.duration and not at_cap:
                     delay = c.ecology._delay(c.adventures._delay(point.boundary.duration))
+                    if alarm is not None:
+                        delay = min(delay, alarm)
                     until = c.reading(span.world) + delay * c._rates()[span.world]
                     if c.turns._span:
                         if not c.turns._advance(until):

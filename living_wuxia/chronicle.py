@@ -35,6 +35,7 @@ from .civilisations import Civilisations
 from .urban_life import UrbanLife
 from .neighbours import Neighbours
 from .sect_charters import Sects
+from .continuity import Continuity
 from .folds import Folds
 from .frontiers import Frontiers
 from .forces import Forces
@@ -107,7 +108,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 46)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 47)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -255,6 +256,7 @@ class Chronicle:
         self.urban = UrbanLife(self)
         self.neighbours = Neighbours(self)
         self.sects = Sects(self)
+        self.continuity = Continuity(self)
         self.simulation = Simulation(self)
         self.recap = WorldRecap(self)
         # First supporting format and owner of each journal event family.
@@ -385,6 +387,7 @@ class Chronicle:
             "sect_goal": (45, self.personality),
             "sectwork": (45, self.turns),
             "sects": (45, self.sects),
+            "continuity": (46, self.continuity),
             "answer_rule": (38, self.simulation),
         }
 
