@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+from itertools import islice
 from typing import TYPE_CHECKING
 
 from .geography import _labels, label
@@ -67,6 +68,10 @@ class Social:
     def __init__(self, session: Chronicle):
         self._session = session
         self._views: dict[tuple[str, str], list[ChangeOfView]] = {}
+        # Standing uses first-mention order. The GM also needs the two
+        # latest states per aspect, in order of most recent change.
+        self._standing = {}
+        self._recent_views = {}
         self._proposals: dict[str, Proposal] = {}
         self._answers: dict[str, list[Answer]] = {}
         self._confidences: dict[str, Confidence] = {}
@@ -103,13 +108,24 @@ class Social:
             initiated_by = self._person(initiated_by)
         change = ChangeOfView(self._session.now, aspect, view, reason, initiated_by)
         self._views.setdefault(pair, []).append(change)
+        standing = self._standing.setdefault(pair, {})
+        changes = self._recent_views.setdefault(pair, {})
+        changes.pop(aspect, None)
+        changes[aspect] = standing.get(aspect), change
+        standing[aspect] = view
         self._log("view", *pair, aspect, view, reason, initiated_by)
 
     def history(self, who: str, toward: str) -> tuple[ChangeOfView, ...]:
         return tuple(self._views.get(self._pair(who, toward), ()))
 
     def standing(self, who: str, toward: str) -> dict[str, str]:
-        return {entry.aspect: entry.view for entry in self.history(who, toward)}
+        return self._standing.get(self._pair(who, toward), {}).copy()
+
+    def _towards(self, who, toward, *, limit):
+        items = self._standing.get(self._pair(who, toward), {}).items()
+        if limit is None or limit >= len(items):
+            return tuple(items)
+        return tuple(reversed(tuple(islice(reversed(items), limit))))
 
     def propose(self, key: str, proposer: str, participants, terms: str, *,
                 consequences: str | None = None) -> None:

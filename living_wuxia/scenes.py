@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
+from .context_recall import Topics, recent
 from .geography import label
 from .harvest import _count
 from .training import _distinct
@@ -83,11 +84,14 @@ class Scenes:
         self._lines: dict[str, Speech] = {}
         self._heard = {}
         self._past_words = {}
+        self._addressed_topics = {}
         self._outgoing = {}
         self._receipts = {}
         self._recognised = {}
+        self._recognised_topics = {}
         self._speakers = {}
         self._opinions = {}
+        self._opinion_topics = {}
         self._stops = []
         self._viewpoint = None
         self._company = ()
@@ -97,16 +101,18 @@ class Scenes:
 
     def _index(self, observer, position, topics):
         """Derived from every account, including pre-XVI testimony and inherited memories."""
-        by_subject = self._topics.setdefault(observer, {})
-        for topic in topics:
-            by_subject.setdefault(topic, []).append(position)
+        if observer not in self._topics:
+            self._topics[observer] = Topics()
+        self._topics[observer].add(position, topics)
 
     def _inherit(self, original, new):
-        self._topics[new] = {k: items.copy() for k, items in self._topics.get(original, {}).items()}
+        if original in self._topics:
+            self._topics[new] = self._topics[original].copy()
         self._outgoing[new] = self._outgoing.get(original, set()).copy()
         for (listener, speaker), indices in tuple(self._recognised.items()):
             if listener == original:
                 self._recognised[new, speaker] = indices.copy()
+                self._recognised_topics[new, speaker] = self._recognised_topics[listener, speaker].copy()
 
     def received(self, observer, subject, *, source=None):
         """Personal reports and their original positions in known(observer, subject).
@@ -190,9 +196,19 @@ class Scenes:
             c._receive(owner, subject, source, words, about=about)
             self._receipts[key, owner] = c._accounts[owner][-1]
             if owner in recognised:
-                self._recognised.setdefault((owner, speaker), []).append(len(c._accounts[owner]) - 1)
+                pair = owner, speaker
+                pos = len(c._accounts[owner]) - 1
+                self._recognised.setdefault(pair, []).append(pos)
+                if pair not in self._recognised_topics:
+                    self._recognised_topics[pair] = Topics()
+                self._recognised_topics[pair].add(pos, topics)
         for listener in dict.fromkeys(owners[1:1+len(to)]):
-            self._past_words.setdefault((speaker, listener), []).append((topics, words))
+            pair = speaker, listener
+            history = self._past_words.setdefault(pair, [])
+            by_topic = self._addressed_topics.setdefault(pair, {})
+            for topic in topics:
+                by_topic.setdefault(topic, []).append(len(history))
+            history.append((topics, words))
         return row
 
     def addressed(self):
@@ -249,25 +265,38 @@ class Scenes:
         if not accounts or len(set(map(id, accounts))) != len(accounts):
             raise ValueError("cite distinct observations from this person's memory")
         item = ReadingOfEvents(self._session.now, subject, conclusion, accounts)
-        self._opinions.setdefault(observer, []).append(item)
+        opinions = self._opinions.setdefault(observer, [])
+        self._opinion_topics.setdefault(observer, {}).setdefault(subject, []).append(len(opinions))
+        opinions.append(item)
         self._log("infer", observer, subject, conclusion, citations)
         return item
 
-    def ground(self, observer, *subjects, listener=None) -> SceneRecall:
-        """Default to the subjects of this observer's latest actual account."""
+    def ground(self, observer, *subjects, listener=None, limit=None) -> SceneRecall:
+        """Default to the topics of this observer's latest actual account.
+
+        A short briefing keeps the same tail of each list as full recall.
+        Directed speech and personal opinions have independent histories.
+        """
         observer, subjects = label(observer), _distinct(subjects)
-        if not subjects:
-            last = len(self._session._accounts.get(observer, ())) - 1
-            subjects = tuple(k for k, positions in self._topics.get(observer, {}).items()
-                             if positions[-1] == last)
-        accounts = self.recall(observer, *subjects) if subjects else ()
+        if limit is not None:
+            limit = _count(limit)
+        index = self._topics.get(observer)
+        if not subjects and index:
+            subjects = index.latest
+
+        def select(items, postings):
+            if not items or not subjects:
+                return ()
+            return tuple(items[i] for i in recent(postings, subjects, limit))
+
+        accounts = select(self._session._accounts.get(observer, ()), index)
         towards, past = (), ()
         if listener is not None:
-            listener = label(listener)
-            towards = tuple(self._session.social.standing(observer, listener).items())
-            past = tuple(words for topics, words in self._past_words.get((observer, listener), ())
-                         if set(subjects).intersection(topics))
-        guesses = tuple(i for i in self._opinions.get(observer, ()) if i.subject in subjects)
+            pair = observer, label(listener)
+            towards = self._session.social._towards(*pair, limit=limit)
+            rows = self._past_words.get(pair, ())
+            past = tuple(words for _, words in select(rows, self._addressed_topics.get(pair)))
+        guesses = select(self._opinions.get(observer, ()), self._opinion_topics.get(observer))
         return SceneRecall(accounts, guesses, towards, past)
 
     def pause(self, body, moment, *, location, awaiting="", company=(), last=None):
@@ -291,7 +320,7 @@ class Scenes:
         line = None
         if last is not None:
             if isinstance(last, str):
-                last = (last, len(self.recall(owner, last)) - 1)
+                last = (last, len(self._topics.get(owner, {}).get(label(last), ())) - 1)
             if not isinstance(last, (list, tuple)) or len(last) != 2:
                 raise ValueError("cite the last exchange as heard")
             last = (label(last[0]), last[1])

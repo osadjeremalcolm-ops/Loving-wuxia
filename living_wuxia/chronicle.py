@@ -136,6 +136,12 @@ def _encode(value: Fraction) -> str:
     return str(value)
 
 
+def _journal_text(data, *, compact=False):
+    if compact:
+        return json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=_encode) + "\n"
+    return json.dumps(data, ensure_ascii=False, indent=2, default=_encode) + "\n"
+
+
 @dataclass(frozen=True)
 class Account:
     received: Fraction
@@ -161,6 +167,7 @@ class Chronicle:
     def __init__(self) -> None:
         self._time = Fraction(0)
         self._clocks: dict[str, _Clock] = {}
+        self._speeds: dict[str, Fraction] = {}
         self.history = History(self)
         self._routes: dict[str, Passage] = {}
         self._facts: dict[str, str] = {}
@@ -418,6 +425,7 @@ class Chronicle:
         speed = minutes(rate, "rate", positive=True)
         initial = minutes(reading)
         self._clocks[name] = _Clock(parent, speed, initial)
+        self._speeds[name] = speed if parent is None else self._speeds[parent] * speed
         self.history._start(name, parent, speed)
         self._journal.append(["world", name, str(speed), parent, str(initial)])
 
@@ -429,19 +437,17 @@ class Chronicle:
 
     def _set_rate(self, name, speed):
         self._clocks[name].rate = speed
-        for world, rate in self._rates().items():
+        # Parents are always registered first, so descendants see the new rate now.
+        for world, clock in self._clocks.items():
+            rate = clock.rate if clock.parent is None else self._speeds[clock.parent] * clock.rate
+            self._speeds[world] = rate
             self.history._clock(world, rate)
 
     def reading(self, name: str) -> Fraction:
         return self._clocks[name].reading
 
     def _rates(self) -> dict[str, Fraction]:
-        # A parent must already exist before its child can be registered.
-        speeds = {}
-        for name, clock in self._clocks.items():
-            parent = 1 if clock.parent is None else speeds[clock.parent]
-            speeds[name] = parent * clock.rate
-        return speeds
+        return self._speeds.copy()
 
     def _skips_layer(self, route: Passage) -> bool:
         """A direct descendant-to-ancestor link may need to bypass another layer."""
@@ -461,12 +467,11 @@ class Chronicle:
 
     def ratio(self, origin: str, destination: str) -> Fraction:
         """Destination minutes per origin minute at the current rates."""
-        speeds = self._rates()
-        return speeds[destination] / speeds[origin]
+        return self._speeds[destination] / self._speeds[origin]
 
     def reference_duration(self, name: str, local_minutes: Number) -> Fraction:
         """Projection under current conditions. Recompute at any rate change."""
-        return minutes(local_minutes) / self._rates()[name]
+        return minutes(local_minutes) / self._speeds[name]
 
     def advance(self, reference_minutes: Number) -> None:
         """Resolve one interval of fixed rates, with no implicit travel or rolls."""
@@ -480,7 +485,7 @@ class Chronicle:
 
     def _advance(self, duration: Fraction) -> None:
         """Advance all clocks inside a validated operation that owns its journal event."""
-        elapsed = {name: duration * rate for name, rate in self._rates().items()}
+        elapsed = {name: duration * rate for name, rate in self._speeds.items()}
         self.longevity._advance(elapsed)
         self.forms._advance(elapsed)
         self.people._advance(elapsed)
@@ -539,8 +544,12 @@ class Chronicle:
         accounts.append(account)
 
     def known(self, observer: str, subject: str | None = None) -> tuple[Account, ...]:
-        return tuple(a for a in self._accounts.get(observer, ())
-                     if subject is None or a.subject == subject)
+        accounts = self._accounts.get(observer, ())
+        if subject is None:
+            return tuple(accounts)
+        positions = self.scenes._topics.get(observer, {}).get(subject, ())
+        # A related topic supports recall, but is not the primary subject.
+        return tuple(accounts[i] for i in positions if accounts[i].subject == subject)
 
     def _inherit_memories(self, original: str | None, new: str) -> None:
         """Called only during a split. Preserve dates and sources, not GM facts."""
@@ -553,61 +562,72 @@ class Chronicle:
             self.social._inherit(original, new)
             self.culture._inherit(original, new)
 
-    def dumps(self) -> str:
-        """Serialise the private journal, including unresolved testimony."""
-        kinds = {e[0] for e in self._journal}
-        version = max((v for key, (v, _) in self._services.items() if key in kinds), default=1)
-        return json.dumps({"format": f"lw-{version}", "events": self._journal},
-                          ensure_ascii=False, indent=2, default=_encode) + "\n"
+    def _segment(self, start=0, *, previous=1):
+        """A suffix carries the minimum format required by the whole surviving branch."""
+        events = self._journal[start:] if start else self._journal
+        kinds = {e[0] for e in events}
+        version = max((self._services[k][0] for k in kinds if k in self._services), default=1)
+        return {"format": f"lw-{max(previous, version)}", "events": events}
+
+    def dumps(self, *, compact=False) -> str:
+        """Preserve the canonical readable journal by default, including unresolved testimony."""
+        return _journal_text(self._segment(), compact=compact)
 
     @classmethod
     def loads(cls, text: str) -> Chronicle:
         """Build fresh state. Reject invalid saves without touching a live session."""
-        data = json.loads(text, object_pairs_hook=_unique_fields)
+        return cls._from_data(json.loads(text, object_pairs_hook=_unique_fields))
+
+    @classmethod
+    def _from_data(cls, data):
+        result = cls()
+        result._extend(data)
+        return result
+
+    def _extend(self, data):
+        """Replay parsed wire events into a private verifier. Discard it on any exception."""
         if not isinstance(data, dict) or data.keys() != {"format", "events"}:
             raise ValueError("invalid chronicle")
         version = data["format"]
         if (not isinstance(version, str) or version not in _VERSIONS
                 or not isinstance(data["events"], list)):
             raise ValueError("unsupported chronicle format")
-        result = cls()
         # Old saves could assign the same flow to both crops and cultivation.
         # Replay those decisions as recorded, then preview with one shared balance.
-        result.reserves._loading = True
-        for index, event in enumerate(data["events"]):
+        self.reserves._loading = True
+        for index, event in enumerate(data["events"], start=len(self._journal)):
             try:
                 match event:
                     case ["world", name, speed, parent, initial]:
-                        result.add_world(name, _decode(speed), parent=parent,
+                        self.add_world(name, _decode(speed), parent=parent,
                                          reading=_decode(initial))
                     case ["rate", name, speed, reason]:
-                        result.change_rate(name, _decode(speed), reason)
+                        self.change_rate(name, _decode(speed), reason)
                     case ["advance", duration]:
-                        result.advance(_decode(duration))
+                        self.advance(_decode(duration))
                     case ["link", name, dict() as fields]:
                         values = fields.copy()
                         for key in ("first_opening", "period", "opening_duration",
                                     "transit_duration"):
                             if values[key] is not None:
                                 values[key] = _decode(values[key])
-                        result.link(name, Passage(**values))
+                        self.link(name, Passage(**values))
                     case ["fact", subject, fact]:
-                        result.establish(subject, fact)
+                        self.establish(subject, fact)
                     case ["tell", observer, subject, source, statement]:
-                        result.tell(observer, subject, source, statement)
-                    case [str() as kind, *details] if kind in result._services:
-                        minimum, owner = result._services[kind]
+                        self.tell(observer, subject, source, statement)
+                    case [str() as kind, *details] if kind in self._services:
+                        minimum, owner = self._services[kind]
                         if _VERSIONS[version] < minimum:
                             raise ValueError("event requires a later journal version")
                         owner._replay(details)
-                        if (owner in (result.background, result.personality, result.bouts,
-                                      result.scenes, result.relationships, result.wilds, result.reserves,
-                                      result.simulation, result.lives, result.turns)
-                                and result._journal[-1][0] != kind):
+                        if (owner in (self.background, self.personality, self.bouts,
+                                      self.scenes, self.relationships, self.wilds, self.reserves,
+                                      self.simulation, self.lives, self.turns)
+                                and self._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:
                         raise ValueError("unknown event")
             except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
                 raise ValueError(f"invalid event at index {index}") from exc
-        result.reserves._loading = False
-        return result
+        self.reserves._loading = False

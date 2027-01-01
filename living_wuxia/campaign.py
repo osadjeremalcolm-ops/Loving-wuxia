@@ -226,7 +226,7 @@ class CharacterDraft:
         # A late bad ticket must not consume earlier draws on the live draft.
         original = self._c
         if tickets:
-            self._c = Chronicle.loads(original.dumps())
+            self._c = Chronicle.loads(original.dumps(compact=True))
         try:
             for field in self.remaining():
                 ticket = _count(tickets[field]) if field in tickets else None
@@ -261,9 +261,9 @@ class CharacterDraft:
             lines.append("Ready to enter. Your spirit root has yet to be tested.")
         return "\n".join(lines)
 
-    def dumps(self):
+    def dumps(self, *, compact=False):
         self._open()
-        return self._c.dumps()
+        return self._c.dumps(compact=compact)
 
     @classmethod
     def loads(cls, text):
@@ -309,7 +309,7 @@ class CharacterDraft:
         self._open()
         if type(brief) is not bool or self.remaining():
             raise ValueError("complete the draw before opening the campaign")
-        c = Chronicle.loads(self.dumps())
+        c = Chronicle.loads(self.dumps(compact=True))
         self._enter(c, self.facts(), brief)
         self._closed = True
         return c

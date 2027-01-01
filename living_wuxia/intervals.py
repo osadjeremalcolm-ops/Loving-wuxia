@@ -6,6 +6,7 @@ training book owns useful work and the observer owns any actual news.
 
 from dataclasses import asdict, dataclass, replace
 from fractions import Fraction
+from heapq import heapify, heappop, heappush
 
 from .geography import Number, _fields, label
 from .harvest import _exact
@@ -70,11 +71,51 @@ class Boundary:
     endpoint: bool
 
 
+class _Deadlines:
+    """Next occurrences on one clock. Changing the clock's rate never moves a deadline."""
+
+    def __init__(self):
+        self.heap = []
+        self.live = 0
+
+    def add(self, at, key):
+        heappush(self.heap, (at, key))
+        self.live += 1
+
+    def discard(self, pending):
+        """Remove obsolete heads and bound storage after out-of-order withdrawals."""
+        self.live -= 1
+        heap = self.heap
+        while heap and pending.get(heap[0][1]) != heap[0][0]:
+            heappop(heap)
+        if len(heap) > 2 * self.live:
+            heap[:] = [(at, key) for at, key in heap if pending.get(key) == at]
+            heapify(heap)
+
+    def through(self, cutoff, pending):
+        # A whole branch can be skipped once its earliest local date is too late.
+        # Keep the heap intact. A preview can be repeated or abandoned.
+        stack = [0]
+        while stack:
+            i = stack.pop()
+            at, key = self.heap[i]
+            if at > cutoff:
+                continue
+            if pending.get(key) == at:
+                yield key
+            child = 2 * i + 1
+            if child < len(self.heap):
+                stack.append(child)
+                if child + 1 < len(self.heap):
+                    stack.append(child + 1)
+
+
 class Intervals:
     def __init__(self, session):
         self._session = session
         self._turnings = {}
         self._pending = {}
+        self._deadlines = {}
         self._outcomes = {}
         self._withdrawals = {}
         self._spans = {}
@@ -82,6 +123,20 @@ class Intervals:
 
     def _log(self, *event):
         self._session._journal.append(["interval", *event])
+
+    def _next(self, key, at):
+        """Keep the local index derived solely from the current pending occurrences."""
+        world = self._turnings[key].world
+        if key in self._pending:
+            del self._pending[key]
+            self._deadlines[world].discard(self._pending)
+        if at is not None:
+            self._pending[key] = at
+            if world not in self._deadlines:
+                self._deadlines[world] = _Deadlines()
+            self._deadlines[world].add(at, key)
+        elif not self._deadlines[world].live:
+            del self._deadlines[world]
 
     def schedule(self, key, turning: Turning):
         key = label(key)
@@ -92,7 +147,7 @@ class Intervals:
         if turning.at < self._session.reading(turning.world):
             raise ValueError("record an existing outcome separately")
         self._turnings[key] = turning
-        self._pending[key] = turning.at
+        self._next(key, turning.at)
         self._outcomes[key] = []
         self._log("schedule", key, asdict(turning))
 
@@ -113,7 +168,7 @@ class Intervals:
         if at is None or at <= self._session.reading(self.get(key).world):
             raise ValueError("only a future occurrence may be withdrawn")
         self._withdrawals[key] = (self._session.now, reason)
-        del self._pending[key]
+        self._next(key, None)
         self._log("withdraw", key, reason)
 
     def withdrawal(self, key):
@@ -122,9 +177,12 @@ class Intervals:
 
     def due(self):
         """Current and overdue questions, including ties. No precedence is implied."""
-        c = self._session
-        return tuple(sorted(k for k, at in self._pending.items()
-                            if at <= c.reading(self.get(k).world)))
+        result = []
+        for world, deadlines in self._deadlines.items():
+            now = self._session.reading(world)
+            if deadlines.heap[0][0] <= now:
+                result.extend(deadlines.through(now, self._pending))
+        return tuple(sorted(result))
 
     def resolve(self, key, outcome, *, interrupt=None) -> Reckoning:
         """Record the keeper's ruling, after any matching updates in other books."""
@@ -143,9 +201,9 @@ class Intervals:
         row = Reckoning(c.now, at, now, outcome, interrupt)
         self._outcomes[key].append(row)
         if t.period is None or (t.through is not None and at + t.period > t.through):
-            del self._pending[key]
+            self._next(key, None)
         else:
-            self._pending[key] = at + t.period
+            self._next(key, at + t.period)
         self._log("resolve", key, at, outcome, interrupt)
         return row
 
@@ -207,14 +265,24 @@ class Intervals:
 
     def intersections(self, duration: Number) -> tuple[Fraction, tuple[str, ...]]:
         """Earliest pending questions within this many reference minutes, including ties."""
-        c, delay = self._session, minutes(duration)
-        waits = {}
-        rates = c._rates()
-        for key, at in self._pending.items():
-            world = self.get(key).world
-            waits[key] = max(Fraction(), at - c.reading(world)) / rates[world]
-            delay = min(delay, waits[key])
-        return delay, tuple(sorted(k for k, wait in waits.items() if wait == delay))
+        return self._intersections(minutes(duration), self._session._rates())
+
+    def _intersections(self, delay, rates):
+        # Compare only the first date per world in reference time. Overdue events
+        # on any clock coincide at zero, even if their local dates differ.
+        first = []
+        for world, deadlines in self._deadlines.items():
+            at = deadlines.heap[0][0]
+            now = self._session.reading(world)
+            if at <= now:
+                return Fraction(), self.due()
+            wait = (at - now) / rates[world]
+            if wait < delay:
+                delay = wait
+                first.clear()
+            if wait == delay:
+                first.append((deadlines, at))
+        return delay, tuple(sorted(k for q, at in first for k in q.through(at, self._pending)))
 
     def require_clear(self, duration: Number) -> None:
         """Check an uninterrupted action before committing any of its effects.
@@ -233,9 +301,8 @@ class Intervals:
         """Check a positive action by its total elapsed minutes on each local clock."""
         if self.current() is not None:
             raise ValueError("settle the current interval before a separate timed action")
-        for key, at in self._pending.items():
-            world = self.get(key).world
-            if at < self._session.reading(world) + elapsed[world]:
+        for world, deadlines in self._deadlines.items():
+            if deadlines.heap[0][0] < self._session.reading(world) + elapsed[world]:
                 raise ValueError("settle the intervening event first")
 
     def preview(self, *, until=None) -> Boundary:
@@ -245,8 +312,9 @@ class Intervals:
         cap = row.until if until is None else minutes(until)
         if cap > row.until or cap < here:
             raise ValueError("stay within the remaining authorised interval")
-        rate = c._rates()[row.world]
-        delay, due = self.intersections(0 if row.paused else (cap - here) / rate)
+        rates = c._rates()
+        rate = rates[row.world]
+        delay, due = self._intersections(Fraction() if row.paused else (cap - here) / rate, rates)
         local = here + rate * delay
         return Boundary(c.now + delay, delay, local, due, local == row.until)
 

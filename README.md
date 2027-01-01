@@ -37,6 +37,20 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Keep a long campaign moving
+
+[**Package XXV · Performance, persistence and runtime**](docs/runtime.md) lets you carry the complete history in a compressed journal or keep a campaign open between turns. Save with a `.json.gz` ending to compress it. Plain JSON continues to work alongside these saves.
+
+```sh
+python3 -m living_wuxia --new --seed 4 --save harbour.json.gz
+python3 -m living_wuxia --journey harbour.json.gz --way guard --panel auto --save watch.json.gz
+python3 -m living_wuxia --resume watch.json.gz --panel changes --since harbour.json.gz
+python3 -m living_wuxia --journey watch.json.gz --way rest --save rested.json
+python3 -m living_wuxia --resume rested.json --context
+```
+
+For a continuing game, [play through a single open archive](docs/runtime.md). The archive verifies the new events against a second copy of the campaign and remembers which requests it has already handled. Earlier revisions, corrections and branches remain available.
+
 ## Test your footing and your reserves
 
 [**Package XXIV · Balance and progression calibration**](docs/progression-balance.md) lets a beginner work on the first turn, a practitioner test a guard under pressure and an adept spend qi to rehearse a difficult return. A keeper can inspect the next real obstacle and compare three paths through a lifetime.
