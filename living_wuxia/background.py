@@ -282,6 +282,8 @@ class Background:
     def protected(self):
         c = self._session
         people = self._protected.copy()
+        if active := c.turns.current():
+            people.add(c.turns.get(active).person)
         if span := c.intervals.current():
             people.add(span.person)
         if c.scenes._stops:
@@ -691,6 +693,9 @@ class Background:
         if isinstance(watch, str):
             raise TypeError("give a collection of bodies to watch")
         watch = tuple(watch)
+        if c.turns._span:
+            bound = c.turns.get(c.turns.current()).watch
+            watch += tuple(body for body in bound if body not in watch)
         while True:
             span = c.intervals._active()
             due = c.intervals.due()
@@ -701,7 +706,7 @@ class Background:
             if reason := self._stop(due):
                 return Batch(reason, c.now, tuple(decisions), due)
             at_cap = len(decisions) >= limit
-            checking = bool(c.adventures._waiting or c.ecology._links)
+            checking = bool(c.adventures._waiting or c.ecology._links or c.turns._span)
             point = c.history.review(watch=watch, proceed=not at_cap and not checking)
             c.reserves._share()
             if point.reassess and point.boundary.when == c.now:
@@ -712,7 +717,12 @@ class Background:
                     continue
                 if point.boundary.duration and not at_cap:
                     delay = c.ecology._delay(c.adventures._delay(point.boundary.duration))
-                    c.intervals.step(until=c.reading(span.world) + delay * c._rates()[span.world])
+                    until = c.reading(span.world) + delay * c._rates()[span.world]
+                    if c.turns._span:
+                        if not c.turns._advance(until):
+                            return Batch("depleted", c.now, tuple(decisions), due)
+                    else:
+                        c.intervals.step(until=until)
                     continue
             if point.boundary.duration and not at_cap:
                 continue

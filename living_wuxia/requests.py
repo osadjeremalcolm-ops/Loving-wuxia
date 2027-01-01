@@ -230,7 +230,7 @@ class Requests:
         c = self._session
         span, still, offer = self._displayed()
         others = tuple(k for k in c.intervals.due() if k != offer.review)
-        if advance and (span.paused or c.reading(span.world) >= span.until
+        if advance and (span.paused or (not c.turns.current() and c.reading(span.world) >= span.until)
                         or c.background._stop(others)):
             raise ValueError("answer without advancing at a pause, endpoint or tied invitation")
         self.reply(offer.review, span.body, decision, words, source=source)
@@ -247,9 +247,11 @@ class Requests:
     def play_on(self, *, limit=256):
         """Continue only the authorised watch. Never print a private decision or priority."""
         c = self._session
-        span, still = self._view()
         if self.pending():
             raise ValueError("the player still has an open invitation")
+        if active := c.turns.current():
+            return c.turns.play(active, limit=limit)
+        span, still = self._view()
         if span.paused or c.reading(span.world) >= span.until:
             raise ValueError("this watch is paused or has reached its end")
         if c.background._stop(c.intervals.due()):

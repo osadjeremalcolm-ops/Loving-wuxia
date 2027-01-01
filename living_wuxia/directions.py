@@ -125,6 +125,8 @@ class Directions:
 
     def cancel(self, key, *, reason):
         key, reason = label(key), label(reason)
+        if key == self._session.turns.current():
+            raise ValueError("cancel the whole active turn")
         if not self.pending(key):
             raise ValueError("nothing remains to withdraw")
         self._cancelled[key] = (self._session.now, reason)
@@ -164,6 +166,8 @@ class Directions:
     def speak(self, key, line, subject, *, source, wording=None, witnesses=(), about=()):
         """Only spoken words enter the listener's account. Intent remains private."""
         key, line = label(key), label(line)
+        if key == self._session.turns.current() and not self._session.turns._speaking:
+            raise ValueError("speak through the active turn")
         order, part = self.order(key), self.ready(key)
         if part.kind == "quote" and wording is not None:
             raise ValueError("keep a quoted line as supplied")
@@ -179,6 +183,8 @@ class Directions:
     def settle(self, key, *, outcome):
         """Acknowledge a resolved act. Record any payment, elapsed time or transfer separately."""
         key, outcome = label(key), label(outcome)
+        if key == self._session.turns.current():
+            raise ValueError("settle through the active turn")
         if self.ready(key).kind in ("quote", "gist"):
             raise ValueError("resolve speech with the actual words and audience")
         result = self._finish(key, outcome)

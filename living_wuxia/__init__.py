@@ -138,7 +138,11 @@ from .wilds import Ecology, Pressure, TreasureSource, Wilds, YieldSeason
 from .workshops import (FreightDelivery, Investment, ProductionRun, SalesAccount, SupplyOrder,
                         Workshop, Workshops)
 
+from .turns import Buy, Practice as TurnPractice, Say, Step, Travel, Turns
+from .turn_checks import Attempt as TurnAttempt, Exposure as TurnExposure
+
 __all__ = [
+    "Buy", "Say", "Step", "Travel", "TurnAttempt", "TurnExposure", "TurnPractice", "Turns",
     "After", "Simulation", "WorldRecap", "Pending", "Reply", "Requests",
     "EPOCH_SCALES", "GENERATION_LENGTHS", "INNER_YEARS", "EpochScale", "GenerationWindow",
     "InnerSpan", "epoch_scale", "inner_span", "institution_span", "AGES", "ANCHORS",

@@ -160,11 +160,14 @@ class Intervals:
         key, body, activity, limits, interrupt_for = map(
             label, (key, body, activity, limits, interrupt_for))
         c, until = self._session, minutes(until)
+        if c.turns.current() and not c.turns._starting:
+            raise ValueError("start the interval through the active instruction")
         place = c.atlas.position(body)
         c.harvest._present(body, place)
         world = c.atlas.place(place).world
         now = c.reading(world)
-        if self._current is not None or key in self._spans or until <= now:
+        instant = until == now and c.turns._starting and self.due()
+        if self._current is not None or key in self._spans or (until <= now and not instant):
             raise ValueError("begin a new interval with a future endpoint")
         row = Span(body, c.people.owner(body), world, c.now, now, until, activity,
                    limits, interrupt_for)
@@ -194,6 +197,8 @@ class Intervals:
         row = self._active()
         if self.due():
             raise ValueError("settle the present instant first")
+        if self._session.turns._span:
+            raise ValueError("finish or cancel the active instruction")
         final = replace(row, ended=self._session.now, reason=reason)
         self._spans[self._current] = final
         self._current = None
@@ -256,6 +261,8 @@ class Intervals:
     def _step(self, point: Boundary) -> None:
         """Apply a fresh internal preview inside a single enclosing event."""
         c, row = self._session, self._active()
+        if c.turns._span and not c.turns._stepping:
+            raise ValueError("advance the active instruction together with its costs")
         if not point.duration:
             raise ValueError("settle the present, answer a pause or end the interval")
         site = c.atlas.position(row.body)

@@ -1,6 +1,7 @@
 """An independent example. Running it without flags changes no files."""
 
 import argparse
+import json
 from fractions import Fraction
 import os
 from pathlib import Path
@@ -26,7 +27,7 @@ from .bronze_hooves import bronze_hooves
 from .carved_fish import carved_fish
 from .cast_antler import cast_antler
 from .census import Census, Change
-from .chronicle import Chronicle
+from .chronicle import Chronicle, _unique_fields
 from .clay_fish import clay_fish
 from .clay_voice import clay_voice
 from .cliff_bells import cliff_bells
@@ -922,6 +923,8 @@ def show_worlds(kind):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
+    examples.add_argument("--pine-pass", action="store_true",
+                          help="buy medicine, train on the climb and meet a seal carver")
     examples.add_argument("--ink-fan", action="store_true",
                           help="Judge Yan's petitions at the Festival of Moths")
     examples.add_argument("--lantern-weir", nargs="?", choices=("share", "keep"), const="share",
@@ -1019,6 +1022,12 @@ def main() -> None:
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
                           help="inspect a journal or a verified handover directory")
+    examples.add_argument("--turn", type=Path, metavar="FILE",
+                          help="run a new GM-authored turn for the saved viewpoint")
+    parser.add_argument("--plan", type=Path, metavar="JSON",
+                        help="private GM interpretation of the player's words for --turn")
+    examples.add_argument("--speak", type=Path, metavar="FILE",
+                          help="speak freely to the messenger on display")
     examples.add_argument("--reply", type=Path, metavar="FILE",
                           help="answer the displayed invitation in a new journal")
     examples.add_argument("--clarify", type=Path, metavar="FILE",
@@ -1043,14 +1052,16 @@ def main() -> None:
     args = parser.parse_args()
     if (args.weather is not None or args.blight) and not args.centuries:
         parser.error("choose --centuries for weather or blight")
-    saved = args.resume or args.reply or args.clarify or args.play_on
+    saved = args.resume or args.reply or args.clarify or args.play_on or args.speak or args.turn
+    if bool(args.turn) != bool(args.plan):
+        parser.error("use --turn FILE together with --plan JSON")
     if args.through is not None and (saved is None or not saved.is_dir()):
         parser.error("select an earlier edition only for a handover directory")
     if args.reply is None and (args.decision or args.advance):
         parser.error("use --reply FILE for a spoken decision")
-    if args.say is not None and not (args.reply or args.clarify):
-        parser.error("use --say with --reply or --clarify")
-    if args.clarify and not args.say:
+    if args.say is not None and not (args.reply or args.clarify or args.speak):
+        parser.error("use --say with --reply, --speak or --clarify")
+    if (args.clarify or args.speak) and not args.say:
         parser.error("supply the speaker's words with --say")
     if args.reply is not None and (not args.decision or not args.say):
         parser.error("a reply requires both --decision and --say")
@@ -1065,9 +1076,18 @@ def main() -> None:
                 c = open_book(saved, rules_dir=rules, through=args.through).session()
             else:
                 c = Chronicle.loads(saved.read_text(encoding="utf-8"))
-            if args.reply or args.clarify or args.play_on:
-                if args.reply:
+            if not args.resume:
+                if args.turn:
+                    try:
+                        plan = json.loads(args.plan.read_text(encoding="utf-8"),
+                                          object_pairs_hook=_unique_fields)
+                        c.turns.submit(**plan)
+                    except (KeyError, TypeError, ZeroDivisionError) as exc:
+                        raise ValueError("invalid turn plan or unavailable subject") from exc
+                elif args.reply:
                     c.requests.turn(args.decision, args.say, advance=args.advance)
+                elif args.speak:
+                    c.turns.respond(f"message/{len(c._journal)}", args.say)
                 elif args.clarify:
                     c.requests.clarify(args.say)
                 else:
@@ -1130,7 +1150,11 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.ink_fan:
+    if args.pine_pass:
+        from .pine_pass import pine_pass
+        session = pine_pass()
+        print(session.scenes.inspect())
+    elif args.ink_fan:
         from .ink_fan import ink_fan
         session = ink_fan()
         print(session.scenes.inspect())

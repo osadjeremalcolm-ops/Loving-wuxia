@@ -37,6 +37,18 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Climb to Pine Pass
+
+[**Package XIV · Free-form turns**](docs/free-form-turns.md) follows one player's instruction from an apothecary to a mountain tea stall. Buy three pills, practise the Plum Sword on the way and try to read a stranger's cultivation quietly. Halfway through a drill, a seal carver asks for something only you can give.
+
+```sh
+python3 -m living_wuxia --pine-pass --save station.json
+python3 -m living_wuxia --reply station.json --decision accept --say "Just the two marks. Leave my name off the paper." --advance --save pass.json
+python3 -m living_wuxia --resume pass.json --recall breath
+```
+
+The GM can turn new player instructions into ordered steps with `c.turns.plan` or `--turn FILE --plan JSON`. Each step uses the current world state. The engine keeps the exact words, costs already paid and work still due through a save. The [guide](docs/free-form-turns.md) includes a fresh turn at the pass, a free reply to Yan and a way to handle improvised acts.
+
 ## Answer Yan at the Festival of Moths
 
 [**The Ink Fan**](docs/player-replies.md) takes you beyond the opening question. You hold the seal at the Cinnabar Kiln sect. Yan wants to use her mother's iron fan in the ring. You can question her, permit the ash cut or refuse it. The second petition depends on what she actually manages to do.

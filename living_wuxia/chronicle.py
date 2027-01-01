@@ -68,6 +68,7 @@ from .paths import Paths
 from .people import People
 from .personality import Personality
 from .requests import Requests
+from .turns import Turns
 from .simulation import Simulation
 from .world_recap import WorldRecap
 from .population import Population
@@ -101,7 +102,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 39)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 40)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -243,6 +244,7 @@ class Chronicle:
         self.frontiers = Frontiers(self)
         self.network = SocialNetwork(self)
         self.requests = Requests(self)
+        self.turns = Turns(self)
         self.simulation = Simulation(self)
         self.recap = WorldRecap(self)
         # First supporting format and owner of each journal event family.
@@ -357,6 +359,7 @@ class Chronicle:
             "world_action": (37, self.background),
             "world_goal": (37, self.personality),
             "requests": (38, self.requests),
+            "turn": (39, self.turns),
             "answer_rule": (38, self.simulation),
         }
 
@@ -432,6 +435,8 @@ class Chronicle:
         duration = minutes(reference_minutes)
         if duration == 0:
             return
+        if self.turns.current():
+            raise ValueError("advance the active instruction through its own watch")
         self._advance(duration)
         self._journal.append(["advance", str(duration)])
 
