@@ -30,6 +30,8 @@ from .census import Census, Change
 from .chronicle import Chronicle, _unique_fields
 from .campaign import CharacterDraft, new_draft
 from .save_files import read_journal, save_new
+from .playtests import OPENINGS, playtest
+from .verification import verify_campaign
 from .origins import catalogue
 from .exploration import WAYS
 from .clay_fish import clay_fish
@@ -983,6 +985,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
     _creation_args(parser, examples)
+    examples.add_argument("--playtest", choices=("all", *OPENINGS), nargs="?", const="all",
+                          help="run the two letter-round histories in one district or all seven")
     examples.add_argument("--pine-pass", action="store_true",
                           help="buy medicine, train on the climb and meet a seal carver")
     examples.add_argument("--ink-fan", action="store_true",
@@ -1129,6 +1133,8 @@ def main() -> None:
                         help="include this person in a private --keeper view, repeat for others")
     parser.add_argument("--depth", type=int, help="number of memories per context view")
     views = parser.add_mutually_exclusive_group()
+    views.add_argument("--verify", action="store_true",
+                       help="check a playable save and its views without advancing --resume FILE")
     views.add_argument("--panel", choices=(*VIEWS, "auto", "changes"),
                        help="read a player panel or show changes as you play")
     views.add_argument("--folio", type=Path, metavar="NEW.html",
@@ -1156,6 +1162,8 @@ def main() -> None:
     thread_file = args.remember or args.dismiss or args.revisit
     saved = (args.resume or args.reply or args.clarify or args.play_on or args.speak
              or args.turn or args.journey or thread_file)
+    if args.verify and not args.resume:
+        parser.error("use --verify with --resume FILE")
     if args.panel and not (saved or args.new or (args.create and args.enter)):
         parser.error("choose a playable campaign before opening a panel")
     if args.folio and (not args.resume or args.folio.suffix.lower() != ".html"):
@@ -1232,6 +1240,22 @@ def main() -> None:
             parser.error("the starting district list is read only")
         print(catalogue())
         return
+    if args.playtest:
+        if args.record or args.purse or args.recall is not None:
+            parser.error("choose --resume FILE to inspect a saved campaign")
+        if args.playtest == "all" and args.save:
+            parser.error("select one --playtest district to save a playable result")
+        for district in OPENINGS if args.playtest == "all" else (args.playtest,):
+            try:
+                report, session = playtest(district)
+                if args.save:
+                    save_new(session, args.save)
+            except (ValueError, OSError, SQLiteError, KeyError, TypeError) as exc:
+                parser.error(f"{district} playtest stopped · {exc}")
+            print(report.render(), flush=True)
+        if args.playtest != "all":
+            print(session.scenes.resume().render())
+        return
     if saved is not None:
         if args.resume and args.save:
             parser.error("resuming is read only")
@@ -1240,9 +1264,14 @@ def main() -> None:
         try:
             if saved.is_dir():
                 rules = Path(__file__).resolve().parents[1] / "rules"
-                c = open_book(saved, rules_dir=rules, through=args.through).session()
+                journal = open_book(saved, rules_dir=rules, through=args.through).journal
             else:
-                c = Chronicle.loads(read_journal(saved))
+                journal = read_journal(saved)
+            if args.verify:
+                print(verify_campaign(journal).render())
+                return
+            c = Chronicle.loads(journal)
+            del journal
             if not args.resume:
                 before = c.panels.mark() if args.panel == "auto" else None
                 if args.remember:

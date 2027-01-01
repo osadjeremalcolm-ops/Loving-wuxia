@@ -95,19 +95,27 @@ def met(c, owner, who):
 
 
 def guide(c, town, body, who):
-    owner = c.people.owner(body)
+    """Check each visit on its own clock without making an offer or booking a watch."""
     role = who.rsplit("/", 1)[-1]
-    if not met(c, owner, who):
+    if c.neighbours.residents(town.hub).get(role) != who:
+        return ()
+    familiar = met(c, c.people.owner(body), who)
+    candidates = ("talk", "lendhand", "mock", "rivalry", "apologise", "swear", "part")
+    options = []
+    for action in candidates if familiar else ("talk",):
+        try:
+            c.urban.step(body, action, (), None, role)
+        except (KeyError, ValueError):
+            continue
+        options.append(action)
+    if not options:
+        return ()
+    if not familiar:
         return (f"talk --option {role}  ·  Ask after them, 5 min",)
-    ties = c.social.standing(owner, who)
-    options = ["talk", "lendhand", "mock"]
-    if ties.get("rivalry") != "riddle rivals":
-        options.append("rivalry")
-    if _insult(c, owner, who):
-        options.append("apologise")
-    options.append("part" if ties.get("sworn kin") == "sibling" else "swear")
-    return (", ".join(options) + " --option " + role,
-            "Sworn siblings may refuse favours or leave the bond.")
+    line = ", ".join(options) + " --option " + role
+    if "swear" in options or "part" in options:
+        return line, "Sworn siblings may refuse favours or leave the bond."
+    return (line,)
 
 
 def check(c, town, body, action, who):

@@ -252,9 +252,13 @@ class Requests:
         if active := c.turns.current():
             return c.turns.play(active, limit=limit)
         span, still = self._view()
-        if span.paused or c.reading(span.world) >= span.until:
+        # The last instant can have more work than fits in a single batch.
+        # Finish only what is due there, without authorising another minute.
+        now, due = c.reading(span.world), c.intervals.due()
+        if (span.paused or now > span.until
+                or (now == span.until and not due and c.continuity._delay(span.person) != 0)):
             raise ValueError("this watch is paused or has reached its end")
-        if c.background._stop(c.intervals.due()):
+        if c.background._stop(due):
             raise ValueError("the current turning needs a ruling before the watch can continue")
         cut = c.recap.mark(span.person)
         batch = c.background.run(limit=limit)

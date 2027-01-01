@@ -340,13 +340,18 @@ class PracticeBalance:
         latest = {a.person: a.decision for a in c.social.answers(proposal)}
         return any(value in ("withdraw", "decline") for value in latest.values())
 
-    def _confirm(self, key):
+    def _confirm(self, key, body):
         if key not in self._exams:
             return
-        trial = self._session.progression.attempt(key)
+        c = self._session
+        trial = c.progression.attempt(key)
         test = self.examine(trial.course, requires=self._exams[key])
         if test.remaining or test.blockers or test.unmet or test.unsupported:
             raise ValueError("the agreed examination no longer meets its conditions")
+        # Older rulings established the person's functions alone. Preserve them on
+        # replay, but check the executing vessel before a new success can spend qi.
+        if self._exams[key] and not c.reserves._loading:
+            c.endurance.require(body, *self._exams[key])
 
     def _replay(self, details):
         from .background import _wire
