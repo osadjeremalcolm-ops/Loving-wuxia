@@ -2,7 +2,7 @@
 
 from dataclasses import asdict, dataclass
 
-from . import urban_careers, urban_house, urban_trades, urban_works
+from . import neighbours, urban_careers, urban_house, urban_trades, urban_works
 from .background import Ambition, Traverse
 from .background_careers import _occupied
 from .demography import apportion
@@ -13,7 +13,7 @@ from .turn_tasks import _attendance, _free, _same
 from .urban_streets import LANES, MOVES, SITES, Town, generate, lay_out, parent, resident, route_id, streets
 
 _MODULES = (urban_house, urban_trades, urban_careers, urban_works)
-_TASKS = {key: module for module in _MODULES for key in module.ACTIONS}
+_TASKS = {key: module for module in (*_MODULES, neighbours) for key in module.ACTIONS}
 CHOICES = (*MOVES, *_TASKS, "wait")
 _LEISURE = ("wait", "meal", "lodge", "sleep")
 _GREETINGS = {
@@ -99,8 +99,9 @@ class StreetTask:
         if c.reading("sky") != start + self.duration:
             raise ValueError("complete the activity first")
         if self.duration:
+            people = neighbours.participants(c, c.urban.at(self.site), binding[1], self.task, self.option)
             visit = _attendance(c, event, Routine("sky", self.description, start, self.duration,
-                                                  place=self.site, participants=(binding[1],)))
+                                                  place=self.site, participants=people))
         if self.task == "wait":
             text = f"You wait {self.duration} minutes."
         else:
@@ -217,6 +218,7 @@ class UrbanLife:
             return
         if town:
             yield from self._notices(town, body)
+            yield from neighbours.guide(c, town, body)
             if site == town.site("quay"):
                 yield "The bazaar leads to the auction, night market and watch."
             if site == town.site("bazaar"):
@@ -246,6 +248,9 @@ class UrbanLife:
         c = self._session
         site, owner = c.atlas.position(body), c.people.owner(body)
         town = self.at(site)
+        company, line = neighbours.welcome(c, town, body)
+        if line:
+            return company, line
         code = site.rsplit("/", 1)[-1]
         if code not in _GREETINGS:
             return (), None
@@ -287,6 +292,8 @@ class UrbanLife:
                         paces=(Pace(body, "stamina", rate, draw=1),))
         if carry or limit is not None:
             raise ValueError("only journeys take cargo and travel limits")
+        if way == "meet":
+            c.neighbours._found(self.at(site), body)
         action = StreetTask(way, site, option)
         duration = action.check(c, body, action.bind(c, body))
         paces = ()

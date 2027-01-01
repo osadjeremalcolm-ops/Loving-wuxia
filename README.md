@@ -37,6 +37,23 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Meet the people on the letter round
+
+[**Package XX · Living NPCs, relationships and independent lives**](docs/living-people.md) follows six residents in each city you choose. A courier may change address, a copyist can inherit the family seal, and a pupil can reach Body Tempering while you are elsewhere. Your last conversation still matters when you meet again.
+
+```sh
+python3 -m living_wuxia --new --origin crown --form eel --standing merchant --choose training adept --choose coins 100 --seed 4 --save home.json
+python3 -m living_wuxia --journey home.json --way low --world-seed kelp --save crofts.json
+python3 -m living_wuxia --journey crofts.json --way city --save landing.json
+python3 -m living_wuxia --journey landing.json --way streets --save quay.json
+python3 -m living_wuxia --journey quay.json --way meet --save round.json
+python3 -m living_wuxia --resume round.json --paths
+python3 -m living_wuxia --journey round.json --way talk --option courier --save letters.json
+python3 -m living_wuxia --speak letters.json --say "Where do you send a letter to a boat that never moors?" --save question.json
+```
+
+Already on a quay in a saved city? Start with `--way meet` once there. Use `--paths` to find someone present, then `--way talk --option ROLE`. The [letter round guide](docs/living-people.md) includes two ways Zhu Su's fourth evening can play out.
+
 ## Spend an evening in the city
 
 [**Package XIX · Urban life and settlement development**](docs/urban-life.md) opens the streets around each Long Meridian landing. Walk to an inn, buy a courtyard, study with a craft master, practise a licensed reading or follow a forged certificate to the watch. A public works subscription can open a new crossing and bring paid work to the guild.

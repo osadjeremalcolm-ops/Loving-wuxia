@@ -204,6 +204,8 @@ class Personality:
             family = "household_goals"
         if any(e[0] == "world_action" for e in journal[start:]):
             family = "world_goal"
+        if any(e[0] == "neighbour_action" for e in journal[start:]):
+            family = "neighbour_goal"
         journal[start:] = [[family, *details, journal[start:]]]
 
     def profiles(self, person):

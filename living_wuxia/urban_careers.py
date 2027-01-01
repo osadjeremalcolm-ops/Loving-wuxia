@@ -113,12 +113,13 @@ def _start(c, body):
     return span.start if span and span.body == body else c.reading("sky")
 
 
-def _attend(c, town, body, action, skill):
+def _attend(c, town, body, action, skill, *, start=None):
     hall = action == "drill"
     hours = town.prefix + ("/lessons" if hall else "/hours")
     worker = town.prefix + ("/demonstrator" if hall else "/foreman")
     site = c.atlas.position(body)
-    start = _start(c, body)
+    if start is None:
+        start = _start(c, body)
     end = start + max(1, ACTIONS[action][0])
     shift = c.calendar.next(hours, start, participant=worker)
     if (not shift or shift.routine.place != site or not shift.routine.welcome
@@ -144,10 +145,10 @@ def _trade(c, town):
     return _TRADES[guild.teaching]
 
 
-def _check_trade(c, town, body, action, option):
+def _check_trade(c, town, body, action, option, *, start=None):
     who, office = c.people.owner(body), town.prefix + "/bench"
     trade = _trade(c, town)
-    master = _attend(c, town, body, action, trade.skill)
+    master = _attend(c, town, body, action, trade.skill, start=start)
     key = office + "/" + who
     if (action == "prove" and option not in trade.options) or (action != "prove" and option):
         raise ValueError("Only the independent sample needs one of the listed treatments.")

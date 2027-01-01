@@ -19,6 +19,7 @@ from .turn_tasks import Buy, Practice, Travel
 from .wayfarer_work import Fieldwork
 from .sovereign_work import CityTask
 from .urban_life import StreetTask
+from . import neighbours
 
 
 @dataclass(frozen=True, slots=True)
@@ -198,7 +199,10 @@ class Turns:
         family = "turn"
         if details[0] == "plan":
             steps = self.get(details[1]).steps
-            if any(isinstance(step.action, StreetTask) for step in steps):
+            if any(isinstance(step.action, StreetTask) and step.action.task in neighbours.ACTIONS
+                   for step in steps):
+                family = "neighbourwork"
+            elif any(isinstance(step.action, StreetTask) for step in steps):
                 family = "streetwork"
             elif any(isinstance(step.action, CityTask) for step in steps):
                 family = "citywork"
@@ -573,6 +577,9 @@ class Turns:
         if (last is None and report.reason == "complete" and report.outcomes
                 and isinstance(plan.steps[-1].action, Travel)):
             company, last = c.exploration._welcome(plan.body)
+        elif (last is None and report.reason == "complete" and report.outcomes
+              and isinstance(plan.steps[-1].action, StreetTask)):
+            company, last = neighbours.addressed(c, plan.steps[-1].action, lines)
         return c.scenes.pause(plan.body, "\n".join(lines) or "You pause.", location=location,
                               company=company, last=last, awaiting="What do you say or do?")
 
