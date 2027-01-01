@@ -27,7 +27,8 @@ class Town:
         return self.hub if name == "station" else self.prefix + "/" + name
 
 
-def resident(c, town, key, site, job, *, skill=None, teaching=False, motives=("work", "family")):
+def resident(c, town, key, site, job, *, skill=None, teaching=False, rank=0,
+             motives=("work", "family")):
     """A named life occupies a place in the existing population."""
     who, home = town.prefix + "/" + key, town.site(site)
     rng = Random(town.seed + "/residents/" + key)
@@ -48,7 +49,10 @@ def resident(c, town, key, site, job, *, skill=None, teaching=False, motives=("w
     c.personality.set(who, Temperament(motives), reason="Terms of the household register.")
     c.people.set_practice(who, skill, Practice(True, teaching=teaching, available=True),
                           reason="Local occupation.")
-    c.progression.establish(who, 0, basis="No attested realm on the street roll.")
+    if rank:
+        c.progression.establish(who, rank, functions=(skill,), basis="Witnessed before taking office.")
+    else:
+        c.progression.establish(who, 0, basis="No attested realm on the street roll.")
     return who
 
 

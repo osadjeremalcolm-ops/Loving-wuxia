@@ -37,6 +37,31 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Convene the schools on the teaching terrace
+
+[**Package XXI · Dynamic sects, clans and cultivation organisations**](docs/living-sects.md) opens a contest over who may learn Jade Lock. Speak for the gate elder, take one of Ember Stair’s two places, or found your own school. The vote, the applicants and the dispute over irrigation all move forward while you travel.
+
+```sh
+python3 -m living_wuxia --new --origin crown --form eel --standing merchant --choose training adept --choose coins 100 --seed 4 --save home.json
+python3 -m living_wuxia --journey home.json --way low --world-seed kelp --save crofts.json
+python3 -m living_wuxia --journey crofts.json --way city --save landing.json
+python3 -m living_wuxia --journey landing.json --way streets --save quay.json
+python3 -m living_wuxia --journey quay.json --way bazaar --save bazaar1.json
+python3 -m living_wuxia --journey bazaar1.json --way terrace --save terrace2.json
+python3 -m living_wuxia --journey terrace2.json --way compound --save compound3.json
+python3 -m living_wuxia --journey compound3.json --way rest --save rest4.json
+python3 -m living_wuxia --journey rest4.json --way convene --save convene5.json
+python3 -m living_wuxia --resume convene5.json --paths
+python3 -m living_wuxia --journey convene5.json --way found --option 'clan=Cloud Ladder' --save found1.json
+python3 -m living_wuxia --journey found1.json --way scout --option swift --save scout2.json
+python3 -m living_wuxia --journey scout2.json --way recruit --option swift --save recruit3.json
+python3 -m living_wuxia --journey recruit3.json --way raise --option yard --save raise4.json
+python3 -m living_wuxia --journey raise4.json --way retain --save retain5.json
+python3 -m living_wuxia --journey retain5.json --way roll --save roll6.json
+```
+
+Read the [teaching gate guide](docs/living-sects.md) to try the other outcomes from `convene5.json`. The example above opens Cloud Ladder as a clan. You can later pass on its ancestral seal and appoint a new master separately.
+
 ## Meet the people on the letter round
 
 [**Package XX · Living NPCs, relationships and independent lives**](docs/living-people.md) follows six residents in each city you choose. A courier may change address, a copyist can inherit the family seal, and a pupil can reach Body Tempering while you are elsewhere. Your last conversation still matters when you meet again.

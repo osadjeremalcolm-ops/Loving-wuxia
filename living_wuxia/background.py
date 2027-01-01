@@ -61,6 +61,10 @@ from .group_union import ACTIONS as UNION, Compact, Ratify, Seal
 from .harvest import _count, _exact
 from .intervals import Turning
 from .neighbour_paths import GuildShift, HallExercise
+from .sect_council import SeatElder
+from .sect_estate import EstateDay
+from .sect_politics import WaterWatch
+from .sect_roster import TakeSash
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,7 +125,8 @@ Action = (Purchase | Contribute | Disburse | Provision | TakeWatch | Petition | 
           | SeparateMarriage | SettleHome | ClaimRight | JudgeRight | PayHouseDebt | VacateRight
           | GrantPart | LosePart | PreservePart | ReadCopy | AwakenBlood
           | CheckPassage | CountYield | ReadRuling | VisitService | ChannelQi | SetDraw
-          | GuildShift | HallExercise)
+          | GuildShift | HallExercise | EstateDay | SeatElder | WaterWatch | TakeSash)
+_SECTS = (EstateDay, SeatElder, WaterWatch, TakeSash)
 _NEIGHBOURS = (GuildShift, HallExercise)
 _WORLD = (*OBSERVERS, *WATER)
 _LINEAGE = (*FAMILY, *ESTATES, *HERITAGE, AwakenBlood)
@@ -135,7 +140,7 @@ _ENCOUNTERS = (*SOCIAL, *TESTIMONY)
 _OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS,
                                           *_ENCOUNTERS, *_COLLECTIVE, *_PRACTICE, *_ADVENTURES,
                                           *_COMMERCE, *_POLITICS, *_WILD, *_LINEAGE, *_WORLD,
-                                          *_NEIGHBOURS, Invite)}
+                                          *_NEIGHBOURS, *_SECTS, Invite)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -250,7 +255,9 @@ class Background:
         family = "background"
         if details[0] in ("plan", "revise"):
             actions = self._plans[details[1]][-1].ambition.options
-            if any(type(a) in _NEIGHBOURS for a in actions):
+            if any(type(a) in _SECTS for a in actions):
+                family = "sect_action"
+            elif any(type(a) in _NEIGHBOURS for a in actions):
                 family = "neighbour_action"
             elif any(type(a) in _WORLD for a in actions):
                 family = "world_action"
@@ -454,7 +461,7 @@ class Background:
             if hasattr(action, "claims"):
                 claims.update(action.claims(c, a.body, a.place))
             if (isinstance(action, (_ADVENTURES + _COMMERCE + _POLITICS + _WILD + _LINEAGE
-                                    + _WORLD + _NEIGHBOURS))
+                                    + _WORLD + _NEIGHBOURS + _SECTS))
                     or key in c.simulation._started):
                 world = c.atlas.place(a.place).world
                 task = (c.adventures.method(action.lead, action.method)
