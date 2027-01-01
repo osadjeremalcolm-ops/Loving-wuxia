@@ -1,6 +1,7 @@
 """XVI.12. A pupil's own work, the limits of a skill and public scores."""
 
 from .panel_layout import Section, meter
+from .practice_balance import Exercise
 from .turn_tasks import Practice, Travel
 
 
@@ -23,6 +24,10 @@ def _practice(c, who):
             action = plan.steps[i].action
             if isinstance(action, Travel):
                 action = action.practice
+            if isinstance(action, Exercise):
+                return Section("Last exercise", (("Practice", action.task),
+                                                  ("Time", f"{action.minutes} min"),
+                                                  ("Result", history[i].text)))
             if isinstance(action, Practice) and history[i].result == "success":
                 return Section("Last exercise", (("Practice", action.work),
                                                   ("Time", f"{action.minutes} min")))
