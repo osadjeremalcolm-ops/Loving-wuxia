@@ -181,7 +181,11 @@ class Continuity(Threads):
             cast = tuple(a for a in dict.fromkeys(others) if a != owner)[:limit]
         actors = tuple(portrayal(c, who, focus, listener=owner, limit=limit)
                        for who in _distinct(cast))
-        facts = tuple(f"{topic} · {c.fact(topic)}" for topic in focus if topic in c._facts)
+        topics = focus
+        if (not subjects and "origin" in c._facts and "origin" not in focus
+                and c.lives.current(owner).get("origin") == "world"):
+            topics = (*focus, "origin")
+        facts = tuple(f"{topic} · {c.fact(topic)}" for topic in topics if topic in c._facts)
         return Briefing(self.player(*focus, limit=limit), tuple(_instructions(c, owner, body, limit)),
                         facts, actors, len(c._journal))
 

@@ -66,8 +66,12 @@ class Offer:
 
 def offers(c, land):
     """Current local inspection. Do not use to refresh a distant player's memories."""
+    return counters(c, land.town, (land.prefix + "/stall", land.prefix + "/imports"))
+
+
+def counters(c, town, keys):
     rows = []
-    for key in (land.prefix + "/stall", land.prefix + "/imports"):
+    for key in keys:
         stock = c.markets._stock.get(key)
         if stock is None:
             continue
@@ -79,10 +83,10 @@ def offers(c, land):
             amount = min(amount, int(service.capacity))
         if (not quote.possible or not amount or service.unit != "copper"
                 or quote.total.denominator != 1 or quote.total <= 0
-                or service.place != land.town or lot.place != land.town
+                or service.place != town or lot.place != town
                 or c.harvest.crop(lot.crop).name != service.what
                 or c.people._owners.get(lot.holder) != service.provider
-                or c.atlas.position(lot.holder) != land.town):
+                or c.atlas.position(lot.holder) != town):
             continue
         rows.append(Offer(key, lot.holder, stock, service.what, int(quote.total), amount))
     return tuple(rows)

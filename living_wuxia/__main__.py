@@ -924,7 +924,8 @@ def _creation_args(parser, examples):
     examples.add_argument("--create", type=Path, nargs="?", const=True, metavar="DRAFT",
                           help="begin character creation or continue a private draft")
     group = parser.add_argument_group("Starting a life")
-    group.add_argument("--origin", action="append", help="tern, sky for a regional draw, or a district from --origins")
+    group.add_argument("--origin", action="append", help="world, tern, sky or a district from --origins")
+    group.add_argument("--blueprint", type=Path, help="JSON origin constraints, implies --origin world")
     group.add_argument("--form", action="append", help="choose a form from the regional rolls")
     group.add_argument("--standing", action="append", help="choose a regional household standing")
     group.add_argument("--concept", help="private memo only, use --choose for each binding part of the concept")
@@ -952,6 +953,14 @@ def _first_sitting(args):
     if any(len(values) > 1 for values in (args.origin, args.form, args.standing) if values):
         raise ValueError("supply each choice only once")
     origin = args.origin[0] if args.origin else None
+    if args.blueprint:
+        if origin not in (None, "world") or isinstance(args.create, Path):
+            raise ValueError("use a blueprint with a fresh world start")
+        origin = "world"
+        supplied = json.loads(read_journal(args.blueprint), object_pairs_hook=_unique_fields)
+        if not isinstance(supplied, dict) or supplied.keys() & choices.keys():
+            raise ValueError("supply one object with no duplicate choices")
+        choices = {**supplied, **choices}
     for key, values in (("people", args.form), ("standing", args.standing)):
         if values:
             if key in choices:
@@ -959,7 +968,7 @@ def _first_sitting(args):
             choices[key] = values[0]
     if isinstance(args.create, Path):
         if origin is not None:
-            if origin in ("sky", "tern") or "origin" in choices:
+            if origin in ("sky", "tern", "world") or "origin" in choices:
                 raise ValueError("a saved draft already has a sampling population")
             choices["origin"] = origin
         if args.concept is not None:
@@ -1231,7 +1240,7 @@ def main() -> None:
         except (OSError, ValueError, TypeError, KeyError) as exc:
             parser.error(str(exc))
         return
-    if (args.concept is not None or args.choose or args.draw or args.seed is not None or args.reroll
+    if (args.blueprint or args.concept is not None or args.choose or args.draw or args.seed is not None or args.reroll
             or args.reason or args.fill or args.enter or args.brief
             or args.origin is not None or args.form is not None or args.standing is not None):
         parser.error("select --new or --create for character choices")

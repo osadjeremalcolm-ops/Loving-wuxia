@@ -275,6 +275,9 @@ class CharacterDraft:
         rows = data["events"]
         try:
             begin = next(e for e in rows if e[:2] == ["life", "begin"])
+            from .universal import WorldDraft
+            if cls in (CharacterDraft, WorldDraft) and begin[3] == WorldDraft.population:
+                return WorldDraft.restore(data)
             if cls is CharacterDraft and begin[3] != _POPULATION:
                 from .origins import OriginDraft
                 if begin[3] != OriginDraft.population:
@@ -326,6 +329,9 @@ def new_draft(*, origin=None, concept=None, choices=None):
         raise ValueError("supply a mapping of supported character choices")
     values = dict(choices) if choices is not None else {}
     options = {} if concept is None else {"concept": concept}
+    if origin == "world":
+        from .universal import WorldDraft
+        return WorldDraft(choices=values, **options)
     from .origin_rolls import PREMISES
     regional = values.keys() & {"origin", "people", "standing", "morning", *PREMISES}
     if origin == "tern" or (origin is None and not regional):

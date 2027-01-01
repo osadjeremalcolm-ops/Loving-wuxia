@@ -242,6 +242,12 @@ REGIONS = MappingProxyType({
 })
 
 
+SURVEYED_LANDS = MappingProxyType({
+    "Long Loom": ("major", 61_200_000_000), "Rain Mirror": ("lesser", 18_360_000_000),
+    "Ember Stair": ("island", 3_800_000),
+})
+
+
 def _map(c, r):
     a = c.atlas
     a.add_place("region", Place("sky", r.land))
@@ -257,15 +263,18 @@ def _map(c, r):
         c.terrain.measure("region", "inhabited islands", 40, 80, unit="count", reason=chart)
         c.terrain.measure("region", "migration", 3000, 8000, reason=chart)
     else:
-        tier, area = {"Long Loom": ("major", 61_200_000_000),
-                      "Rain Mirror": ("lesser", 18_360_000_000),
-                      "Ember Stair": ("island", 3_800_000)}[r.land]
+        tier, area = SURVEYED_LANDS[r.land]
         c.regions.register("region", tier, area, reason=chart)
 
     a.add_place("district", Place("sky", r.name, parent="region", description=r.history))
     if r.land == "Crane Tables":
         c.terrain.measure("district", "upper face", 61, unit="km²",
                           reason="The ballast office counts the top of this one table.")
+    _roads(c, r)
+
+
+def _roads(c, r):
+    a = c.atlas
     for key, name, detail in (("home", r.home, r.lane), ("market", r.market, r.custom),
                               ("beyond", r.beyond, r.habitat.role)):
         a.add_place(key, Place("sky", name, parent="district", description=detail))

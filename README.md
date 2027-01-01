@@ -37,6 +37,17 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Begin anywhere on the Reed Sky
+
+[**Universal character creation and dynamic origins**](docs/universal-character-creation.md) lets the contextual GM fix the player's premise and draw the rest. The engine records the district, kin, institutions, possessions, past training, private knowledge and first conversation in the ordinary campaign. Play can leave home immediately.
+
+```sh
+python3 -m living_wuxia --new --origin world --choose age 15 --choose gender Male --choose birth cultivation-clan --seed 0 --save branch.json.gz
+python3 -m living_wuxia --new --origin world --form human --choose age 21 --choose gender Male --choose arrival transmigrated --choose founding ruined-sect --save new-school.json.gz
+```
+
+Use `--blueprint life.json` to supply an original location, individual relatives, competing loyalties, an unusual body, past-life fragments or a scene of your own. See the [location](docs/universal-map.md), [household](docs/universal-kin.md) and [clan and sect](docs/universal-institutions.md) guides.
+
 ## Start with a family or a life already in progress
 
 [**Character creation trials**](docs/character-origins.md) separate birth into a cultivation clan, arrival from another world and founding a school on abandoned grounds. Choose any combination on the regional roll. The keeper can fix individual facts and leave the remaining draws open.

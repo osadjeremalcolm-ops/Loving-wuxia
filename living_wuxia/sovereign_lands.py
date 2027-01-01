@@ -145,7 +145,8 @@ def _include(c, series, place, number, parent, *, regional=False, city=False):
     c.population.link(series, parent, settlements=1 if city else None, regional=regional, source=_SOURCE)
 
 
-def continent(c):
+def resident_rolls(c):
+    """Use one Reed Sky count, whether play first names a country or a local district."""
     try:
         root = c.population.root("sky")
     except KeyError:
@@ -159,6 +160,15 @@ def continent(c):
             _include(c, key, root, number, "continental")
     if c.population.path("greater") != ("greater", "continental", root):
         raise ValueError("the continental survey requires the greater continent roll")
+
+
+def continent(c):
+    resident_rolls(c)
+    if CONTINENT in c.atlas._places:
+        if (c.regions.get(CONTINENT).tier != "greater" or c.atlas.place(CONTINENT).name != "Long Meridian"
+                or c.population.membership(CONTINENT).parent != "greater"):
+            raise ValueError("the Long Meridian survey conflicts with the current map")
+        return
     c.atlas.add_place(CONTINENT, Place("sky", "Long Meridian"))
     c.regions.register(CONTINENT, "greater", _GREATER.average_km2, reason=_SOURCE)
     _include(c, CONTINENT, CONTINENT, CONTINENT_TOTALS["greater"] // _GREATER.count,

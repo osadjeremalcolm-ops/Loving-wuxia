@@ -157,12 +157,12 @@ class Land:
         return "high" if self.trail[-1] == "h" else "low"
 
 
-def generate(seed, origin, gate, language, way, parent=None):
+def generate(seed, origin, gate, language, way, parent=None, *, biome=None):
     """A branch depends on its address, never the number or order of previous visits."""
     trail = (parent.trail if parent else "") + way[0]
     local = f"{seed}/reach/{origin}/{gate}/{trail}"
     rng = Random(local + "/land")
-    prior = TERRAINS[parent.biome if parent else HOME[origin]]
+    prior = TERRAINS[parent.biome if parent else (biome if origin == "world" else HOME[origin])]
     biome = rng.choice(prior.high if way == "high" else prior.low)
     region = TERRAINS[biome]
     size = rng.choice(("hamlet", "hamlet", "village", "village", "town")
