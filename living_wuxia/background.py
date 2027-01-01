@@ -738,8 +738,9 @@ class Background:
                 if c.ecology.refresh() or c.adventures.refresh():
                     # A new visible sign can be a question at this same instant.
                     continue
-                # An invitation or an NPC due at this instant takes precedence.
-                if alarm == 0 and not due and not at_cap:
+                # A reminder costs no NPC decision. Once the instant is settled
+                # it must still ring if the last decision used the whole batch.
+                if alarm == 0 and not due:
                     reason = "endpoint" if c.reading(span.world) == span.until else "reminder"
                     return Batch(reason, c.now, tuple(decisions), (), reminders=c.continuity._ring())
                 if point.boundary.duration and not at_cap:

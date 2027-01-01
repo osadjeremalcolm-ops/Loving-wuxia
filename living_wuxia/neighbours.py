@@ -120,10 +120,10 @@ def guide(c, town, body):
         else:
             yield "The letter round serves homes, the practice hall, the guild and the bazaar."
     for role, who in cast.items():
-        now = c.reading("sky")
-        try:
-            _contact(c, town, body, who, now, now + ACTIONS["talk"][0])
-        except (KeyError, ValueError):
+        if c.atlas._positions.get(who) != site:
+            continue
+        choices = neighbour_social.guide(c, town, body, who)
+        if not choices:
             continue
         person = c.people.person(who)
         job = person.occupations[0] if person.occupations else "Resident"
@@ -133,7 +133,7 @@ def guide(c, town, body):
                     job = "Guild " + rank
                     break
         yield f"{person.name}  ·  {job}"
-        yield from neighbour_social.guide(c, town, body, who)
+        yield from choices
 
 
 def check(c, town, body, action, option):

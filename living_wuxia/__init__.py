@@ -3,6 +3,8 @@
 from .admissions import AdmissionOffer, Admissions, Finding, Opening, Selection, Standard
 from .archives import Archive, Checkpoint, Divergence, compare_checkpoints, open_book
 from .runtime import Playback
+from .verification import CampaignCheck, verify_campaign
+from .playtests import Playtest, playtest
 from .arts import Ability, Arts, Readiness, RepertoireChange, Working
 from .atlas import Atlas, Report
 from .attention import Attachment, Mind
@@ -180,6 +182,7 @@ __all__ = [
     "SETTLEMENT_TYPES", "WORLD_TOTAL", "apportion", "polity_bands", "settlement_bands",
     "REED_GLOBE", "Bearing", "Globe", "Sight", "SolarReading", "Surface", "SurveyPoint",
     "TIERS", "Region", "Regions", "Tier", "Extent", "Terrain", "terrain_bands",
+    "CampaignCheck", "verify_campaign", "Playtest", "playtest",
     "LOCAL_CLUSTER", "REED_SKY", "SCALE", "WORLD_CLASSES", "Cluster", "ClusterReport", "CosmicScale",
     "Cosmos", "Placement", "WorldProfile",
     "Ability", "Account", "Act", "Activation", "Address", "Admission", "AdmissionOffer",

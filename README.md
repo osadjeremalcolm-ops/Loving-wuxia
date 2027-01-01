@@ -37,6 +37,19 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Play through a season and check a save
+
+[**Package XXVI · Campaign playtests and release readiness**](docs/campaign-playtests.md) runs two versions of the same season from each of the seven starting districts. At the end of the Eel Crown route, Zhu Su is back at the quay. You can keep that campaign and decide what to say.
+
+```sh
+python3 -m living_wuxia --playtest crown --save quay.json.gz
+python3 -m living_wuxia --resume quay.json.gz --verify
+python3 -m living_wuxia --speak quay.json.gz --say "Until the ferry bell. Where did my letter go?" --save answer.json.gz
+python3 -m living_wuxia --resume answer.json.gz --context
+```
+
+Use `--playtest all` for all fourteen histories. Use `--resume FILE --verify` to check your own playable journal or handover without advancing it. Each playtest starts a separate life in temporary storage.
+
 ## Keep a long campaign moving
 
 [**Package XXV · Performance, persistence and runtime**](docs/runtime.md) lets you carry the complete history in a compressed journal or keep a campaign open between turns. Save with a `.json.gz` ending to compress it. Plain JSON continues to work alongside these saves.

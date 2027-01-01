@@ -333,7 +333,7 @@ class Progression:
         for who in witnesses:
             c.people._active(who)
         if outcome == "success":
-            c.balance._confirm(key)
+            c.balance._confirm(key, body)
             if not evidence.lasting:
                 raise ValueError("establish a durable independent or integrated change")
             if trial.course and c.training.blockers(trial.course):
