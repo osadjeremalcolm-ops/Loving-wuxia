@@ -307,11 +307,16 @@ class Lives:
         if c.people._owners.get(observer) == observer:
             if "Age" in opening:
                 values["Age"] = str(int(c.longevity.exposure(observer).age))
-            if "Stamina" in opening:
-                pool = c.reserves.get(observer, "stamina")
-                values["Stamina"] = f"{pool.amount}/{pool.capacity}"
+            for field in opening.intersection(("Stamina", "Qi")):
+                try:
+                    pool = c.reserves.get(observer, field.lower())
+                except KeyError:
+                    # A keeper may have pinned a qualitative observation before
+                    # this resident ever acquired a reserve.
+                    continue
+                values[field] = f"{pool.amount}/{pool.capacity}"
         else:
-            for field in opening.intersection(("Age", "Stamina")):
+            for field in opening.intersection(("Age", "Stamina", "Qi")):
                 values.pop(field)
         if "Realm" in opening:
             current = c.progression.get(observer).current

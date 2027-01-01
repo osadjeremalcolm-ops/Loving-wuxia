@@ -122,15 +122,22 @@ def _value(field, value, facts):
 class CharacterDraft:
     """Keeper interface for an incomplete, restartable creation. Preview is player-safe."""
 
+    fields = _FIELDS
+    population = _POPULATION
+    seed_scope = "tern"
+    _prepare = staticmethod(district)
+    _distribution = staticmethod(_distribution)
+
     def __init__(self, *, concept=_DEFAULT, choices=None):
         self._c = Chronicle()
-        district(self._c)
-        self._c.lives.begin(PLAYER, _POPULATION, concept=concept)
+        if self._prepare is not None:
+            self._prepare(self._c)
+        self._c.lives.begin(PLAYER, self.population, concept=concept)
         self._closed = False
         if choices is not None:
-            if not isinstance(choices, Mapping) or set(choices) - {*_FIELDS, "ambition"}:
+            if not isinstance(choices, Mapping) or set(choices) - {*self.fields, "ambition"}:
                 raise ValueError("supply a mapping of supported character choices")
-            for field in (*_FIELDS, "ambition"):
+            for field in (*self.fields, "ambition"):
                 if field in choices:
                     self.choose(field, choices[field])
 
@@ -147,7 +154,7 @@ class CharacterDraft:
 
     def remaining(self):
         facts = self.facts()
-        return tuple(k for k in _FIELDS if k not in facts)
+        return tuple(k for k in self.fields if k not in facts)
 
     def choose(self, field, value):
         self._open()
@@ -164,12 +171,12 @@ class CharacterDraft:
         if field in self.facts():
             last = next(r for r in reversed(self.history()) if r.field == field)
             return last.table.weights if last.table else ()
-        return _distribution(field, self.facts())[0]
+        return self._distribution(field, self.facts())[0]
 
     def draw(self, field, *, ticket=None, weights=None, basis=None, seed=None):
         self._open()
         field = label(field)
-        bins, why, depends, census = _distribution(field, self.facts())
+        bins, why, depends, census = self._distribution(field, self.facts())
         if weights is not None:
             if field not in TABLES or not isinstance(weights, Mapping) or not weights:
                 raise ValueError("supply relative weights for one private aptitude")
@@ -182,7 +189,7 @@ class CharacterDraft:
         if seed is not None and type(seed) not in (int, str):
             raise TypeError("use text or a whole number as the draw seed")
         if seed is not None and ticket is None:
-            ticket = Random(f"tern/{seed}/{field}").randint(1, sum(n for _, n in bins))
+            ticket = Random(f"{self.seed_scope}/{seed}/{field}").randint(1, sum(n for _, n in bins))
         if ticket is not None and _count(ticket) > sum(n for _, n in bins):
             raise ValueError("ticket outside the table")
         lives = self._c.lives
@@ -242,6 +249,9 @@ class CharacterDraft:
             lines.append("Training  ·  " + facts["training"])
         if "coins" in facts:
             lines.append(f"Personal purse  ·  {facts['coins']} coppers")
+        return self._review(lines)
+
+    def _review(self, lines):
         pending = [k for k in self.remaining() if k not in TABLES]
         if pending:
             lines.append("Open  ·  " + ", ".join(pending))
@@ -257,13 +267,18 @@ class CharacterDraft:
 
     @classmethod
     def loads(cls, text):
-        """Rebuild only an untouched starting district followed by its creation records."""
+        """Replay creation on the original sampling population and verify every entry."""
         data = json.loads(text, object_pairs_hook=_unique_fields)
         if not isinstance(data, dict) or not isinstance(data.get("events"), list):
             raise ValueError("expected a private creation journal")
         rows = data["events"]
         try:
             begin = next(e for e in rows if e[:2] == ["life", "begin"])
+            if cls is CharacterDraft and begin[3] != _POPULATION:
+                from .origins import OriginDraft
+                if begin[3] != OriginDraft.population:
+                    raise ValueError("unknown starting population")
+                cls = OriginDraft
             draft = cls(concept=begin[4])
             pos = len(draft._c._journal)
             while pos < len(rows):
@@ -295,15 +310,44 @@ class CharacterDraft:
         if type(brief) is not bool or self.remaining():
             raise ValueError("complete the draw before opening the campaign")
         c = Chronicle.loads(self.dumps())
-        _open_life(c, self.facts(), brief)
+        self._enter(c, self.facts(), brief)
         self._closed = True
         return c
 
+    @staticmethod
+    def _enter(c, profile, brief):
+        _open_life(c, profile, brief)
 
-def new_campaign(*, concept=_DEFAULT, choices=None, tickets=None, seed=None, brief=False):
+
+def new_draft(*, origin=None, concept=None, choices=None):
+    """Keep unqualified starts at Tern. The wider draw is explicit or implied by its fields."""
+    if choices is not None and not isinstance(choices, Mapping):
+        raise ValueError("supply a mapping of supported character choices")
+    values = dict(choices) if choices is not None else {}
+    options = {} if concept is None else {"concept": concept}
+    regional = values.keys() & {"origin", "people", "standing", "morning"}
+    if origin == "tern" or (origin is None and not regional):
+        return CharacterDraft(choices=values, **options)
+    from .origins import OriginDraft
+    if origin is not None and origin != "sky":
+        if "origin" in values:
+            raise ValueError("supply the district only once")
+        values["origin"] = origin
+    return OriginDraft(choices=values, **options)
+
+
+def new_campaign(*, origin=None, concept=None, choices=None, tickets=None, seed=None, brief=False):
     """Start immediately, drawing any facts left open by a supplied concept."""
-    draft = CharacterDraft(concept=concept, choices=choices)
+    draft = new_draft(origin=origin, concept=concept, choices=choices)
     return draft.fill(seed=seed, tickets=tickets).start(brief=brief)
+
+
+def _confirm(c, lines):
+    for title, text in lines.items():
+        topic = "opening/" + title.lower().replace(" ", "-")
+        c.tell(PLAYER, topic, "What you know at the start of spring", text)
+        c.lives.pin(PLAYER, title, topic, index=0, evidence="known")
+    c.lives.confirm(PLAYER)
 
 
 def _open_life(c, p, brief):
@@ -351,12 +395,7 @@ def _open_life(c, p, brief):
         **arts,
         **hearth.lines,
     })
-    for title, text in lines.items():
-        topic = "opening/" + title.lower().replace(" ", "-")
-        c.tell(PLAYER, topic, "What you know at the start of spring", text)
-        c.lives.pin(PLAYER, title, topic, index=0, evidence="known")
-
-    c.lives.confirm(PLAYER)
+    _confirm(c, lines)
     opening = [DATE]
     if not brief:
         opening.extend((HISTORY, f"You are {p['name']}, aged {age}. {hearth.lines['Family']}",
