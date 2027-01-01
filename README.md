@@ -37,6 +37,23 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Spend an evening in the city
+
+[**Package XIX · Urban life and settlement development**](docs/urban-life.md) opens the streets around each Long Meridian landing. Walk to an inn, buy a courtyard, study with a craft master, practise a licensed reading or follow a forged certificate to the watch. A public works subscription can open a new crossing and bring paid work to the guild.
+
+```sh
+python3 -m living_wuxia --new --origin crown --form eel --standing merchant --choose training adept --choose coins 100 --seed 4 --save home.json
+python3 -m living_wuxia --journey home.json --way low --world-seed kelp --save crofts.json
+python3 -m living_wuxia --journey crofts.json --way city --save landing.json
+python3 -m living_wuxia --journey landing.json --way streets --save quay.json
+python3 -m living_wuxia --resume quay.json --paths
+python3 -m living_wuxia --journey quay.json --way stage --save square.json
+python3 -m living_wuxia --journey square.json --way festival --option lantern --save feast.json
+python3 -m living_wuxia --journey feast.json --way beans --option boat1 --save game.json
+```
+
+For an existing city save, start with `--way streets`. Look at `--paths` for the neighbouring streets, available work and local opening hours. At the quay, `--way station` returns to the long-distance services.
+
 ## Travel the Long Meridian
 
 [**Package XVIII · Procedural civilisations and large-scale world generation**](docs/large-civilisations.md) connects the towns you explore to provincial cities, capitals and cultivation metropolises. Carry a sealed audit before the regent votes, earn a place in a sect, or follow a consignment across a border. Each crossing takes time. Workshops and courts keep working while you travel.
