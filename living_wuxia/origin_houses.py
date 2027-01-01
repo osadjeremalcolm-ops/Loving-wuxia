@@ -191,6 +191,7 @@ def _memorial_debt(c, p, goods):
 
 
 def _property(c, who, p, goods, coins):
+    site = c.atlas.position(who)
     if coins:
         c.markets.fund(who, coins, "Personal spending money.")
     meal, ration, lifetime = _PROVISIONS[p["people"]]
@@ -198,7 +199,7 @@ def _property(c, who, p, goods, coins):
 
     def give(key, name, unit, count, life=None):
         c.harvest.reap(key, Crop(
-            name, unit, "home", who, 1, count, p["household"], goods.elder, who,
+            name, unit, site, who, 1, count, p["household"], goods.elder, who,
             "No claim", "Given outright from household stores.", shelf_life=life, weight=1))
 
     give("kit", goods.kit, "piece", 2)
@@ -209,10 +210,13 @@ def _property(c, who, p, goods, coins):
         deadline = 12 * 60
         c.markets.register("house-tool", Ware(goods.tool, "Well used", "home", "elder", "elder"),
                            reason="The keeper's own tool.")
-        c.keeping.entrust("house-tool", "elder", who, terms="Return before noon.", before=deadline)
-        detail = f"{goods.elder} lent you a {goods.tool} until noon."
+        if site == "home":
+            c.keeping.entrust("house-tool", "elder", who, terms="Return before noon.", before=deadline)
+            detail = f"{goods.elder} lent you a {goods.tool} until noon."
+        else:
+            detail = f"The {goods.tool} remains with {goods.elder} at home."
     elif standing == "merchant":
-        c.markets.register("sample", Ware(goods.sample, "Unmarked", "home", who, who),
+        c.markets.register("sample", Ware(goods.sample, "Unmarked", site, who, who),
                            reason="Given outright in lieu of last month's share.")
         detail = f"You own a {goods.sample} and may keep the proceeds of a sale."
     elif standing == "noble":
@@ -249,7 +253,7 @@ def home(c, who, profile):
         raise ValueError("use a newly entered member of this household and fresh pocket money")
     if profile["standing"] == "common" and c.reading("sky") >= 12 * 60:
         raise ValueError("the repair loan starts before noon")
-    c.harvest._present(who, "home")
+    c.harvest._present(who, "beyond" if profile.get("founding") == "ruined-sect" else "home")
     _kin(c, who, profile, h, goods)
     _roll(c, who, profile, h)
     items, detail = _property(c, who, profile, goods, coins)
