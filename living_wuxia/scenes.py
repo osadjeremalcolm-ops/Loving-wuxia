@@ -83,6 +83,7 @@ class Scenes:
         self._lines: dict[str, Speech] = {}
         self._heard = {}
         self._past_words = {}
+        self._outgoing = {}
         self._opinions = {}
         self._stops = []
 
@@ -97,6 +98,21 @@ class Scenes:
 
     def _inherit(self, original, new):
         self._topics[new] = {k: items.copy() for k, items in self._topics.get(original, {}).items()}
+        self._outgoing[new] = self._outgoing.get(original, set()).copy()
+
+    def received(self, observer, subject, *, source=None):
+        """Personal reports and their original positions in known(observer, subject).
+
+        Speaking also produces an account for the speaker. That memory of
+        speaking, even if later inherited, cannot refresh an incoming report.
+        """
+        observer, subject = label(observer), label(subject)
+        own = self._outgoing.get(observer, ())
+        accounts = self._session._accounts.get(observer, ())
+        positions = self._topics.get(observer, {}).get(subject, ())
+        primary = (i for i in positions if accounts[i].subject == subject)
+        return tuple((n, accounts[i]) for n, i in enumerate(primary)
+                     if i not in own and (source is None or accounts[i].source == source))
 
     def recall(self, observer, *subjects, source=None) -> tuple[Account, ...]:
         """One subject or a union in actual delivery order. No facts or implied witnesses."""
@@ -151,6 +167,7 @@ class Scenes:
         row = Speech(c.now, place, body, subject, source, words, to, witnesses, about)
         self._lines[key] = row
         self._heard[key] = set(owners)
+        self._outgoing.setdefault(speaker, set()).add(len(c._accounts.get(speaker, ())))
         for owner in dict.fromkeys(owners):
             c._receive(owner, subject, source, words, about=about)
         for listener in dict.fromkeys(owners[1:1+len(to)]):
@@ -256,7 +273,8 @@ class Scenes:
             # Private classification and tracking leave the scene, time, cast
             # and testimony intact. Actual crossings have progression events.
             if all(event[0] == "practitioners" or
-                   (event[0] == "background" and event[1] in ("plan", "protect", "revise", "cancel")) or
+                   (event[0] in ("background", "news", "personality")
+                    and event[1] in ("plan", "protect", "revise", "cancel", "set", "pursue")) or
                    (event[0] == "history" and event[1] in ("align", "record", "generation"))
                    for event in self._session._journal[end:]):
                 return owner

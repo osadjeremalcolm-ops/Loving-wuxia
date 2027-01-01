@@ -60,6 +60,7 @@ from .ordeals import Ordeals
 from .pastimes import Pastimes
 from .paths import Paths
 from .people import People
+from .personality import Personality
 from .population import Population
 from .practitioners import Practitioners
 from .power import Power
@@ -88,7 +89,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 28)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 29)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -219,6 +220,7 @@ class Chronicle:
         self.endurance = Endurance(self)
         self.standards = Standards(self)
         self.background = Background(self)
+        self.personality = Personality(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -299,6 +301,8 @@ class Chronicle:
             "pact": (25, self.pacts),
             "history": (26, self.history),
             "background": (27, self.background),
+            "news": (28, self.background),
+            "personality": (28, self.personality),
         }
 
     @property
@@ -495,6 +499,8 @@ class Chronicle:
                         if _VERSIONS[version] < minimum:
                             raise ValueError("event requires a later journal version")
                         owner._replay(details)
+                        if owner is result.background and result._journal[-1][0] != kind:
+                            raise ValueError("wrong journal family for this action")
                     case _:
                         raise ValueError("unknown event")
             except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:

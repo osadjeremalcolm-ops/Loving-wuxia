@@ -323,9 +323,9 @@ def open_book(folder, *, rules_dir, through=None) -> Checkpoint:
     archive = Archive(folder / "campaign.db", data["campaign"], rules=data["rules"],
                       branch=data["branch"])
     point = archive.load()
-    # Journal 27 adds standing decisions under the same Scale IX edition.
+    # Standing decisions and personal priorities use the same Scale IX edition.
     version = int(json.loads(point.journal)["format"].split("-")[1])
-    required_edition = 26 if version == 27 else version
+    required_edition = 26 if version in (27, 28) else version
     if required_edition >= len(names):
         raise ValueError("journal contains events from a later edition")
     if (point.revision != data["revision"] or point.stamp != data["stamp"]
