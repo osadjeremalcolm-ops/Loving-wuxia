@@ -1,0 +1,365 @@
+"""Persistent roads beyond a starting district. A map belongs to its observer."""
+
+from dataclasses import asdict
+from secrets import token_hex
+
+from .geography import label
+from .harvest import _count
+from .origin_peoples import KIN
+from .wayfarer_lands import HOME, TERRAINS, Land, connect, generate
+from .wayfarer_society import settle, society_view
+from .wayfarer_trade import market, market_view, offers
+from .wayfarer_wilds import seed_wilds, wild_view
+
+
+WAYS = ("high", "low", "back", "wild", "town", "cut", "survey", "gather", "rest", "buy", "import")
+_GATES = {"ferry", "kiln", "clinic", "weir", "market"}
+_LEGS = {"back": "/back", "wild": "/out", "town": "/in", "cut": "/cut"}
+
+
+_GREETINGS = {
+    "orchard": "If two branches grow together, whose family gets the fruit where they meet?",
+    "steppe": "The last rider swore he saw two suns over the wells. What did you see?",
+    "tidal": "Do you remember which way the water was moving when you set out?",
+    "kiln": "Feel the heat through the paving? Can you tell which kiln woke first?",
+    "heights": "Did the road sing under you too, or is it only our feet that set it off?",
+    "forest": "How far back did you first hear the branches knocking together?",
+    "river": "Did you pass the ferryman? He's been looking for a river that moved last winter.",
+    "karst": "How many echoes came back when you crossed the hollow ground?",
+}
+
+
+def _home(c, body):
+    p = c.lives.current(c.people.owner(body))
+    origin = p.get("origin", "tern")
+    if origin not in HOME or c.atlas.place(c.atlas.position(body)).world != "sky":
+        raise ValueError("start from a resident's district on the Reed Sky")
+    return origin
+
+
+def stride(c, body):
+    """Use the opening form's rate only while the traveller still has that form."""
+    profile = c.lives.current(c.people.owner(body))
+    kin = KIN[profile.get("people", "human")]
+    if c.people.body(body).form != kin.name:
+        raise ValueError("set a pace for the new body through a GM travel step")
+    return kin.minutes_per_effort if "origin" in profile else 5
+
+
+def _seed(value):
+    if type(value) not in (int, str):
+        raise ValueError("supply text or an integer for the world seed")
+    return label(str(value))
+
+
+class Exploration:
+    """The keeper's founding records are independent of the traveller's itinerary."""
+
+    def __init__(self, session):
+        self._session = session
+        self._seed = None
+        self._lands = {}
+        self._branches = {}
+        self._sites = {}
+
+    def land(self, place):
+        """Original territory, even if its name or government has since changed."""
+        return self._sites.get(label(place))
+
+    def history(self):
+        return tuple(self._lands.values())
+
+    def _register(self, seed, start, land):
+        c = self._session
+        if (not isinstance(seed, str) or _seed(seed) != seed or self._seed not in (None, seed)
+                or land.origin not in HOME or not land.trail or set(land.trail) - {"h", "l"}
+                or land.prefix in self._lands or (start, land.way) in self._branches):
+            raise ValueError("invalid or already occupied branch")
+        parent = self.land(start)
+        if parent:
+            if (start != parent.town or land.gate != parent.gate or land.origin != parent.origin
+                    or land.trail[:-1] != parent.trail):
+                raise ValueError("start at the preceding settlement")
+        elif land.gate != start or len(land.trail) != 1:
+            raise ValueError("start at a district gate")
+        p, a = land.prefix, c.atlas
+        roll = c.censuses.latest(p + "/residents")
+        if (land.seed != seed + "/" + p or land.biome not in TERRAINS
+                or land.form not in TERRAINS[land.biome].forms
+                or land.size not in ("town", "village", "hamlet")
+                or type(land.bypass) is not bool or type(land.minutes) is not int
+                or type(land.approach) is not int or type(land.population) is not int
+                or roll.place != land.town or roll.totals.residents.low != land.population
+                or c.people.community(p + "/locals").languages != (land.language,)
+                or a.place(land.territory).name != land.name
+                or a.place(land.town).name != land.town_name
+                or a.place(land.wild).name != land.wild_name
+                or not all(a.contains(land.territory, place) for place in (land.town, land.wild))
+                or (p + "/cut" in a._routes) != land.bypass):
+            raise ValueError("the founding record disagrees with the district")
+        for key, source, dest, length in (
+            ("/road", start, land.town, land.minutes), ("/back", land.town, start, land.minutes),
+            ("/out", land.town, land.wild, land.approach), ("/in", land.wild, land.town, land.approach),
+        ):
+            route = a.route(p + key)
+            if (route.origin, route.destination, route.duration) != (source, dest, length):
+                raise ValueError("the road does not join the recorded sites")
+        land.validate(c)
+        self._seed = seed
+        self._lands[p] = self._branches[start, land.way] = land
+        for site in (land.town, land.wild, land.territory):
+            self._sites[site] = land
+        c._journal.append(["exploration", "register", seed, start, asdict(land)])
+
+    def _replay(self, event):
+        match event:
+            case ["register", str() as seed, str() as start, dict() as fields]:
+                self._register(seed, start, Land(**fields))
+            case _:
+                raise ValueError("unknown exploration event")
+
+    def _gate(self, body):
+        c = self._session
+        site = c.atlas.position(body)
+        parent = self.land(site)
+        origin = _home(c, body)
+        gates = _GATES if origin == "tern" else {"home", "market", "beyond"}
+        if not (site == parent.town if parent else site in gates):
+            raise ValueError("use the upper and lower roads from a settlement or starting district")
+        return origin, site, parent
+
+    def _road(self, body, way, seed):
+        c = self._session
+        origin, start, parent = self._gate(body)
+        if seed is not None and self._seed not in (None, _seed(seed)):
+            raise ValueError("this world already has a seed")
+        existing = self._branches.get((start, way))
+        if existing:
+            return existing.prefix + "/road"
+        world = self._seed or (token_hex(16) if seed is None else _seed(seed))
+        gate = parent.gate if parent else start
+        language = parent.language if parent else c.people.person(c.people.owner(body)).languages[0]
+        land = generate(world, origin, gate, language, way, parent)
+        connect(c, land, start)
+        settle(c, land, parent)
+        market(c, land, parent)
+        seed_wilds(c, land)
+        self._register(world, start, land)
+        return land.prefix + "/road"
+
+    def _arrive(self, body, key):
+        """A completed travel step can add reports. A plan or failed leg cannot."""
+        c = self._session
+        a = c.atlas
+        route = a.route(key)
+        land = self.land(route.destination)
+        if not (land or self.land(route.origin)):
+            return ""
+        if (a.position(body) != route.destination or a.previous_position(body) != route.origin
+                or a.arrived(body) != c.now):
+            raise ValueError("observe only the completed journey")
+        owner = c.people.owner(body)
+        if not c.people.mind(owner).can_sense(body):
+            return ""
+        a.report(owner, key, "Travelled this way.")
+        here = a.place(route.destination)
+        c.tell(owner, "journey", here.name, f"Arrived from {a.place(route.origin).name}.")
+        if not land or "sight" not in c.people.body(body).senses:
+            return ""
+        if route.destination == land.town:
+            routes = ("/out", "/back")
+            details = (here.description, society_view(c, land), market_view(c, land))
+        elif route.destination == land.wild:
+            routes = ("/in",)
+            details = (here.description if c.traces.intact(land.prefix + "/mark") else "",
+                       wild_view(c, land))
+        else:
+            return ""
+        for suffix in routes:
+            a.report(owner, land.prefix + suffix, "A sign beside the path.")
+        observation = "\n".join(filter(None, details))
+        c.tell(owner, "wayside", here.name, observation)
+        return observation
+
+    def _welcome(self, body):
+        """One local question, only after the traveller has actually stopped here."""
+        c = self._session
+        site = c.atlas.position(body)
+        land = self.land(site)
+        if not land or site != land.town:
+            return (), None
+        owner = c.people.owner(body)
+        person = land.prefix + "/steward"
+        subject = land.prefix + "/welcome"
+        if (c.known(owner, subject) or c.atlas._positions.get(person) != site
+                or c.people._owners.get(person) != person
+                or c.people.experience(person).state != "active"
+                or not c.people.mind(person).can_direct(person)
+                or not c.people.mind(owner).can_sense(body)
+                or "hearing" not in c.people.body(body).senses
+                or land.language not in c.people.person(owner).languages
+                or not c.institutions.active(land.prefix + "/council")):
+            return (), None
+        name = c.people.person(person).name
+        words = _GREETINGS[land.biome]
+        parent = self.land(c.atlas.route(land.prefix + "/back").destination)
+        if parent and parent.biome == land.biome:
+            neighbour = c.atlas.place(parent.town).name
+            if land.way == "high":
+                words = f"How was the climb from {neighbour}? Could a loaded pack animal manage it?"
+            else:
+                words = f"Any word from {neighbour} about sharing the witness shelter?"
+        c.scenes.say(subject + "/" + str(len(c._journal)), person, subject, words,
+                     source=name, to=(body,), about=("wayside",))
+        return ((person, name),), subject
+
+    def _known(self, body):
+        c = self._session
+        owner, site = c.people.owner(body), c.atlas.position(body)
+        land = self.land(site)
+        if not c.people.mind(owner).can_sense(body) or "sight" not in c.people.body(body).senses:
+            raise ValueError("use a GM travel plan with the senses available to this traveller")
+        paths = {}
+        if land and site == land.wild:
+            keys = ("town", "cut")
+        elif land and site == land.town:
+            keys = ("back", "wild")
+        else:
+            keys = ()
+        for way in keys:
+            key = land.prefix + _LEGS[way]
+            if c.atlas.reports(owner, key):
+                paths[way] = key
+        if not land or site == land.town:
+            self._gate(body)
+            for way in ("high", "low"):
+                child = self._branches.get((site, way))
+                key = child.prefix + "/road" if child else None
+                paths[way] = key if key and c.atlas.reports(owner, key) else None
+        return paths
+
+    def pack(self):
+        """Loose, usable goods in this body's custody at the current stop."""
+        c = self._session
+        body = c.scenes.body()
+        site = c.atlas.position(body)
+        result = []
+        for key in c.harvest._history:
+            lot = c.harvest.lot(key)
+            if (lot.place == site and lot.holder == body and lot.store is None
+                    and c.harvest.available(key)):
+                result.append((key, c.harvest.crop(lot.crop).name, lot.quantity))
+        return tuple(result)
+
+    def guide(self):
+        """Local choices, last known route timings and past visits. Never generate a preview."""
+        c = self._session
+        body = c.scenes.body()
+        if c.turns.current() or c.intervals.current():
+            raise ValueError("finish the current work before setting out")
+        owner = c.people.owner(body)
+        site = c.atlas.position(body)
+        a = c.atlas
+        land = self.land(site)
+        lines = [f"{a.place(site).name}  ◇  Paths",
+                 f"Walking allowance  ·  {a.budgets(body).get('walk', 0)} min"]
+        for way, key in self._known(body).items():
+            if key is None:
+                text = ("Follow the upper markers, 13–22 min" if way == "high"
+                        else "Follow the lower channel, 8–17 min")
+            else:
+                report = a.reports(owner, key)[-1]
+                text = a.place(report.route.destination).name
+                if report.conditions.closed:
+                    text += " · reported closed"
+                elif report.route.duration:
+                    text += f" · last reported {report.route.duration + report.conditions.delay} min"
+            lines.append(f"{way}  ·  {text}")
+        if land and site == land.wild:
+            lines.extend(("survey  ·  Study the markers, 6 min",
+                          "gather  ·  Take one ripe portion if available, 4 min"))
+        elif land and site == land.town:
+            for offer in offers(c, land):
+                way = "buy" if offer.stall.endswith("/stall") else "import"
+                lines.append(f"{way}  ·  One {offer.name}, {offer.price} copper")
+        lines.append("rest  ·  Rest here for 30 min")
+        for i, (_, name, quantity) in enumerate(self.pack(), 1):
+            lines.append(f"Cargo {i}  ·  {name} × {quantity}")
+        seen = tuple(dict.fromkeys(row.source for row in c.known(owner, "journey")))
+        if seen:
+            lines.append("Visited  ·  " + " · ".join(seen))
+        return "\n".join(lines)
+
+    def _step(self, body, way, seed, carry, limit):
+        from .turns import Buy, Clause, Pace, Step, Travel
+        from .wayfarer_work import Fieldwork
+        c = self._session
+        site = c.atlas.position(body)
+        land = self.land(site)
+        known = self._known(body)
+        if way not in ("high", "low") and seed is not None:
+            raise ValueError("supply a seed only when setting out on an upper or lower road")
+        if way in known:
+            key = self._road(body, way, seed) if way in ("high", "low") else known[way]
+            action = Travel(key, carry=carry, limit=limit)
+            duration = action.check(c, body, action.bind(c, body))
+            rate = stride(c, body)
+            if c.reserves.get(body, "stamina").amount * rate < duration:
+                raise ValueError("rest before attempting this journey")
+            name = c.atlas.place(c.atlas.route(key).destination).name
+            step = Step(Clause("act", f"Take the {way} path."), action, location=name,
+                        paces=(Pace(body, "stamina", rate, draw=1),))
+            return step
+        if carry or limit is not None:
+            raise ValueError("cargo and travel limits belong to a journey")
+        if way in ("buy", "import") and land and site == land.town:
+            suffix = "/stall" if way == "buy" else "/imports"
+            for item in offers(c, land):
+                if item.stall == land.prefix + suffix:
+                    action = Buy(item.stall, item.vendor, item.stock, 1, item.price)
+                    action.check(c, body, action.bind(c, body))
+                    return Step(Clause("act", f"Buy one {item.name} for {item.price} copper."), action)
+            raise ValueError("that counter has no goods to sell")
+        if way in ("rest", "survey", "gather"):
+            action = Fieldwork(way, site)
+            action.check(c, body, action.bind(c, body))
+            return Step(Clause("act", action.description), action)
+        raise ValueError("choose an available path or activity at this location")
+
+    def go(self, way, *, seed=None, carry=(), limit=None):
+        """In-place play. Validate a new branch on a copy before adding any records."""
+        c = self._session
+        way, carry = label(way), tuple(carry)
+        if way in ("high", "low"):
+            site = c.atlas.position(c.scenes.body())
+            if (site, way) not in self._branches:
+                if seed is None:
+                    seed = self._seed or token_hex(16)
+                probe = type(c).loads(c.dumps())
+                probe.exploration._plan(way, seed=seed, carry=carry, limit=limit)
+        key = self._plan(way, seed=seed, carry=carry, limit=limit)
+        return c.turns.play(key)
+
+    def _plan(self, way, *, seed=None, carry=(), limit=None):
+        c = self._session
+        body = c.scenes.body()
+        way = label(way)
+        if c.turns.current() or c.intervals.current() or c.requests.pending():
+            raise ValueError("resolve the present work before exploring")
+        if way not in WAYS:
+            raise ValueError("unknown path")
+        if limit is not None:
+            _count(limit)
+        _home(c, body)
+        step = self._step(body, way, seed, carry, limit)
+        key = f"path/{len(c._journal)}"
+        c.turns.plan(key, body, step.clause.text, (step,), limits="Only this step.")
+        return key
+
+
+def explore(c, way, **options):
+    """Run one authorised outing on a private working copy and return its Chronicle."""
+    working = type(c).loads(c.dumps())
+    key = working.exploration._plan(way, **options)
+    working.turns.play(key)
+    return working

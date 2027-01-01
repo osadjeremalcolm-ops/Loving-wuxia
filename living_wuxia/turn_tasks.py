@@ -310,6 +310,8 @@ class Travel:
             c.commerce._land(source, share, units, 0, 0)
             if c.harvest.spoiled(share):
                 result += " Some goods spoiled in transit."
+        if detail := c.exploration._arrive(body, self.route):
+            result += "\n" + detail
         return result, "success"
 
     def record(self):

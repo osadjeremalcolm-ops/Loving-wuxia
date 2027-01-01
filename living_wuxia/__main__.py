@@ -30,6 +30,7 @@ from .census import Census, Change
 from .chronicle import Chronicle, _unique_fields
 from .campaign import CharacterDraft, new_draft
 from .origins import catalogue
+from .exploration import WAYS
 from .clay_fish import clay_fish
 from .clay_voice import clay_voice
 from .cliff_bells import cliff_bells
@@ -1088,6 +1089,14 @@ def main() -> None:
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
                           help="inspect a journal or a verified handover directory")
+    examples.add_argument("--journey", type=Path, metavar="FILE",
+                          help="take one path or local action in a saved campaign")
+    routes = parser.add_argument_group("Exploration")
+    routes.add_argument("--way", choices=WAYS, help="one choice from --resume FILE --paths")
+    routes.add_argument("--world-seed", help="choose a repeatable world on the first road")
+    routes.add_argument("--carry", nargs=2, action="append", type=int, metavar=("CARGO", "UNITS"),
+                        help="carry this many units of a numbered item from --paths")
+    routes.add_argument("--within", type=int, help="maximum authorised travel time in minutes")
     examples.add_argument("--turn", type=Path, metavar="FILE",
                           help="run a new GM-authored turn for the saved viewpoint")
     parser.add_argument("--plan", type=Path, metavar="JSON",
@@ -1108,6 +1117,7 @@ def main() -> None:
     parser.add_argument("--through", type=int, metavar="EDITION",
                         help="last handover chapter, 17 before scales, 18 to 26 for scales I to IX")
     views = parser.add_mutually_exclusive_group()
+    views.add_argument("--paths", action="store_true", help="view paths and available cargo here")
     views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
     views.add_argument("--record", choices=("narrow", "classic"), help="inspect a character panel")
@@ -1118,7 +1128,13 @@ def main() -> None:
     args = parser.parse_args()
     if (args.weather is not None or args.blight) and not args.centuries:
         parser.error("choose --centuries for weather or blight")
-    saved = args.resume or args.reply or args.clarify or args.play_on or args.speak or args.turn
+    saved = args.resume or args.reply or args.clarify or args.play_on or args.speak or args.turn or args.journey
+    if args.paths and not args.resume:
+        parser.error("use --paths with --resume FILE")
+    if args.journey and not args.way:
+        parser.error("give a --way for the journey")
+    if not args.journey and (args.way or args.world_seed is not None or args.carry or args.within is not None):
+        parser.error("use --journey FILE for travel choices")
     if bool(args.turn) != bool(args.plan):
         parser.error("use --turn FILE together with --plan JSON")
     if args.through is not None and (saved is None or not saved.is_dir()):
@@ -1163,7 +1179,15 @@ def main() -> None:
             else:
                 c = Chronicle.loads(saved.read_text(encoding="utf-8"))
             if not args.resume:
-                if args.turn:
+                if args.journey:
+                    pack = c.exploration.pack()
+                    cargo = []
+                    for index, units in args.carry or ():
+                        if not 1 <= index <= len(pack) or not 1 <= units <= pack[index - 1][2]:
+                            raise ValueError("choose units from the cargo available here")
+                        cargo.append((pack[index - 1][0], units))
+                    c.exploration.go(args.way, seed=args.world_seed, carry=cargo, limit=args.within)
+                elif args.turn:
                     try:
                         plan = json.loads(args.plan.read_text(encoding="utf-8"),
                                           object_pairs_hook=_unique_fields)
@@ -1179,11 +1203,15 @@ def main() -> None:
                 else:
                     c.requests.play_on()
                 save_new(c, args.save)
-            if args.record:
+            if args.paths:
+                print(c.exploration.guide())
+            elif args.record:
                 print(c.lives.panel(c.scenes.player(), classic=args.record == "classic",
                                     clock=True, purse=True))
             else:
                 print(c.scenes.inspect(purse=args.purse, topic=args.recall))
+        except KeyError:
+            parser.error("the selected action needs a campaign resident or a known local record")
         except (ValueError, OSError, SQLiteError) as exc:
             parser.error(str(exc))
         return

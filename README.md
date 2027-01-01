@@ -37,6 +37,21 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Follow a road beyond home
+
+[**Package XVII · Procedural world generation and persistent exploration**](docs/persistent-exploration.md) opens two roads from each starting district. Discover a settlement, follow a trail to its gathering ground, inspect old markers and decide what to carry home. The next visit uses the same people, claims, prices and remaining stock, including whatever changed in your absence.
+
+```sh
+python3 -m living_wuxia --new --origin crown --form eel --standing merchant --choose training adept --seed 4 --save home.json
+python3 -m living_wuxia --resume home.json --paths
+python3 -m living_wuxia --journey home.json --way low --world-seed kelp --save coast.json
+python3 -m living_wuxia --journey coast.json --way wild --save pools.json
+python3 -m living_wuxia --journey pools.json --way survey --save marks.json
+python3 -m living_wuxia --resume marks.json --paths
+```
+
+The world seed fixes the geography of new roads. Skip it for a surprise. Existing Tern Harbour and regional campaign saves can set out directly.
+
 ## Start elsewhere on the Reed Sky
 
 [**Package XVI · Universal origins and starting worlds**](docs/starting-worlds.md) adds six starting districts. A travelling ember can seek a place at a sect lodge, a speaking fox can join a frontier household, and a river eel can slip under the market bridges while the public way slows for a funeral procession. Each start has a household, an elder with a question and neighbours with plans of their own.
