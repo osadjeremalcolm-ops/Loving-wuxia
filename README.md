@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Trade silk before the festival
+
+In [**The silk tide**](docs/living-commerce.md), you keep a loom that weaves the names of the dead. While you thread it, Lin borrows Aunt Qiu’s winter savings and goes upriver for silk. Run `python3 -m living_wuxia --silk-tide dry` and `python3 -m living_wuxia --silk-tide rain`. Only the number of bolts lost on the way back changes. See what Lin asks of you at the loom.
+
+The guide shows how to let traders hear dated prices, fund orders, compete for stock, move a cargo, run workshops, settle loans and bid for a single original. It also follows what happens when the buyer withdraws before the merchant gets back.
+
 ## Race a rival to a disappearing stair
 
 In [**The Drowned Register**](docs/living-opportunities.md), the ebb tide exposes a single dry footprint. A river pilot's daughter and a boatman have different reasons to reach it. You mind the floodgate. Run `python3 -m living_wuxia --drowned-register trust` or `python3 -m living_wuxia --drowned-register doubt`. Only the daughter's opinion of the ferryman changes at the start.

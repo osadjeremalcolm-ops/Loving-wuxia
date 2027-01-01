@@ -14,6 +14,7 @@ from .background import Background
 from .beasts import Beasts
 from .bouts import Bouts
 from .channels import Channels
+from .commerce import Commerce
 from .commissions import Commissions
 from .companions import Companions
 from .cosmology import Cosmos
@@ -94,7 +95,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 33)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 34)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -230,6 +231,7 @@ class Chronicle:
         self.groups = Groups(self)
         self.cultivation = Cultivation(self)
         self.adventures = Adventures(self)
+        self.commerce = Commerce(self)
         self.network = SocialNetwork(self)
         # First supporting format and owner of each journal event family.
         self._services = {
@@ -326,6 +328,9 @@ class Chronicle:
             "adventure": (32, self.adventures),
             "excursion": (32, self.background),
             "ventures": (32, self.personality),
+            "commerce": (33, self.commerce),
+            "trade": (33, self.background),
+            "trading": (33, self.personality),
         }
 
     @property

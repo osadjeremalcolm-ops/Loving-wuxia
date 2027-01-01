@@ -922,6 +922,8 @@ def show_worlds(kind):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
+    examples.add_argument("--silk-tide", nargs="?", choices=("dry", "rain"), const="dry",
+                          help="A festival silk run with a dry or rain-damaged cargo")
     examples.add_argument("--drowned-register", nargs="?", choices=("trust", "doubt"), const="trust",
                           help="follow two rivals to a bell revealed by the ebb tide")
     examples.add_argument("--paper-moons", nargs="?", choices=("boast", "quiet"), const="boast",
@@ -1088,7 +1090,11 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.drowned_register:
+    if args.silk_tide:
+        from .silk_tide import silk_tide
+        session = silk_tide(rain=args.silk_tide == "rain")
+        print(session.scenes.inspect())
+    elif args.drowned_register:
         from .drowned_register import drowned_register
         session = drowned_register(trust=args.drowned_register == "trust")
         print(session.scenes.inspect())

@@ -152,6 +152,7 @@ class Harvest:
         self._allocations: dict[str, int] = {}
         self._shipments: dict[str, Shipment] = {}
         self._stores: dict[str, Store] = {}
+        self._unlocked: dict[str, Fraction] = {}
 
     def _log(self, *event):
         self._session._journal.append(["harvest", *event])
@@ -222,6 +223,8 @@ class Harvest:
             for before, after in pairwise(entries):
                 if after.action == "use":
                     used += before.lot.quantity - after.lot.quantity
+                elif after.action == "loss":
+                    lost += before.lot.quantity - after.lot.quantity
                 elif after.action == "discard":
                     discarded += before.lot.quantity - after.lot.quantity
         for cargo in self._shipments.values():
@@ -348,6 +351,8 @@ class Harvest:
         if key in self._stores and self.store(key).place != store.place:
             raise ValueError("cannot relocate a store")
         self._fit(key, store)
+        if key in self._stores and self.store(key).locked and not store.locked:
+            self._unlocked[key] = self._session.now
         self._stores[key] = store
         self._log("store", key, asdict(store), reason)
 
@@ -364,6 +369,18 @@ class Harvest:
                 self._fit(store, target, lot)
         self._log("stow", key, store, reason)
         return self._record(key, "stow", replace(lot, store=store), reason, store)
+
+    def _land(self, source, key, destination, quantity, loss, reason):
+        """Commit the prevalidated cargo leg inside the traveller's decision."""
+        lot = self.lot(source)
+        left = replace(lot, quantity=lot.quantity - quantity)
+        self._record(source, "haul", left, reason, key)
+        delivered = replace(lot, quantity=quantity, place=destination, store=None)
+        self._record(key, "land", delivered, reason, source)
+        if loss:
+            delivered = replace(delivered, quantity=quantity - loss)
+            self._record(key, "loss", delivered, reason, source)
+        return delivered
 
     def ship(self, source: str, key: str, quantity: int, *, gate: str, recipient: str,
              loss: int = 0, reason: str = "Sent through the gate") -> Shipment:

@@ -51,7 +51,7 @@ class Purchase:
                 or offer.what != c.harvest.crop(lot.crop).name or offer.unit != "copper"):
             raise ValueError("select the seller's local stock and its copper quote")
 
-    def blocked(self, c, body, place, protected):
+    def blocked(self, c, body, place, protected, *, release=0):
         try:
             seller = c.people.owner(self.seller)
         except KeyError:
@@ -78,7 +78,7 @@ class Purchase:
             return "There is too little accessible, fresh stock."
         if not 0 < quote.total <= self.ceiling or quote.total.denominator != 1:
             return "The price falls outside the agreed whole-copper budget."
-        return _purse(c, buyer, protected, quote.total, self.keep)
+        return _purse(c, buyer, protected, quote.total - release, self.keep)
 
     def claims(self, c, body, place):
         seller = c.people.owner(self.seller)

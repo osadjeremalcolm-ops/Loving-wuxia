@@ -114,6 +114,8 @@ class Districts:
         if not isinstance(fund, PublicFund) or key in self._funds:
             raise ValueError("expected a fresh public account")
         self._local(fund.place)
+        if self._session.commerce.held(key):
+            raise ValueError("release this person's live orders before converting the account")
         self._funds[key] = fund
         self._log("open", key, asdict(fund))
 
@@ -165,7 +167,8 @@ class Districts:
         """Ordinary commerce may spend only uncommitted, unrestricted cash."""
         payer = label(payer)
         if payer not in self._funds:
-            return self._session.markets.balance(payer) + refund
+            return (self._session.markets.balance(payer) + refund
+                    - self._session.commerce.held(payer))
         if self.fund(payer).purpose is not None:
             return 0
         return max(0, self.free(payer) + refund)
