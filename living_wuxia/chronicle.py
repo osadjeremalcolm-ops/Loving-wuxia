@@ -32,6 +32,9 @@ from .heavens import Heavens
 from .energy import Energy
 from .regeneration import Regeneration
 from .defences import Defences
+from .protection import ProtectiveArts
+from .combat_guidance import CombatGuidance
+from .sustained import Sustained
 from .last_resort import LastResort
 from .battlefield_damage import BattlefieldDamage
 from .renewal_flow import RenewalFlow
@@ -130,7 +133,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 54)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 55)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -295,6 +298,9 @@ class Chronicle:
         self.energy = Energy(self)
         self.regeneration = Regeneration(self)
         self.defences = Defences(self)
+        self.protection = ProtectiveArts(self)
+        self.guidance = CombatGuidance(self)
+        self.sustained = Sustained(self)
         self.last_resort = LastResort(self)
         self.battlefield_damage = BattlefieldDamage(self)
         self.renewal_flow = RenewalFlow(self)
@@ -461,6 +467,10 @@ class Chronicle:
             "renewal_flow": (52, self.renewal_flow),
             "spiritual_resource": (52, self.spiritual_resources),
             "cultivated_fight": (52, self.combat),
+            "attrition": (54, self.combat),
+            "protection": (54, self.protection),
+            "trauma": (54, self.regeneration),
+            "sustained": (54, self.sustained),
             "enduring_fight": (53, self.combat),
             "regeneration": (53, self.regeneration),
             "defence": (53, self.defences),
@@ -542,6 +552,8 @@ class Chronicle:
             return
         if self.turns.current():
             raise ValueError("advance the active instruction through its own watch")
+        if self.sustained.running():
+            raise ValueError("use combat.sustain or end the maintained working first")
         if self.renewal_flow.active or self.regeneration.active:
             self.intervals.require_clear(duration)
         self._advance(duration)
@@ -693,7 +705,7 @@ class Chronicle:
                                       self.combat, self.expressions, self.integrity, self.heavens,
                                       self.energy, self.renewal_flow, self.spiritual_resources,
                                       self.regeneration, self.last_resort, self.battlefield_damage,
-                                      self.defences)
+                                      self.defences, self.protection, self.sustained)
                                 and self._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:

@@ -89,8 +89,9 @@ def sustain(c, key, encounter, duration, intensity, activity):
     world = c.atlas.place(fight.site).world
     now = c.reading(world)
     ends = tuple(_expires(c, fight, world, now, bodies))
+    paces, extra = c.sustained.stretch(fight, _costs(c, fight, bodies, intensity), now)
+    ends = tuple(dict.fromkeys((*ends, *extra)))
     cap = min((now + duration, *(t for t, _ in ends if t > now)))
-    paces = tuple(_costs(c, fight, bodies, intensity))
     first = len(c._journal)
     c.intervals.begin(key, bodies[0], now + duration, activity=activity,
                       limits="Hold the established contest without deciding a new move.",

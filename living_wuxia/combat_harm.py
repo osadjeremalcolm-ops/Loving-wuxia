@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 from .endurance import Injury
+from .protection import Interception
+from .trauma import location
 
 _SIGNS = {
     "blunt": ("swelling under the skin", "balance"),
@@ -32,24 +34,35 @@ class Impact:
     blocked: tuple[str, ...] = ()
     reinforced: int = 0
     warded: int = 0
+    interception: Interception | None = None
+
+
+def pressure(force, resistance, shell, margin):
+    return max(0, force + 2 + (4 if margin >= 9 else 2 if margin >= 5 else 0) - resistance - shell)
 
 
 def apply(c, event, body, move, force, resistance, protection, penetration, margin, training, *,
-          fight=None, reinforced=0):
+          fight=None, reinforced=0, actor="", committed=None, incoming=0):
     shell = max(0, protection - penetration)
-    depth = force + 2 + (4 if margin >= 9 else 2 if margin >= 5 else 0) - resistance - shell
+    depth = pressure(force, resistance, shell, margin)
     sign, use = _SIGNS[move.kind]
     base = (body, move.kind, move.zone, force, resistance, shell)
     if training or move.tactic == "touch":
         return Impact(*base, "touch")
     warded = 0
+    interception = None
     if fight and fight.enduring:
         reinforced = min(max(0, depth), reinforced)
         depth -= reinforced
         warded = c.defences._absorb(fight, body, move.kind, depth)
         depth -= warded
+        if fight.attrition and depth > 0:
+            interception = c.protection.intercept(fight, body, move, depth, actor, committed, incoming)
+            if interception:
+                depth = interception.remaining
     if depth <= 0:
-        return Impact(*base, "absorbed", reinforced=reinforced, warded=warded)
+        return Impact(*base, "absorbed", reinforced=reinforced, warded=warded,
+                      interception=interception)
     severity = "critical" if depth >= 9 else "serious" if depth >= 5 else "wound" if depth >= 2 else "graze"
     blocked = []
     zone = move.zone.casefold().split()
@@ -61,6 +74,9 @@ def apply(c, event, body, move, force, resistance, protection, penetration, marg
         legs += ("thigh", "shin", "calf")
     arm = any(k in zone for k in arms)
     leg = any(k in zone for k in legs)
+    if fight and fight.attrition:
+        _, region, _ = location(move.zone)
+        arm, leg = region == "arm", region == "leg"
     if depth >= 2:
         if arm:
             side = next((s for s in ("left", "right") if s in zone), "")
@@ -86,4 +102,4 @@ def apply(c, event, body, move, force, resistance, protection, penetration, marg
                    "Stabilise and assess the affected function", "Check before returning to use",
                    functions)
     c.endurance.injure(body, event, wound, evidence=f"{severity} · {move.kind} at {move.zone}")
-    return Impact(*base, severity, event, functions, reinforced, warded)
+    return Impact(*base, severity, event, functions, reinforced, warded, interception)

@@ -3,6 +3,7 @@
 from random import Random
 
 from . import other_life
+from .armaments import GearProfile
 from .arts import Ability
 from .campaign import PLAYER, _LABELS
 from .channels import Channel
@@ -21,6 +22,7 @@ from .markets import SpiritStone, TradeNote, Ware
 from .origin_houses import _PROVISIONS
 from .origin_peoples import KIN, _lesson, body
 from .personality import Temperament
+from .protection import ProtectiveArt
 from .realms import REALMS
 from .reed_harbour import DATE
 from .reserves import Reserve
@@ -159,20 +161,55 @@ def prepare(c, p, b):
         c.gifts.grant("origin/constitution", PLAYER, gift, reason="Latent opening constitution.")
     for i, gift in enumerate(b.get("gifts", [])):
         c.gifts.grant(f"origin/gift/{i}", PLAYER, Gift(**gift), reason="Keeper-established gift.")
+    public.update(_arts(c, PLAYER, "origin", b))
+    return public
+
+
+def _arts(c, person, prefix, b):
+    """Use the same provenance and measured combat terms for both sides."""
+    public = {}
     for i, record in enumerate(b.get("arts", [])):
-        object_fields(record, ("ability", "costs", "evidence", "combat", "release", "energy"), "arts")
-        key = f"origin/art/{i}"
+        object_fields(record, ("ability", "costs", "evidence", "combat", "release",
+                               "energy", "protection", "pierce", "disruptive"), "arts")
+        key = f"{prefix}/art/{i}"
         ability = Ability(**record["ability"])
         c.arts.define(key, ability, costs=record.get("costs"))
-        c.arts.learn(PLAYER, key, evidence=record["evidence"])
+        c.arts.learn(person, key, evidence=record["evidence"])
         if "combat" in record:
             c.methods.define(key, CombatMethod(**record["combat"]), evidence=record["evidence"])
         if "release" in record:
             c.expressions.bind(key, Release(**record["release"]), evidence=record["evidence"])
         if "energy" in record:
             c.energy.method(key, evidence=record["evidence"], **record["energy"])
+        if "disruptive" in record:
+            c.regeneration.disruptive(key, **record["disruptive"], evidence=record["evidence"])
         public[f"Known art {i + 1}"] = ability.name
     return public
+
+
+def standing_orders(c, blueprint):
+    """Wait until every potential dependent and item exists."""
+    people = [(PLAYER, "origin", blueprint)]
+    people.extend((f"contact/{i}", f"contact/{i}", contact)
+                  for i, contact in enumerate(blueprint.get("contacts", ())))
+    for _, prefix, entry in people:
+        for i, record in enumerate(entry.get("arts", ())):
+            if "protection" in record:
+                c.protection.define(f"{prefix}/art/{i}", ProtectiveArt(**record["protection"]),
+                                    evidence=record["evidence"])
+    for person, prefix, entry in people:
+        arts = []
+        for i, record in enumerate(entry.get("arts", ())):
+            if "protection" in record:
+                arts.append(f"{prefix}/art/{i}")
+            if "pierce" in record:
+                c.protection.pierce(f"{prefix}/art/{i}", **record["pierce"], evidence=record["evidence"])
+        policy = object_fields(entry.get("defence", {}),
+                               ("keep", "minimum", "conserve", "zones", "allies"), "defence")
+        if arts:
+            c.protection.attune(person, *arts, evidence="Standing order at entry", **policy)
+        elif policy:
+            raise ValueError("a defensive order requires a learned protective art")
 
 
 def belongings(c, p, b):
@@ -208,11 +245,14 @@ def belongings(c, p, b):
                                      "Local stores", PLAYER, "No claim", "Personal effects.", weight=1))
             names.append(f"{count} × {item}")
     for i, item in enumerate(b.get("items", [])):
-        object_fields(item, ("name", "condition", "source", "stone", "legacy"), "items")
+        object_fields(item, ("name", "condition", "source", "stone", "legacy", "gear"), "items")
         key = f"origin/item/{i}"
         stone = SpiritStone(**item["stone"]) if "stone" in item else None
         ware = Ware(item["name"], item.get("condition", "Sound"), site, PLAYER, PLAYER, stone)
         c.markets.register(key, ware, reason=item.get("source", "Personal property."))
+        if "gear" in item:
+            c.armaments.survey(key, GearProfile(**item["gear"]),
+                               evidence=item.get("source", "Observed personal equipment."))
         if "legacy" in item:
             c.legacies.preserve(key, Legacy(**item["legacy"]), place=site, ware=key)
         names.append(ware.name)
@@ -224,7 +264,8 @@ def contacts(c, p, b):
     result = {}
     for i, contact in enumerate(b.get("contacts", [])):
         object_fields(contact, ("name", "people", "age", "site", "role", "view", "history",
-                                "priorities", "rank", "secret", "career", "functions", "energy"), "contacts")
+                                "priorities", "rank", "secret", "career", "functions", "energy",
+                                "arts", "defence"), "contacts")
         key = f"contact/{i}"
         species = label(contact.get("people", "human"))
         if species not in KIN:
@@ -247,6 +288,7 @@ def contacts(c, p, b):
             c.reserves.set(key, "stamina", opening_stamina(rank, 12), reason="Rested on arrival.")
             c.energy.adopt(key, constitution=Constitution(**contact.get("energy", {})),
                            centre=KIN[species].centre, evidence=story.proof if story else history)
+        _arts(c, key, key, contact)
         c.personality.set(key, Temperament(contact.get("priorities", ("livelihood", "safety"))),
                           reason=history)
         c.relationships.follow(key)

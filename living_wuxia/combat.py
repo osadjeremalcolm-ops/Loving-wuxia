@@ -51,6 +51,7 @@ class Encounter:
     advanced: bool = True
     cultivated: bool = True
     enduring: bool = True
+    attrition: bool = True
 
     def recognition(self, watcher, actor, move):
         if move.concealed:
@@ -73,7 +74,7 @@ class Combat:
 
     def _log(self, *values):
         family = {"engage": "engagement", "cultivate": "cultivated_fight",
-                  "endure": "enduring_fight"}.get(values[0], "combat")
+                  "endure": "enduring_fight", "enter": "attrition"}.get(values[0], "combat")
         self._session._journal.append([family, *values])
 
     def get(self, key):
@@ -96,7 +97,8 @@ class Combat:
         return f
 
     def open(self, key, fighters, *, purpose, ground=None, sparring=False,
-             first_touch=False, bout="", authority="", _legacy=False, _prior=False, _cultivate=False):
+             first_touch=False, bout="", authority="", _legacy=False, _prior=False, _cultivate=False,
+             _endure=False):
         c, key, purpose = self._session, label(key), label(purpose)
         if key in self._fights:
             raise ValueError("use a fresh encounter key")
@@ -126,14 +128,15 @@ class Combat:
         self._fights[key] = Encounter(key, site, purpose, ground, positions, owners,
                                       sparring, first_touch, bout, authority, advanced=not _legacy,
                                       cultivated=not (_legacy or _prior),
-                                      enduring=not (_legacy or _prior or _cultivate))
+                                      enduring=not (_legacy or _prior or _cultivate),
+                                      attrition=not (_legacy or _prior or _cultivate or _endure))
         try:
             row = self._live(key)
         except (ValueError, KeyError):
             del self._fights[key]
             raise
         code = ("open" if _legacy else "engage" if _prior else
-                "cultivate" if _cultivate else "endure")
+                "cultivate" if _cultivate else "endure" if _endure else "enter")
         self._log(code, key, [asdict(p) for p in people], purpose, asdict(ground),
                   sparring, first_touch, bout, authority)
         return row
@@ -165,6 +168,8 @@ class Combat:
         f, reason = self.get(key), label(reason)
         if f.closed or any(h.exposed for h in f.history):
             raise ValueError("close only an active encounter after resolving exposure")
+        if f.attrition:
+            self._session.sustained.close(f)
         self._fights[f.key] = replace(f, closed=reason, revision=f.revision + 1)
         self._log("close", f.key, reason)
 
@@ -250,6 +255,7 @@ class Combat:
         read = self.recognition(f, target, actor, move)
         hurt = bool(c.endurance.active(target))
         visible = readable_move(c, f, npc, actor, move, separation(f.positions[actor].entrant, npc))
+        outlook = c.guidance.outlook(key, target)
         options = npc.options
         if f.advanced and not options:
             options = self.repertoire(key, target, responding=True)
@@ -285,6 +291,7 @@ class Combat:
                 score -= 10
             if visible and row.lead_us < 0 and tactic != "guard":
                 score -= 4
+            score += outlook.bias(tactic)
             reason = (f"{npc.goal} · {tactic} · observed pattern {read}/2 · "
                       f"{'hurt' if hurt else 'unhurt'} · {'conserving strength' if tired else 'ready'}")
             candidates.append((score, Decision(reply, reason)))
@@ -313,7 +320,7 @@ class Combat:
             moments.append((b, max(now, p.ready_at) + delay / 60_000_000))
         return tuple(sorted(moments, key=lambda pair: pair[1]))
 
-    def propose(self, key, actor, target, options=None):
+    def propose(self, key, actor, target, options=None, **circumstances):
         """Rank keeper-authored NPC approaches without consulting an opponent's secret defences."""
         c, f = self._session, self._live(key)
         if f.owners[actor] in c.background.protected():
@@ -322,8 +329,11 @@ class Combat:
         hurt = bool(c.endurance.active(actor))
         goals = npc.goal.casefold()
         candidates = []
+        outlook = c.guidance.outlook(key, actor, **circumstances)
         if options is None:
             options = self.repertoire(key, actor)
+            if outlook.consider_yield:
+                options = (*options, Move("Concede before the next breach.", tactic="surrender"))
         for move in options:
             try:
                 # Check feasibility against a passive target. Never commit that assumption.
@@ -348,6 +358,7 @@ class Combat:
                 score += 1 + npc.nerve
             if move.tactic == "surrender":
                 score -= 4
+            score += outlook.bias(move.tactic)
             candidates.append((score, move))
         if not candidates:
             raise ValueError("no available approach fits. Reconsider the objective")
@@ -451,6 +462,9 @@ class Combat:
             if f.enduring:
                 c.last_resort.consume(f, a, m)
                 c.last_resort.consume(f, d, r)
+            if f.attrition:
+                c.regeneration.exert(f.key, a, m)
+                c.regeneration.exert(f.key, d, r)
         impact = None
         if counter or completed and m.tactic in ("attack", "touch"):
             hit, victim, method = ((row.defence, row.attack, r) if counter
@@ -458,9 +472,13 @@ class Combat:
             impact = combat_harm.apply(c, event, victim.body, method, hit.force,
                                        victim.defence(method.kind), victim.equipment.protection,
                                        hit.equipment.penetration, abs(margin) - 5 if counter else margin,
-                                       f.sparring, fight=f, reinforced=victim.buffer)
+                                       f.sparring, fight=f, reinforced=victim.buffer,
+                                       actor=hit.body, incoming=dict(hit.method.costs).get("qi", 0),
+                                       committed={s.body: dict(s.costs) for s in (hit, victim)})
             if f.advanced:
                 c.integrity.impair(impact)
+                if f.attrition and impact.injury:
+                    c.regeneration.trauma(impact, method.art)
         p, q = f.positions[a], f.positions[d]
         seen = readable_move(c, f, q.entrant, a, m, row.distance_mm)
         if f.advanced and not conceding:
@@ -524,6 +542,8 @@ class Combat:
             closed = "First touch · " + f.owners[winner]
         elif sum(pos.status == "engaged" for pos in f.positions.values()) < 2 and not exposed:
             closed = "Concession" if concession else "Disengaged"
+        if closed and f.attrition:
+            c.sustained.close(f)
         c.rulings.settle(event, text)
         source = row.defence if counter else row.attack
         report = ExchangeReport(event, now, action, result.outcome, result.face, result.margin,
@@ -531,6 +551,8 @@ class Combat:
                                 penetration=source.equipment.penetration, counter=counter)
         self._fights[f.key] = replace(f, revision=f.revision+1, history=f.history+(report,), closed=closed)
         record = asdict(report)
+        if not f.attrition and impact:
+            del record["impact"]["interception"]
         if not f.enduring and impact:
             # The turn verifier compares the exact wire shape of historical results.
             del record["impact"]["reinforced"], record["impact"]["warded"]
@@ -561,9 +583,12 @@ class Combat:
                                         kind=m.kind, target=actor, contact=True, result=evidence,
                                         loads=(0, h.power + h.penetration) if f.enduring else None)
             effects += (combat_harm.apply(c, h.event + "/area", body, m, h.power, resistance,
-                                          shell.protection, h.penetration, margin, f.sparring, fight=f),)
+                                          shell.protection, h.penetration, margin, f.sparring, fight=f,
+                                          actor=actor),)
             if f.advanced:
                 c.integrity.impair(effects[-1])
+                if f.attrition and effects[-1].injury:
+                    c.regeneration.trauma(effects[-1], m.art)
         updated = replace(h, exposed=tuple(b for b in h.exposed if b != body), effects=effects)
         self._fights[key] = replace(f, revision=f.revision+1, history=(*f.history[:-1], updated))
         del c._journal[first:]
@@ -609,6 +634,10 @@ class Combat:
                     if f.enduring:
                         yield from c.last_resort.brief(b)
                         yield from c.defences.brief(f, b)
+                    if f.attrition:
+                        yield from c.protection.brief(f, b)
+                        yield from c.sustained.brief(f, b)
+                        yield from c.guidance.brief(f, b)
                     yield from c.armaments.brief(b)
                 except (ValueError, KeyError):
                     yield f"Review {b} before resuming."
@@ -630,11 +659,12 @@ class Combat:
 
     def _replay(self, event):
         match event:
-            case ["open" | "engage" | "cultivate" | "endure", key, people, purpose, ground, practice, touch, bout, authority]:
+            case ["open" | "engage" | "cultivate" | "endure" | "enter", key, people, purpose, ground, practice, touch, bout, authority]:
                 self.open(key, tuple(Fighter.read(p) for p in people), purpose=purpose,
                           ground=Ground(**ground), sparring=practice, first_touch=touch,
                           bout=bout, authority=authority, _legacy=event[0] == "open",
-                          _prior=event[0] == "engage", _cultivate=event[0] == "cultivate")
+                          _prior=event[0] == "engage", _cultivate=event[0] == "cultivate",
+                          _endure=event[0] == "endure")
             case ["sustain", key, encounter, duration, intensity, activity, elapsed, stops]:
                 result = self.sustain(key, encounter, Fraction(duration), activity=activity, intensity=intensity)
                 if str(result.elapsed) != elapsed or list(result.stops) != stops:

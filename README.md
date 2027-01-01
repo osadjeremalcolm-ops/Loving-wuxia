@@ -37,6 +37,10 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Survive the next hit
+
+[**Package XXXIV · Protective arts and attrition**](docs/protective-arts.md) includes a playable twenty-hit test. A cultivator can spend their last safe reserves without suffering a single wound. Set standing orders, [maintain a contested technique or spend extra on one strike](docs/sustained-arts.md), [press an injury or interrupt its repair](docs/trauma.md), and [assess whether a fighter would yield](docs/combat-guidance.md). The keeper can review strengths and gaps at all thirty realms without assigning mandatory techniques.
+
 ## Defend, recover and survive
 
 [**Package XXXIII · Combat across thirty realms**](docs/enduring-combat.md) follows a fight from a single decisive hit to a two-day contest. Choose protection, assess [timed regeneration and limb reconstruction](docs/combat-recovery.md), adjudicate [colliding domains and damage to the surrounding world](docs/battlefield-damage.md), or weigh [sacrificing years, damaging an inner world and escaping into a prepared second body](docs/last-resort.md). The GM establishes the fiction and the player's limits. The campaign keeps time and records every cost.

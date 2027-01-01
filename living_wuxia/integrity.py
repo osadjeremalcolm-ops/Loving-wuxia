@@ -13,6 +13,7 @@ from .geography import label
 from .reserves import _exact
 from .routes import minutes
 from .training import _distinct
+from .trauma import functions
 
 
 # Each score measures the condition of the named aspect, independently of rank.
@@ -349,7 +350,9 @@ class Integrity:
         self._requirements[body, incident] = function
         self._log(len(self._session._journal), "prescribe", body, incident, function, evidence)
 
-    def _suitable(self, patient, incident, art):
+    def _suitable(self, patient, incident, art, *, stabilising=False):
+        if not stabilising:
+            self._session.regeneration._counter(patient, incident, art)
         requirement = self._requirements.get((patient, incident))
         if requirement and requirement not in self._session.arts.ability(art).functions:
             raise ValueError(f"this injury requires {requirement}")
@@ -479,7 +482,7 @@ class Integrity:
         self._log(first, "finish", key, evidence)
         return self.assess(patient)
 
-    def _restore(self, patient, incident, repairs, evidence):
+    def _restore(self, patient, incident, repairs, evidence, *, functional=False):
         """A paid treatment or recovery pulse revises this one existing injury."""
         c = self._session
         prior = self.losses(patient, incident)
@@ -488,7 +491,7 @@ class Integrity:
         if remaining:
             old = c.endurance.history(patient, incident)[-1].injury
             cleared = prior.keys() - remaining.keys()
-            restored = set()
+            restored = set(functions(old.site)) if functional else set()
             if "physical" in cleared:
                 restored.update(("grip", "left grip", "right grip", "step", "balance"))
             if "meridians" in cleared:
@@ -501,6 +504,9 @@ class Integrity:
         old_uses = self.assess(patient).blocked if remaining else ()
         c.endurance.reassess(patient, incident, wound, evidence=evidence)
         self._losses[patient][incident] = remaining
+        c.regeneration._marks.pop((patient, incident), None)
+        if not remaining:
+            c.regeneration._stable.discard((patient, incident))
         if old_uses:
             self._record_relief(patient, old_uses)
 

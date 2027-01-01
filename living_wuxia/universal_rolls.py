@@ -39,7 +39,7 @@ TEXT = {"surname", "name", "address", "gender", "personality", "voice", "ambitio
         "arrival", "memory", "prior_name", "prior_history", "history", "method", "goal",
         "reputation", "circumstance", "site", "keeper", "people", "training", "development",
         "constitution", "birth", "founding", "school", "qi_centre", *TABLES}
-OBJECTS = {"energy", "career", "location", "family", "clan", "sect", "weights", "body", "scene", "debt", "economy", "estates"}
+OBJECTS = {"defence", "energy", "career", "location", "family", "clan", "sect", "weights", "body", "scene", "debt", "economy", "estates"}
 LISTS = {"functions", "items", "memories", "gifts", "arts", "contacts", "languages",
          "ancestry", "faiths", "skills", "citizenship", "inherited"}
 FIELDS = TEXT | NUMBERS | OBJECTS | LISTS
