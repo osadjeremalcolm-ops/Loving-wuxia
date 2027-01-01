@@ -3,6 +3,7 @@
 from dataclasses import asdict
 from secrets import token_hex
 
+from .civilisations import ACTIVITIES, RIDES
 from .geography import label
 from .harvest import _count
 from .origin_peoples import KIN
@@ -12,7 +13,7 @@ from .wayfarer_trade import market, market_view, offers
 from .wayfarer_wilds import seed_wilds, wild_view
 
 
-WAYS = ("high", "low", "back", "wild", "town", "cut", "survey", "gather", "rest", "buy", "import")
+WAYS = ("high", "low", "back", "wild", "town", "cut", "survey", "gather", "rest", "buy", "import") + RIDES + ACTIVITIES
 _GATES = {"ferry", "kiln", "clinic", "weir", "market"}
 _LEGS = {"back": "/back", "wild": "/out", "town": "/in", "cut": "/cut"}
 
@@ -153,7 +154,8 @@ class Exploration:
         a = c.atlas
         route = a.route(key)
         land = self.land(route.destination)
-        if not (land or self.land(route.origin)):
+        city = c.civilisations.at(route.destination)
+        if not (city or land or self.land(route.origin) or c.civilisations.at(route.origin)):
             return ""
         if (a.position(body) != route.destination or a.previous_position(body) != route.origin
                 or a.arrived(body) != c.now):
@@ -164,6 +166,8 @@ class Exploration:
         a.report(owner, key, "Travelled this way.")
         here = a.place(route.destination)
         c.tell(owner, "journey", here.name, f"Arrived from {a.place(route.origin).name}.")
+        if city and "sight" in c.people.body(body).senses:
+            return c.civilisations.observe(owner, route.destination)
         if not land or "sight" not in c.people.body(body).senses:
             return ""
         if route.destination == land.town:
@@ -186,6 +190,8 @@ class Exploration:
         c = self._session
         site = c.atlas.position(body)
         land = self.land(site)
+        if c.civilisations.at(site):
+            return c.civilisations.welcome(body)
         if not land or site != land.town:
             return (), None
         owner = c.people.owner(body)
@@ -220,6 +226,8 @@ class Exploration:
         if not c.people.mind(owner).can_sense(body) or "sight" not in c.people.body(body).senses:
             raise ValueError("use a GM travel plan with the senses available to this traveller")
         paths = {}
+        if c.civilisations.at(site):
+            return paths
         if land and site == land.wild:
             keys = ("town", "cut")
         elif land and site == land.town:
@@ -282,6 +290,7 @@ class Exploration:
             for offer in offers(c, land):
                 way = "buy" if offer.stall.endswith("/stall") else "import"
                 lines.append(f"{way}  ·  One {offer.name}, {offer.price} copper")
+        lines.extend(c.civilisations.guide(body))
         lines.append("rest  ·  Rest here for 30 min")
         for i, (_, name, quantity) in enumerate(self.pack(), 1):
             lines.append(f"Cargo {i}  ·  {name} × {quantity}")
@@ -290,7 +299,7 @@ class Exploration:
             lines.append("Visited  ·  " + " · ".join(seen))
         return "\n".join(lines)
 
-    def _step(self, body, way, seed, carry, limit):
+    def _step(self, body, way, seed, carry, limit, line, order):
         from .turns import Buy, Clause, Pace, Step, Travel
         from .wayfarer_work import Fieldwork
         c = self._session
@@ -299,6 +308,11 @@ class Exploration:
         known = self._known(body)
         if way not in ("high", "low") and seed is not None:
             raise ValueError("supply a seed only when setting out on an upper or lower road")
+        if (way != "local" and line is not None) or (way != "trial" and order != ""):
+            raise ValueError("use a district line only for local and an order only for trial")
+        if (way in RIDES or way in ACTIVITIES
+                or way in ("buy", "import") and c.civilisations.at(site)):
+            return c.civilisations.step(body, way, carry, limit, line, order)
         if way in known:
             key = self._road(body, way, seed) if way in ("high", "low") else known[way]
             action = Travel(key, carry=carry, limit=limit)
@@ -326,21 +340,22 @@ class Exploration:
             return Step(Clause("act", action.description), action)
         raise ValueError("choose an available path or activity at this location")
 
-    def go(self, way, *, seed=None, carry=(), limit=None):
+    def go(self, way, *, seed=None, carry=(), limit=None, line=None, order=""):
         """In-place play. Validate a new branch on a copy before adding any records."""
         c = self._session
         way, carry = label(way), tuple(carry)
-        if way in ("high", "low"):
-            site = c.atlas.position(c.scenes.body())
-            if (site, way) not in self._branches:
-                if seed is None:
-                    seed = self._seed or token_hex(16)
-                probe = type(c).loads(c.dumps())
-                probe.exploration._plan(way, seed=seed, carry=carry, limit=limit)
-        key = self._plan(way, seed=seed, carry=carry, limit=limit)
+        site = c.atlas.position(c.scenes.body())
+        new_road = way in ("high", "low") and (site, way) not in self._branches
+        if new_road and seed is None:
+            seed = self._seed or token_hex(16)
+        options = dict(seed=seed, carry=carry, limit=limit, line=line, order=order)
+        if new_road or (way in RIDES and (way, None) in c.civilisations._services(site)):
+            probe = type(c).loads(c.dumps())
+            probe.exploration._plan(way, **options)
+        key = self._plan(way, **options)
         return c.turns.play(key)
 
-    def _plan(self, way, *, seed=None, carry=(), limit=None):
+    def _plan(self, way, *, seed=None, carry=(), limit=None, line=None, order=""):
         c = self._session
         body = c.scenes.body()
         way = label(way)
@@ -351,7 +366,7 @@ class Exploration:
         if limit is not None:
             _count(limit)
         _home(c, body)
-        step = self._step(body, way, seed, carry, limit)
+        step = self._step(body, way, seed, carry, limit, line, order)
         key = f"path/{len(c._journal)}"
         c.turns.plan(key, body, step.clause.text, (step,), limits="Only this step.")
         return key

@@ -229,6 +229,7 @@ class Atlas:
         base = self._base.get(key, Conditions())
         closed, delay = base.closed, base.delay
         closed |= self._session.terrain._out_of_reach(key)
+        closed |= self._session.civilisations.closed(key)
         for effect in self._effects.values():
             if key in effect.routes:
                 closed |= effect.closed

@@ -16,6 +16,8 @@ from .campaign import CharacterDraft, new_campaign, new_draft
 from .origins import OriginDraft
 from .exploration import explore
 from .wayfarer_work import Fieldwork
+from .sovereign_work import CityTask
+from .sovereign_lands import Nation
 from .requests import Pending, Reply, Requests
 from .simulation import After, Simulation
 from .world_recap import WorldRecap
@@ -146,7 +148,7 @@ from .turns import Buy, Practice as TurnPractice, Say, Step, Travel, Turns
 from .turn_checks import Attempt as TurnAttempt, Exposure as TurnExposure
 
 __all__ = [
-    "CharacterDraft", "OriginDraft", "new_campaign", "new_draft", "explore", "Fieldwork",
+    "CharacterDraft", "OriginDraft", "new_campaign", "new_draft", "explore", "Fieldwork", "CityTask", "Nation",
     "Buy", "Say", "Step", "Travel", "TurnAttempt", "TurnExposure", "TurnPractice", "Turns",
     "After", "Simulation", "WorldRecap", "Pending", "Reply", "Requests",
     "EPOCH_SCALES", "GENERATION_LENGTHS", "INNER_YEARS", "EpochScale", "GenerationWindow",
