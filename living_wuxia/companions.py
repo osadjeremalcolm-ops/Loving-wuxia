@@ -265,9 +265,7 @@ class Companions:
         self._bells[bond] = replace(link, blocked=reason if blocked else "")
         self._log("interfere", bond, blocked, reason)
 
-    def ring(self, bond, sender) -> bool:
-        """False means no sensation. Failure does not reveal why to either partner."""
-        bond, sender = label(bond), label(sender)
+    def _audible(self, bond, sender):
         c = self._session
         link = self.bell(bond)
         if sender not in link.bodies:
@@ -282,6 +280,15 @@ class Companions:
                     return False
         except (KeyError, ValueError):
             return False
+        return True
+
+    def ring(self, bond, sender) -> bool:
+        """False means no sensation. Failure does not reveal why to either partner."""
+        bond, sender = label(bond), label(sender)
+        if not self._audible(bond, sender):
+            return False
+        c = self._session
+        link = self.bell(bond)
         c._receive(link.identities[1 - link.bodies.index(sender)], "bell", "A note", link.sensation)
         self._log("ring", bond, sender)
         return True

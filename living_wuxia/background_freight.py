@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, replace
 
+from .background_gathering import Forage
 from .background_journey import Traverse
 from .background_trade import _purse
 from .geography import _fields, label
@@ -10,7 +11,7 @@ from .harvest import _count
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Haul(Traverse):
-    """The stock may be the future receipt of a purchase. The crop already exists.
+    """The stock may come from a planned purchase or this traveller's own harvest.
 
     A journey starts with the gross load. The toll is payable at the landing.
     Loss is the keeper's finding for this particular leg. A surviving lot can
@@ -42,7 +43,19 @@ class Haul(Traverse):
 
     def validate(self, c, body, place):
         super(Haul, self).validate(c, body, place)
-        c.harvest.crop(self.crop)
+        try:
+            c.harvest.crop(self.crop)
+        except KeyError:
+            # Only a known gathering plan can promise a future crop. At departure
+            # _journey still demands the actual lot, holder, weight and history.
+            name, _, number = self.crop.removeprefix("activity/").rpartition("/")
+            if (self.stock != self.crop or not self.crop.startswith("activity/") or not name
+                    or not number.isascii() or not number.isdigit() or number.startswith("0")):
+                raise
+            plan = c.background.revisions(name)[-1].ambition
+            if ((plan.body, plan.place) != (body, place)
+                    or not any(isinstance(a, Forage) for a in plan.options)):
+                raise
         if self.payee == c.people.owner(body):
             raise ValueError("pay a separate account for freight")
 

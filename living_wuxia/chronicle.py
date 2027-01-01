@@ -92,11 +92,12 @@ from .surveys import Surveys
 from .traces import Traces
 from .training import Training
 from .wilds import Wilds
+from .ecology import EcologyClock
 from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 35)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 36)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -206,6 +207,7 @@ class Chronicle:
         self.beasts = Beasts(self)
         self.companions = Companions(self)
         self.wilds = Wilds(self)
+        self.ecology = EcologyClock(self)
         self.hunts = Hunts(self)
         self.traces = Traces(self)
         self.courts = Courts(self)
@@ -335,6 +337,10 @@ class Chronicle:
             "trading": (33, self.personality),
             "statecraft": (34, self.background),
             "politics": (34, self.personality),
+            "wild_weight": (35, self.wilds),
+            "ecology": (35, self.ecology),
+            "wildlife": (35, self.background),
+            "instinct": (35, self.personality),
         }
 
     @property
@@ -532,7 +538,7 @@ class Chronicle:
                             raise ValueError("event requires a later journal version")
                         owner._replay(details)
                         if (owner in (result.background, result.personality, result.bouts,
-                                      result.scenes, result.relationships)
+                                      result.scenes, result.relationships, result.wilds)
                                 and result._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:

@@ -922,6 +922,8 @@ def show_worlds(kind):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
+    examples.add_argument("--thunder-orchard", nargs="?", choices=("four", "five"), const="four",
+                          help="Let Lu pick four or five hush apricots before the morning bell")
     examples.add_argument("--ash-pass", nargs="?", choices=("early", "late"), const="early",
                           help="See how news of a treaty reaches the last ferry")
     examples.add_argument("--silk-tide", nargs="?", choices=("dry", "rain"), const="dry",
@@ -1092,7 +1094,11 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.ash_pass:
+    if args.thunder_orchard:
+        from .thunder_orchard import thunder_orchard
+        session = thunder_orchard(fifth=args.thunder_orchard == "five")
+        print(session.scenes.inspect())
+    elif args.ash_pass:
         from .ash_pass import ash_pass
         session = ash_pass(late=args.ash_pass == "late")
         print(session.scenes.inspect())
