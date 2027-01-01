@@ -9,7 +9,7 @@ A novice can learn a thunder palm, lose the meridian it uses and still remember 
 | Reading | Basis |
 | --- | --- |
 | Rank, force, guard and spirit | Current attainment. The three scores start at three times rank. An unrecorded attainment uses rank zero. |
-| Burst and response | Scale VI local burst speed in metres per second and exact response in microseconds. `reaction` rounds up to whole milliseconds. A mundane baseline uses 5 m/s and 220 ms. Ranks 17–20 use rank 16 as a provisional physical reference. The keeper establishes the law or connection for the encounter. |
+| Burst and response | Scale VI local burst speed in metres per second and exact response in microseconds. `reaction` rounds up to whole milliseconds. A mundane baseline uses 5 m/s and 220 ms. Ranks 17–30 use rank 16 as a provisional physical reference. The keeper establishes the law or connection for the encounter. |
 | Skill | Best demonstrated practice supported by the form, from 0 to 4. A missing sense, missing trait or injury blocking the practice removes that contribution. Applying a particular art also checks its own working conditions. |
 | Experience | One point after a completed bout with a move or a closed encounter with active participation. A second point follows after five. A linked bout counts once. Either participant can learn from a loss. |
 | Stamina | Current amount and capacity from the body's actual reserve. Unmeasured stamina remains unknown. Establish it before sustained fighting. |

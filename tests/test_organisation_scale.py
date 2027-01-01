@@ -35,7 +35,9 @@ class OrganisationScaleTests(unittest.TestCase):
         self.assertEqual(sect_bands(10**12, strongest=16), ("Immortal Sect",))
         self.assertEqual(sect_bands(10**12, strongest=17), ())
         self.assertIsNone(sect_scale("Transcendent Sect").members)
-        for rank in (-1, False, 1.5, 21, "7"):
+        for rank in range(21, 31):
+            self.assertEqual(sect_bands(20_000, strongest=rank), ())
+        for rank in (-1, False, 1.5, 31, "7"):
             with self.assertRaises(ValueError):
                 sect_bands(20_000, strongest=rank)
         with self.assertRaises(ValueError):

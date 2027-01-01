@@ -79,7 +79,7 @@ class Recipe:
         _range(self.accuracy, 1, 5)
         _range(self.difficulty, 1, 5)
         _range(self.grade, 1, len(POWER))
-        _range(self.rank, 0, 20)
+        _range(self.rank, 0, 30)
 
     @property
     def bench(self):

@@ -40,8 +40,8 @@ class TempoTests(unittest.TestCase):
             fn(*args, **kwargs)
         self.assertEqual(c.dumps(), original)
 
-    def test_all_twenty_realms_and_no_universal_calendar_above_weeks(self):
-        self.assertEqual(tuple(t.rank for t in TEMPOS), tuple(range(1, 21)))
+    def test_all_thirty_realms_and_no_universal_calendar_above_weeks(self):
+        self.assertEqual(tuple(t.rank for t in TEMPOS), tuple(range(1, 31)))
         for r in REALMS:
             t = tempo(r.name)
             self.assertIs(t, tempo(r.rank))
@@ -55,7 +55,7 @@ class TempoTests(unittest.TestCase):
         self.assertEqual(tempo(20).prolonged, "Potentially beyond ordinary time")
         with self.assertRaises(FrozenInstanceError):
             tempo(3).rank = 4
-        for bad in (0, True, 21, "Unknown"):
+        for bad in (0, True, 31, "Unknown"):
             with self.assertRaises(ValueError):
                 tempo(bad)
 

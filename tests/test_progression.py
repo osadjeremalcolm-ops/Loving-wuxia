@@ -50,10 +50,10 @@ class ProgressionTests(unittest.TestCase):
         self.assertEqual(resumed.progression.history("Lei"), self.p.history("Lei"))
         return resumed
 
-    def test_twenty_crossings_in_order_without_a_twenty_first_or_automatic_clock(self):
+    def test_thirty_crossings_in_order_without_a_thirty_first_or_automatic_clock(self):
         p = self.p
         self.rejects(p.establish, "Yu", False, basis="No lasting refinement")
-        self.rejects(p.establish, "Yu", 21, basis="An impressive title")
+        self.rejects(p.establish, "Yu", 31, basis="An impressive title")
         self.rejects(p.establish, "Lei", 20, basis="Already established")
         first = p.establish("Yu", 0, basis="An apprentice")
         self.assertIsNone(first.current)
@@ -74,7 +74,7 @@ class ProgressionTests(unittest.TestCase):
         self.assertEqual(self.c.now, 0)
         self.rejects(p.offer, "beyond", "Yu", "One more")
         saved = self.reload().progression
-        self.assertEqual([s.rank for s in saved.history("Yu")], list(range(21)))
+        self.assertEqual([s.rank for s in saved.history("Yu")], list(range(31)))
         self.assertEqual(saved.get("Lei"), self.start)
 
     def test_directed_terms_and_risks_require_every_current_answer(self):

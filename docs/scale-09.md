@@ -162,7 +162,7 @@ Run `python3 -m living_wuxia --history` with one of the following arguments for 
 | --- | --- |
 | `ages`, `calendar`, `eras`, `timeline` | Age of existence, world lifetimes, units, 24 eras and dated anchors |
 | `golden` | Cumulative cultivation thresholds in the Great Golden Age and the present |
-| `lifespans`, `realms`, `0` through `20` | Species, realm comparisons, time pursuing each realm and illustrative attainment ages |
+| `lifespans`, `realms`, `0` through `30` | Species, realm comparisons, time pursuing each realm and [illustrative attainment ages](cultivation-history.md) |
 | `witnesses`, `society` | Possible witnesses and social perceptions of age |
 | `schools`, `families`, `states` | Institutional lifetimes |
 | `conditions`, `generations` | Duration and intensity of a generation, and intervals between golden generations |

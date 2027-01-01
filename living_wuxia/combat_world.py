@@ -308,8 +308,12 @@ class Battlefields:
             else:
                 self._domain(d, body, site)
                 value = 2
-            roles[d["role"]] += value
             distance = d["reach"]
+            if kind == "domain" and (field := c.expressions.field(d["working"])):
+                count, distance = field
+                value = min(3, count)
+                notes.append(f"{count} anchors · radius {distance} m")
+            roles[d["role"]] += value
             charges.update(d["costs"])
             notes.append(why)
         if mount:

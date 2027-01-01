@@ -52,7 +52,7 @@ class CultivationTests(unittest.TestCase):
         self.assertEqual(self.c.dumps(), raw)
         return self.c
 
-    def test_twenty_distinct_thresholds_in_a_single_long_life(self):
+    def test_thirty_distinct_thresholds_in_a_single_long_life(self):
         c = self.c
         c.progression.establish("mei", 0, basis="An unrefined life")
         c.personality.set("mei", Temperament(("advance", "work")), reason="Search for the summit.")
@@ -77,9 +77,9 @@ class CultivationTests(unittest.TestCase):
         year = 365 * 24 * 60
         c.personality.pursue("path", "mei", "gate", tuple(goals), first=year, period=year,
                               reason="Return each year to the unanswered question.")
-        c.intervals.begin("watch", "pc", year * 41, activity="Retreat", limits="At the gate",
+        c.intervals.begin("watch", "pc", year * 61, activity="Retreat", limits="At the gate",
                           interrupt_for="An unforeseen change")
-        for rank in range(1, 21):
+        for rank in range(1, 31):
             c.background.run(limit=2)
             self.assertEqual(c.progression.get("mei").rank, rank)
             outlook = c.cultivation.outlook(str(rank))
@@ -87,15 +87,15 @@ class CultivationTests(unittest.TestCase):
             self.assertEqual(outlook.scale.rank, rank)
             self.assertEqual(outlook.spent, 30)
             self.assertEqual(outlook.attempts[0].evidence.retained, outlook.target.achievement)
-            if rank in (4, 12):
+            if rank in (4, 12, 20, 21, 29):
                 c = self.replay()
         self.assertIsNone(c.progression.get("mei").next_realm)
         self.assertIsNone(c.intervals.next_at("path"))
         self.assertEqual(c.background.run().reason, "endpoint")
-        self.assertEqual(len(c.progression.get("mei").functions), 20)
+        self.assertEqual(len(c.progression.get("mei").functions), 30)
         self.assertFalse(self.replay().known("pc"))
         with self.assertRaises(ValueError):
-            c.training.begin("extra", "mei", "Further refinement", target=21)
+            c.training.begin("extra", "mei", "Further refinement", target=31)
 
     def test_population_transfer_occurs_once_on_success(self):
         c = self.c = reed_sky(cosmology=True)

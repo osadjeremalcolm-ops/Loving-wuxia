@@ -117,6 +117,28 @@ class PowerTests(unittest.TestCase):
         self.c.people.change_form("moon", Body("Stone"), reason="Winter")
         self.reject(self.p.check, "wave", 1)
 
+    def test_origin_ancestor_uses_a_measured_reach_and_loses_it_after_regression(self):
+        c = self.c
+        c.people.add_person("sun", Person("Sun"), Body("Clay"), place="quay")
+        c.progression.establish("sun", "Origin Ancestor", basis="Two self-sustaining skies",
+                                functions=("shelter",))
+        c.reserves.set("sun", "qi", Reserve(5, 5, 3), reason="A fading connection")
+        distance = 10**18
+        self.assertIsNone(benchmark(30, "prepared"))
+        self.reject(self.p.calibrate, "veil", "sun", "prepared", basis="A title")
+        self.p.calibrate("veil", "sun", "prepared", value=distance, function="shelter",
+                         basis="Last surveyed limit of the canopy", costs={"qi": 2})
+        self.reject(self.p.exert, "far", "veil", distance, radius_m=1, result="Overreach")
+        self.p.exert("near", "veil", distance - 1, radius_m=1, result="Covered the threshold")
+        c.progression.change("sun", "regression", surviving=29, functions=("shelter",),
+                             basis="Only the seed survived", reason="Severed the second sky")
+        self.reject(self.p.exert, "again", "veil", 1, result="Stale comparison")
+        saved = self.replay()
+        self.assertEqual(saved.reserves.get("sun", "qi").amount, 3)
+        self.assertEqual(saved.progression.get("sun").highest, 30)
+        self.assertEqual(saved.progression.get("sun").next_realm.name, "Origin Ancestor")
+        self.assertEqual(saved.power.exertion("near").demand, distance - 1)
+
     def test_replay_recomputes_both_timing_and_format(self):
         c = reed_race()
         read_the_heel(c)
@@ -136,6 +158,11 @@ class PowerTests(unittest.TestCase):
                 for r in REALMS:
                     self.assertIn(f"{r.rank} · {r.name}", result)
             self.assertIn("25,000 µs", cli("--power", "3"))
+            self.assertIn("Heaven Thread", cli("--realm", "20"))
+            self.assertIn("Origin Ancestor", cli("--realm", "30"))
+            self.assertIn("Samsara Weaver", cli("--rules", "R31.27"))
+            self.assertIn("Unformed Expanse", cli("--worlds", "29"))
+            self.assertIn("The thread", cli("--power", "21"))
         with TemporaryDirectory() as temp:
             path = str(Path(temp) / "race.json")
             with redirect_stderr(StringIO()), self.assertRaises(SystemExit):

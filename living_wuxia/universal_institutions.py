@@ -10,16 +10,18 @@ from random import Random
 
 from . import ruined_grounds
 from .birth_clans import CLAN, INNER, OUTER, _LINES
+from .cultivation_history import (establish_npc, opening_history, opening_qi, opening_rank,
+                                  opening_stamina)
 from .geography import label
 from .identity import Community, Person, Practice
 from .institutions import Institution
 from .legacies import Legacy
+from .lifetime_scale import life_scale
 from .martial import Art
 from .organisations import MemberGroup
 from .origin_peoples import KIN, body
 from .personality import Temperament
 from .realms import REALMS
-from .reserves import Reserve
 from .standards import _count
 from .training import _distinct
 
@@ -69,7 +71,8 @@ def _branch(rng, spec, kind, p, *, survey):
     count = _count(spec.get("members", rng.randint(18, 240 if clan else 120)))
     if count < 2:
         raise ValueError("include both the instructor and player on the register")
-    rank = _count(spec.get("rank", 0 if mundane else rng.choice((1, 2, 2, 3))))
+    age = _count(spec.get("teacher_age", KIN[p["people"]].teacher))
+    rank = _count(opening_rank(spec, age, 0 if mundane else rng.choice((1, 2, 2, 3))))
     if (rank > len(REALMS) or (mundane and rank) or
             (kind == "cultivation" and not rank)):
         raise ValueError("the instructor's rank must fit the kind of tradition")
@@ -128,6 +131,10 @@ def resolve(seed, clan, sect, p, *, survey=True):
             record = _founder(rng, spec)
         else:
             record = _branch(rng, spec, kind, p, survey=survey)
+            for key in ("teacher_age", "career"):
+                if key in spec:
+                    record[key] = spec[key]
+            opening_history(record, _teacher_age(record, KIN[p["people"]]), record["rank"])
             if field == "clan" and "relatives" in spec:
                 if not isinstance(spec["relatives"], list):
                     raise ValueError("supply household roles for the clan roll")
@@ -140,6 +147,14 @@ def resolve(seed, clan, sect, p, *, survey=True):
     return result
 
 
+def _teacher_age(branch, kin):
+    if "teacher_age" in branch:
+        return branch["teacher_age"]
+    rank = branch["rank"]
+    age = kin.teacher + rank * 2
+    return max(age, life_scale(rank).attainment.practitioner) if rank else age
+
+
 def _instructor(c, key, branch, p, art):
     who = key + "/teacher"
     species = p["people"]
@@ -150,7 +165,8 @@ def _instructor(c, key, branch, p, art):
                     occupations=("branch instructor",), familiar_skills=(art.name,))
     c.people.add_person(who, person, body(dict(people=species, appearance=kin.appearances[-1])),
                         place="home", reason=reason)
-    c.longevity.register(who, kin.teacher + branch["rank"] * 2, reason=reason)
+    age = _teacher_age(branch, kin)
+    c.longevity.register(who, age, reason=reason)
     c.souls.trace(who, who, basis=reason)
     c.relationships.follow(who)
     c.tell(who, key + "/branch", branch["name"], branch["history"])
@@ -160,10 +176,10 @@ def _instructor(c, key, branch, p, art):
     c.personality.set(who, Temperament(values), reason=reason)
     c.people.set_practice(who, art.name, Practice(True, teaching=True, available=True),
                           reason=reason)
-    c.progression.establish(who, branch["rank"], functions=(art.name,), basis=reason)
-    c.reserves.set(who, "stamina", Reserve(16, 16, 2), reason="Rested before the first lesson.")
+    establish_npc(c, who, branch, age, branch["rank"], reason, (art.name,))
+    c.reserves.set(who, "stamina", opening_stamina(branch["rank"], 16), reason="Rested before the first lesson.")
     if branch["rank"] >= 3:
-        c.reserves.set(who, "qi", Reserve(2, 3, 1, centre=kin.centre),
+        c.reserves.set(who, "qi", opening_qi(branch["rank"], kin.centre),
                        reason="A current retained after the morning exercise.")
     return who
 

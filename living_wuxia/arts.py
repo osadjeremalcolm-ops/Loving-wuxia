@@ -216,6 +216,8 @@ class Arts:
                 form_art = c.martial.teaching(a.technique).art
                 uses.extend((a.technique, *form_art.traits, *form_art.senses))
             blocked = {u for injury in c.endurance.active(body).values() for u in injury.blocked}
+            if c.integrity.tracked(body):
+                blocked.update(c.integrity.effects(body).blocked)
             missing.extend(name for name in uses if name in blocked)
         context = _labels(conditions)
         for required, present in ((a.requires, context), (a.traits, form.traits),
@@ -265,6 +267,7 @@ class Arts:
                conditions=(), costs=None, duration=None, consequence=None) -> Working:
         """Record one resolved attempt at this site. Zero duration leaves only the deed."""
         use, key, body, target, result = map(label, (use, key, body, target, result))
+        self._session.expressions.require_context(body, key)
         if use in self._works:
             raise ValueError("duplicate use")
         if duration is not None:

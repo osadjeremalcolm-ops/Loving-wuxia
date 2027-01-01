@@ -27,7 +27,7 @@ class InnerScaleTests(unittest.TestCase):
                 self.assertIsNone(row.ordinary_rate)
                 self.assertIsNone(row.exceptional_rate)
                 self.assertIsNone(row.residents)
-        for invalid in (0, True, 7.0, "7", "Seed", 21):
+        for invalid in (0, True, 7.0, "7", "Seed", 31):
             with self.assertRaises(ValueError):
                 inner_scale(invalid)
         with self.assertRaises(FrozenInstanceError):
@@ -90,5 +90,9 @@ class InnerScaleTests(unittest.TestCase):
         self.assertEqual(result.inhabited, (F(100, 3), F(400, 9)))
         self.assertEqual(result.residents,
                          (F(400, 9) * 5 * 10**12, F(100, 3) * 40 * 10**12))
-        top = c.standards.count("willowwake", [3] * 20, source="Three at the highest rank")
-        self.assertEqual(estimate_inner_worlds(top).residents, (40 * 10**12,) * 2)
+        # Historical twenty-rank and extended rolls share the single 16+ projection.
+        for highest in (20, 30):
+            top = c.standards.count("willowwake", [3] * highest,
+                                    source=f"Three residents at rank {highest}")
+            self.assertEqual(top.at(highest), Count(3))
+            self.assertEqual(estimate_inner_worlds(top).residents, (40 * 10**12,) * 2)

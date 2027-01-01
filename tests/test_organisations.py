@@ -76,7 +76,7 @@ class OrganisationTests(unittest.TestCase):
         self.assertEqual(self.replay().organisations.report("reed").direct, 100)
 
     def test_invalid_or_duplicate_census_cannot_replace_the_roll(self):
-        for changes in (dict(rank=True), dict(rank=21), dict(rank=-1), dict(people=0),
+        for changes in (dict(rank=True), dict(rank=31), dict(rank=-1), dict(people=0),
                         dict(people=1.5), dict(role="  "), dict(station="")):
             with self.subTest(changes=changes), self.assertRaises((TypeError, ValueError)):
                 replace(PUPIL, **changes)
@@ -224,7 +224,7 @@ class OrganisationTests(unittest.TestCase):
         data["format"] = "lw-24"
         with self.assertRaises(ValueError):
             Chronicle.loads(json.dumps(data))
-        for alteration in ({"people": 2}, {"people": False}, {"rank": 21},
+        for alteration in ({"people": 2}, {"people": False}, {"rank": 31},
                            {"station": "unmapped"}, {"role": "teacher"}):
             data = json.loads(raw)
             data["events"][-1][4][0].update(alteration)

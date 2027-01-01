@@ -1040,7 +1040,8 @@ def main() -> None:
                           nargs="?", const="lamps", help="visit the lamp yard or inspect realm and talent tables")
     examples.add_argument("--power", choices=("reed", "scale", "reach", "endurance", "authority",
                                             *(str(item.rank) for item in REALMS)),
-                          nargs="?", const="reed", help="play the red reed spar or inspect a realm from 1 to 20")
+                          nargs="?", const="reed",
+                          help=f"play the red reed spar or inspect a realm from 1 to {len(REALMS)}")
     examples.add_argument("--history", choices=("seal", *HISTORY_VIEWS),
                           nargs="?", const="seal",
                           help="play The square seal or inspect history, lifespans and eras")
@@ -1090,7 +1091,7 @@ def main() -> None:
     examples.add_argument("--balance", choices=_BALANCE, nargs="?", const="willow",
                           help="open a Phase XVII scene (defaults to the north flag yard)")
     examples.add_argument("--rules", nargs="+", metavar="REF",
-                          help="print all, index, core, a chapter, a scale (S1 to S9) or sections")
+                          help="print all, index, core, a chapter, scale, R31 or selected sections")
     examples.add_argument("--odds", type=int, metavar="THRESHOLD",
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
@@ -1162,7 +1163,7 @@ def main() -> None:
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
     views.add_argument("--record", choices=("narrow", "classic"), help="inspect a character panel")
     examples.add_argument("--realm", type=int, choices=range(1, len(REALMS) + 1), metavar="RANK",
-                          help="look up the common realm at a rank from 1 to 20")
+                          help=f"look up the common realm at a rank from 1 to {len(REALMS)}")
     parser.add_argument("--save", type=Path,
                         help="save a new private journal, use .json.gz for compression, never overwrite")
     args = parser.parse_args()

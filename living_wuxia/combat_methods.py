@@ -92,7 +92,7 @@ class CombatMethod:
             _integer(n)
         for n in (self.force, self.guard):
             _integer(n, -6, 6)
-        _integer(self.minimum_rank, 0, 20)
+        _integer(self.minimum_rank, 0, 30)
         if self.kind != "" and self.kind not in KINDS:
             raise ValueError("name the effect's damage type")
         if self.load != 1 and not self.channels:
@@ -203,6 +203,8 @@ class CombatMethods:
         reaction = Fraction(scale.reaction_us) if scale else Fraction(220_000)
         injuries = c.endurance.active(body)
         blocked = {name for wound in injuries.values() for name in wound.blocked}
+        if c.integrity.tracked(body):
+            blocked.update(c.integrity.assess(body).blocked)
         skill, experience = self._training(who, body, blocked)
         base = {}
         if body in self._ratings:
@@ -257,8 +259,15 @@ class CombatMethods:
         except KeyError:
             stamina = capacity = None
             notes.append("Stamina unmeasured. Establish a reserve before sustained expenditure.")
-        return CombatProfile(rank, *scores, speed, reaction, skill, experience, stamina, capacity,
-                             tuple((k, max(-6, min(6, n))) for k, n in adjustments.items()), tuple(notes))
+        if c.integrity.tracked(body):
+            loss = c.integrity.effects(body)
+            scores = [max(0, n + change) for n, change in zip(scores, (loss.force, loss.guard, loss.spirit))]
+            speed *= loss.speed
+            reaction *= loss.reaction
+        resistances = tuple((k, max(-6, min(6, n))) for k, n in adjustments.items())
+        profile = CombatProfile(rank, *scores, speed, reaction, skill, experience, stamina,
+                                capacity, resistances, tuple(notes))
+        return c.expressions.profile(body, profile)
 
     def brief(self, body):
         p = self.profile(body)
@@ -337,6 +346,11 @@ class CombatMethods:
         if any("against/" + name in conditions for name in method.counters):
             technique = min(2, technique + 1)
             notes.append("The recorded counter applies.")
+        if ability and ability.laws:
+            backing = c.heavens.reinforcement(c.atlas.position(body), ability.laws)
+            if backing:
+                technique = min(2, technique + backing)
+                notes.append(f"Heaven Axis · {backing} supporting anchors")
         if method.channels:
             try:
                 uses = set(method.channels)
@@ -369,6 +383,7 @@ class CombatMethods:
             return view
         art = label(art)
         method = self.get(art)
+        c.expressions.require_context(body, art)
         first = len(c._journal)
         if method.channels:
             c.channels.use(body, (Current(method.channels, method.load),), reason=result,

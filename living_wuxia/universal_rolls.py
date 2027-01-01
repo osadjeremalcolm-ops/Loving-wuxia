@@ -5,11 +5,13 @@ from random import Random
 
 from .campaign import PLAYER, _COMMON, _equal
 from .cohorts import CONSTITUTIONS
+from .cultivation_history import opening_rank, player_history
 from .geography import label
 from .harvest import _count
 from .origin_houses import COINS
 from .origin_peoples import KIN, training_weights
 from .origin_rolls import _EDUCATION
+from .realms import REALMS
 from .starting_arts import TABLES
 
 # These weights describe opportunities in a fictional opening population. They
@@ -37,7 +39,7 @@ TEXT = {"surname", "name", "address", "gender", "personality", "voice", "ambitio
         "arrival", "memory", "prior_name", "prior_history", "history", "method", "goal",
         "reputation", "circumstance", "site", "keeper", "people", "training", "development",
         "constitution", "birth", "founding", "school", "qi_centre", *TABLES}
-OBJECTS = {"location", "family", "clan", "sect", "weights", "body", "scene", "debt", "economy", "estates"}
+OBJECTS = {"career", "location", "family", "clan", "sect", "weights", "body", "scene", "debt", "economy", "estates"}
 LISTS = {"functions", "items", "memories", "gifts", "arts", "contacts", "languages",
          "ancestry", "faiths", "skills", "citizenship", "inherited"}
 FIELDS = TEXT | NUMBERS | OBJECTS | LISTS
@@ -64,7 +66,7 @@ def bind(choices, key, value):
             raise ValueError(f"invalid or repeated choice {key}.{part}")
         if part in {"members", "rank", "order", "treasury", "siblings", "walk", "haul",
                     "population", "area_km2", "pace", "total", "principal", "due",
-                    "parents", "years_ago", "festival_day"}:
+                    "parents", "years_ago", "festival_day", "teacher_age", "attained", "years"}:
             if isinstance(value, str) and value.isdecimal():
                 value = int(value)
         if part == "grandparent" and value in ("true", "false"):
@@ -164,8 +166,8 @@ def settle(c, seed, b, tickets, *, survey=True):
         raise ValueError("choose native, transmigrated or reincarnated")
     if arrival == "native" and {"memories", "prior_name", "prior_rank", "prior_history"} & b.keys():
         raise ValueError("choose a prior life for these memories")
-    if b.get("prior_rank", 0) > 20:
-        raise ValueError("prior rank must belong to the twenty realms")
+    if b.get("prior_rank", 0) > len(REALMS):
+        raise ValueError("prior rank must belong to the cultivation ladder")
     if "body" in b and "people" not in b:
         b["people"] = "human"
     typical = {"aquatic": "eel", "sky": "crane", "underground": "ember"}.get(p["habitat"])
@@ -178,6 +180,10 @@ def settle(c, seed, b, tickets, *, survey=True):
             return True
         return b["training"] in dict(_instruction(key, b["age"]))
 
+    # Preserve the usual conditional draw. An unusual request may have no entries
+    # at all in those tables, so it needs a fallback population.
+    if "training" in b and not any(eligible(k, kin) for k, kin in KIN.items()):
+        b.setdefault("people", "human")
     kinds = tuple((k, 60 if k == typical else 40 if k == "human" else 3)
                   for k, kin in KIN.items() if eligible(k, kin))
     people = roll("people", kinds, depends=("habitat",))
@@ -221,19 +227,19 @@ def settle(c, seed, b, tickets, *, survey=True):
     for key in ("ambition", "keeper", "prior_name", "prior_rank", "prior_history"):
         if key in b:
             fix(key, b[key])
-    if "rank" in b:
-        rank = b["rank"]
-        if rank > 20 or ("training" in b and _STAGE.get(b["training"]) != rank):
+    rank = opening_rank(b, age, None) if "training" not in b else b.get("rank")
+    if rank is not None:
+        if rank > len(REALMS) or ("training" in b and _STAGE.get(b["training"]) != rank):
             raise ValueError("give a supported rank consistent with any training label")
-        if rank > 3 and not (b.get("functions") and b.get("history")):
-            raise ValueError("advanced starts require history and lasting functions")
         fix("training", b.get("training", ("untrained", "practitioner", "meridians", "adept")[rank]
                               if rank <= 3 else "established"))
     else:
         bins = _instruction(people, age)
         if b.get("clan", {}).get("kind") == "cultivation":
             bins = tuple((k, n if k == "untrained" else n * 5) for k, n in bins)
-        rank = _STAGE[roll("training", bins, depends=("age", "people"))]
+        rank = _STAGE[roll("training", bins, free=b.get("training") in _STAGE,
+                           depends=("age", "people"))]
+    player_history(b, age, rank)  # Validate the whole premise before accepting the draw.
     fix("rank", rank)
     for key, bins in TABLES.items():
         roll(key, bins)

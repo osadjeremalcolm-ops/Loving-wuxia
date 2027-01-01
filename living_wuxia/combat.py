@@ -7,7 +7,7 @@ from secrets import randbelow
 
 from . import combat_harm
 from .combat_moves import MS, ExchangeAction, Fighter, Ground, Move, Position, response
-from .combat_resolution import evaluate, separation
+from .combat_resolution import evaluate, readable_move, separation
 from .geography import label
 
 
@@ -48,6 +48,7 @@ class Encounter:
     revision: int = 0
     history: tuple[ExchangeReport, ...] = ()
     closed: str = ""
+    advanced: bool = True
 
     def recognition(self, watcher, actor, move):
         if move.concealed:
@@ -68,7 +69,8 @@ class Combat:
         self._fights = {}
 
     def _log(self, *values):
-        self._session._journal.append(["combat", *values])
+        family = "engagement" if values[0] == "engage" else "combat"
+        self._session._journal.append([family, *values])
 
     def get(self, key):
         f = self._fights[label(key)]
@@ -90,7 +92,7 @@ class Combat:
         return f
 
     def open(self, key, fighters, *, purpose, ground=None, sparring=False,
-             first_touch=False, bout="", authority=""):
+             first_touch=False, bout="", authority="", _legacy=False):
         c, key, purpose = self._session, label(key), label(purpose)
         if key in self._fights:
             raise ValueError("use a fresh encounter key")
@@ -118,13 +120,13 @@ class Combat:
         bout = label(bout) if bout != "" else ""
         authority = label(authority) if authority != "" else ""
         self._fights[key] = Encounter(key, site, purpose, ground, positions, owners,
-                                      sparring, first_touch, bout, authority)
+                                      sparring, first_touch, bout, authority, advanced=not _legacy)
         try:
             row = self._live(key)
         except (ValueError, KeyError):
             del self._fights[key]
             raise
-        self._log("open", key, [asdict(p) for p in people], purpose, asdict(ground),
+        self._log("open" if _legacy else "engage", key, [asdict(p) for p in people], purpose, asdict(ground),
                   sparring, first_touch, bout, authority)
         return row
 
@@ -169,8 +171,7 @@ class Combat:
     def recognition(self, f, watcher, actor, move):
         """Memory follows the two actual people. Only a seen signal carries across fights."""
         p, q = f.positions[actor].entrant, f.positions[watcher].entrant
-        if (move.concealed or not q.alert or q.facing not in ("", actor)
-                or separation(p, q) > f.ground.visibility_mm):
+        if not readable_move(self._session, f, q, actor, move, separation(p, q)):
             return 0
         known = f.recognition(watcher, actor, move)
         if not move.signal or known == 2:
@@ -185,6 +186,25 @@ class Combat:
                         if known == 2:
                             return known
         return known
+
+    def repertoire(self, key, body, *, responding=False):
+        """Draft straightforward uses of personal arts. Complex intent stays with the keeper."""
+        c, f = self._session, self._live(key)
+        candidates = []
+        for art in c.arts.repertoire(f.owners[body]):
+            if art not in c.methods._methods:
+                continue
+            ability, method = c.arts.ability(art), c.methods.get(art)
+            for action in method.actions or (ability.action,):
+                if responding and action in ("guard", "counter", "parry", "evade"):
+                    tactic = action
+                elif not responding and action in ("strike", "attack", "punch", "kick"):
+                    tactic = "attack"
+                else:
+                    continue
+                candidates.append(Move(ability.name, tactic=tactic, action=action, art=art,
+                                       kind=method.kind or "blunt"))
+        return tuple(candidates)
 
     def decide(self, key, actor, target, move, **timing):
         """Compare the NPC's own options. Never choose a protected person's response."""
@@ -203,9 +223,11 @@ class Combat:
         protect = any(v in goals for v in ("protect", "defend", "hold", "guard"))
         read = self.recognition(f, target, actor, move)
         hurt = bool(c.endurance.active(target))
-        visible = (not move.concealed and npc.alert and npc.facing in ("", actor)
-                   and separation(f.positions[actor].entrant, npc) <= f.ground.visibility_mm)
-        choices = (*npc.options, response("guard"), response("evade"), response("counter"),
+        visible = readable_move(c, f, npc, actor, move, separation(f.positions[actor].entrant, npc))
+        options = npc.options
+        if f.advanced and not options:
+            options = self.repertoire(key, target, responding=True)
+        choices = (*options, response("guard"), response("evade"), response("counter"),
                    response("hold"))
         candidates = []
         for reply in choices:
@@ -218,6 +240,9 @@ class Combat:
             cost = bool(side.costs) * (2 if hurt or tired else 1)
             tactic = reply.tactic
             score = side.method.technique + side.equipment.equipment - cost
+            score += c.expressions.priority(side)
+            if f.advanced and visible and reply.art:
+                score += min(3, max(0, side.method.guard) + max(0, side.method.technique))
             if tactic == "guard":
                 score += 2 + 2 * protect
             if tactic in ("evade", "retreat"):
@@ -262,7 +287,7 @@ class Combat:
             moments.append((b, max(now, p.ready_at) + delay / 60_000_000))
         return tuple(sorted(moments, key=lambda pair: pair[1]))
 
-    def propose(self, key, actor, target, options):
+    def propose(self, key, actor, target, options=None):
         """Rank keeper-authored NPC approaches without consulting an opponent's secret defences."""
         c, f = self._session, self._live(key)
         if f.owners[actor] in c.background.protected():
@@ -271,6 +296,8 @@ class Combat:
         hurt = bool(c.endurance.active(actor))
         goals = npc.goal.casefold()
         candidates = []
+        if options is None:
+            options = self.repertoire(key, actor)
         for move in options:
             try:
                 # Check feasibility against a passive target. Never commit that assumption.
@@ -281,6 +308,9 @@ class Combat:
             spent = bool(side.profile.capacity and side.profile.stamina * 4 < side.profile.capacity)
             danger = int(spent) + int(hurt)
             score = side.equipment.equipment + side.method.technique - bool(side.costs) * (1 + danger)
+            score += c.expressions.priority(side)
+            if f.advanced and row.exposed and any(k in goals for k in ("protect", "save", "guard")):
+                score -= 3
             score -= sum(1 for h in f.history[-2:] if h.action.actor == actor
                          and _pattern(h.action.move) == _pattern(move)
                          and h.margin is not None and h.margin < 0)
@@ -325,6 +355,36 @@ class Combat:
         turns.plan(key, viewpoint, words, (step,), limits="One exchange, then return control.")
         return turns.run(key)
 
+    def sequence(self, key, actions, *, viewpoint=None):
+        """Resolve explicit choices one at a time, stopping at the first new decision."""
+        key, actions = label(key), tuple(actions)
+        if (not actions or any(type(a) is not ExchangeAction for a in actions)
+                or len({a.encounter for a in actions}) != 1
+                or viewpoint and any(viewpoint not in (a.actor, a.target) for a in actions)):
+            raise ValueError("supply agreed exchanges from one encounter")
+        c, results = self._session, []
+        for i, a in enumerate(actions, 1):
+            f = self.get(a.encounter)
+            if f.closed or c.turns.current() or c.intervals.due():
+                break
+            try:
+                outcome = self.resolve(f"{key}/{i}", a.encounter, a.actor, a.target, a.move,
+                                       reply=a.reply, elapsed_ms=a.elapsed_ms, warning_ms=a.warning_ms,
+                                       evidence=a.evidence, viewpoint=viewpoint)
+            except (KeyError, ValueError):
+                if not results:
+                    raise
+                break
+            results.append(outcome)
+            f = self.get(a.encounter)
+            if f.closed or outcome.reason != "complete" or outcome.reminders or not f.history:
+                break
+            last = f.history[-1]
+            if (last.exposed or last.impact and last.impact.injury
+                    or a.move.tactic in ("rescue", "bind", "disarm", "break", "interrupt", "withdraw")):
+                break
+        return tuple(results)
+
     def _finish(self, event, action, row, face, viewpoint):
         c = self._session
         if row.certain is None and face is None:
@@ -334,7 +394,7 @@ class Combat:
         # A compound release may contend for the same ward, formation or channel.
         # Prove the *whole* release against a private copy before writing any part.
         if not c.reserves._loading:
-            deepcopy(c).combat._apply(event, action, row, face, viewpoint)
+            deepcopy(c, {id(c._journal): list(c._journal)}).combat._apply(event, action, row, face, viewpoint)
         return self._apply(event, action, row, face, viewpoint)
 
     def _apply(self, event, action, row, face, viewpoint):
@@ -370,9 +430,17 @@ class Combat:
                                        victim.defence(method.kind), victim.equipment.protection,
                                        hit.equipment.penetration, abs(margin) - 5 if counter else margin,
                                        f.sparring)
+            if f.advanced:
+                c.integrity.impair(impact)
         p, q = f.positions[a], f.positions[d]
-        seen = (not m.concealed and q.entrant.alert and row.distance_mm <= f.ground.visibility_mm
-                and (not q.entrant.facing or q.entrant.facing == a))
+        seen = readable_move(c, f, q.entrant, a, m, row.distance_mm)
+        if f.advanced and not conceding:
+            c.expressions.complete(row.attack, connected)
+            c.expressions.complete(row.defence, counter)
+            if counter:
+                c.expressions.scar(f, event, row.defence, a, r)
+            elif completed:
+                c.expressions.scar(f, event, row.attack, d, m)
         now = c.reading(row.world)
         direction = 1 if p.entrant.at_mm <= q.entrant.at_mm else -1
         advance = m.advance_mm if m.tactic != "withdraw" else -m.advance_mm if success else 0
@@ -457,6 +525,8 @@ class Combat:
                                         kind=m.kind, target=actor, contact=True, result=evidence)
             effects += (combat_harm.apply(c, h.event + "/area", body, m, h.power, resistance,
                                           shell.protection, h.penetration, margin, f.sparring),)
+            if f.advanced:
+                c.integrity.impair(effects[-1])
         updated = replace(h, exposed=tuple(b for b in h.exposed if b != body), effects=effects)
         self._fights[key] = replace(f, revision=f.revision+1, history=(*f.history[:-1], updated))
         del c._journal[first:]
@@ -468,6 +538,8 @@ class Combat:
         if not any(not f.closed and body in f.positions for f in self._fights.values()):
             for name, injury in c.endurance.active(body).items():
                 yield f"{name} · {injury.site} · {injury.function}"
+            if c.integrity.tracked(body):
+                yield from c.integrity.brief(body)
             if c.armaments._profiles or c.fabrication._jobs:
                 yield from c.armaments.brief(body)
             return
@@ -490,6 +562,9 @@ class Combat:
                     yield f"Bound by {p.bound_by or 'nobody'} · disarmed {', '.join(p.lost) or 'none'}"
                 try:
                     yield from c.methods.brief(b)
+                    if f.advanced:
+                        yield from c.integrity.brief(b)
+                        yield from c.expressions.brief(f, b)
                     yield from c.armaments.brief(b)
                 except (ValueError, KeyError):
                     yield f"Review {b} before resuming."
@@ -503,10 +578,10 @@ class Combat:
 
     def _replay(self, event):
         match event:
-            case ["open", key, people, purpose, ground, practice, touch, bout, authority]:
+            case ["open" | "engage", key, people, purpose, ground, practice, touch, bout, authority]:
                 self.open(key, tuple(Fighter.read(p) for p in people), purpose=purpose,
                           ground=Ground(**ground), sparring=practice, first_touch=touch,
-                          bout=bout, authority=authority)
+                          bout=bout, authority=authority, _legacy=event[0] == "open")
             case ["position", key, body, evidence, recover, changes]:
                 self.position(key, body, evidence=evidence, recover=recover, **changes)
             case ["terrain", key, ground, evidence]:

@@ -169,7 +169,7 @@ class PractitionerTests(unittest.TestCase):
     def test_refuse_malformed_counts_and_downgraded_saves(self):
         c = self.c
         before = c.dumps()
-        for counts in ((), (False,), (-1,), (0,) * 21, (4100, 101), (0,)*6 + (1,)):
+        for counts in ((), (False,), (-1,), (0,) * 31, (4100, 101), (0,)*6 + (1,)):
             with self.assertRaises((TypeError, ValueError)):
                 self.p.classify("willowwake", counts, source="Draft")
         self.assertEqual(before, c.dumps())

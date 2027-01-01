@@ -1,4 +1,4 @@
-"""The common names in core §3 and the distinctions in Phase VII.
+"""The common names in core §3, Phase VII and the further crossings of Package XXXI.
 
 Each capability illustrates a suitable trained art. Age bands are optional Reed
 Sky examples for healthy humans in favourable conditions, in total years lived
@@ -26,12 +26,13 @@ class Realm:
 
     @property
     def section(self) -> str:
-        return f"VII.{self.rank + 2}"
+        return f"VII.{self.rank + 2}" if self.rank <= 20 else f"R31.{self.rank}"
 
 
 _MORTAL = "Mortal Foundation"
 _INNER = "Inner World Development"
 _HIGHER = "Higher Realms"
+_ORIGIN = "Heavens and Origins"
 
 
 REALMS: tuple[Realm, ...] = (
@@ -323,11 +324,151 @@ REALMS: tuple[Realm, ...] = (
         limits="Reach depends on actual relationships. A companion may still require "
                "protection. Changing history requires a means and an account of affected "
                "pasts, memories and evidence.",
-        advancement=None,
+        advancement="Carry a freedom through a pair of anchors so another person can "
+                    "use it while the source is absent.",
         question="How can someone still inside ordinary time enter the shelter, spend "
                  "an interval there and find the way home?",
         longevity="Where the relevant clock no longer governs, leave the conventional "
                   "maximum age undefined.",
+    ),
+    Realm(
+        21, "Heaven Thread", _ORIGIN,
+        achievement="A law once inseparable from the cultivator now holds between two "
+                    "independently witnessed anchors.",
+        capability="A ferryman walks a rope through a stretch of missing time. Silk from "
+                   "the other bank marks when the next traveller may step onto it.",
+        limits="A severed end stops new crossings. Account for travellers caught in flight, "
+               "which objects the thread can bear and who knows the landing signal.",
+        advancement="Let an exchange survive the loss of its strongest anchor by rerouting "
+                    "through a third world.",
+        question="What still arrives on the far bank when the ferryman goes home?",
+        longevity="An anchored interval can outlast its maker's ordinary body. Establish "
+                  "where the maker's own continuity rests.",
+    ),
+    Realm(
+        22, "Constellation Weaving", _ORIGIN,
+        achievement="A cluster of worlds can redirect its exchanges around a missing node "
+                    "without losing the identity of what each carries.",
+        capability="A courier sends the same warning by two stars. A village burns only one "
+                   "signal fire even if both messages arrive.",
+        limits="The surviving route has its own capacity and local clock. Sending the same "
+               "grain by two roads never doubles the harvest.",
+        advancement="Redirect a common current through several clusters while maintaining "
+                    "the return flow downstream.",
+        question="Which island receives the last measure of rain if the shortest road goes dark?",
+        longevity="Renewal can pass to a surviving star only for as long as the necessary "
+                  "return journey remains possible.",
+    ),
+    Realm(
+        23, "Star Sea Regent", _ORIGIN,
+        achievement="The practitioner steers shared currents through multiple clusters and "
+                    "can return a diverted flow without starving the next catchment.",
+        capability="A regent turns a stellar tide into a road for a migration of lantern whales "
+                   "and leaves enough current for the winter hatch.",
+        limits="Other regents may share the same tide. Depleting the nursery can break a "
+               "route an entire civilisation will need in its next season.",
+        advancement="Keep differently timed Star Seas in a workable relation through a "
+                    "change in their relative rates.",
+        question="What holds the road open when the migrating herd finally turns upstream?",
+        longevity="A succession of stellar seasons can restore a regent. A stranded tide "
+                  "may leave a body ageing on an unfamiliar shore.",
+    ),
+    Realm(
+        24, "Heaven Axis", _ORIGIN,
+        achievement="A common point of reference relates independent histories across Star "
+                    "Seas even while the rate of one changes.",
+        capability="Two bells permit physicians to exchange a pulse reading between a sea of "
+                   "swift seasons and a sea in the middle of its first dawn.",
+        limits="A reference can align an observation only where its evidence arrives. A "
+               "change of clock leaves the days already lived intact.",
+        advancement="Bind a tested exception to the boundary of an entire universe, "
+                    "including a way to recognise where it ceases.",
+        question="Who knows the bells have drifted apart before a new signal arrives?",
+        longevity="Different bodies may age by different clocks. Establish which relation "
+                  "preserves the continuing person.",
+    ),
+    Realm(
+        25, "Universe Sovereign", _ORIGIN,
+        achievement="An exception to the common order of a universe can be held across its "
+                    "constituent Star Seas and withdrawn at a defined boundary.",
+        capability="A sovereign grants safe passage to the final breath of every dying sun "
+                   "along the roads leading to a particular sanctuary.",
+        limits="A sovereign needs a means to reach each participating order. An isolated "
+               "enclave or an older sanctuary may resist the exception.",
+        advancement="Carry the meaning of a law into a universe whose underlying order "
+                    "cannot express its original form.",
+        question="Which parts of the sanctuary still follow the exception after the boundary moves?",
+        longevity="The governed order can shelter a lifetime across stellar extinctions. "
+                  "Continuity through the loss of that order needs its own proof.",
+    ),
+    Realm(
+        26, "Myriad Heavens", _ORIGIN,
+        achievement="A law can take different forms across universes within one multiverse "
+                    "while preserving a chosen invariant on return.",
+        capability="In one heaven an oath survives as music, in another as a sequence of "
+                   "seasons. Both recognise the same release from its terms.",
+        limits="An untranslated condition may lose its force. A covenant that carries a "
+               "promise may leave names, languages and enforcement on the first shore.",
+        advancement="Preserve an identified continuity through the dissolution and renewal "
+                    "of the order that once carried it.",
+        question="How can the second heaven distinguish an oath faithfully returned from a copy?",
+        longevity="An existence sustained in several heavens depends on which parts of "
+                  "the self survive each translation.",
+    ),
+    Realm(
+        27, "Samsara Weaver", _ORIGIN,
+        achievement="A selected continuity survives a full cycle of dissolution and "
+                    "renewal with its losses and witnesses still distinguishable.",
+        capability="A keeper carries an unfinished funeral song into the next cosmic spring "
+                   "and returns the final verse to its surviving singer.",
+        limits="A surviving song cannot by itself restore a singer. The actual fate of a "
+               "soul still follows core §40, including irreversible loss.",
+        advancement="Carry a supported relation across the divide between two multiverses "
+                    "that do not share a cycle of renewal.",
+        question="Which witnesses can recognise the traveller after the old calendar has ended?",
+        longevity="A cycle may span the rise and passing of universes. Trace each recovery "
+                  "to what actually crossed the interval.",
+    ),
+    Realm(
+        28, "Lord of Many Shores", _ORIGIN,
+        achievement="A relay between independent multiverses can uphold a specific "
+                    "exchange despite incompatible origins and histories.",
+        capability="A convoy of refugees keeps its separate calendars and family rolls "
+                   "through a relay between two otherwise unrelated creations.",
+        limits="Each receiving shore must have a viable landing. The Many Shores has no "
+               "known final inventory and the title confers no claim over every reality.",
+        advancement="Establish the first stable relation in a region of the Unformed "
+                    "Expanse without assuming that it already has space or sequence.",
+        question="What can return if the receiving shore will carry people but refuses their clocks?",
+        longevity="Separate multiverses may uphold the same person where a surviving relay "
+                  "still carries what renewal requires.",
+    ),
+    Realm(
+        29, "Primordial Embryo", _ORIGIN,
+        achievement="A finite seed sustains a first dependable distinction in the Unformed "
+                    "Expanse and can shelter a second event there.",
+        capability="A potter forms a vessel in which one turn of the wheel reliably follows "
+                   "another. A passenger can count a journey inside it.",
+        limits="Order is local to the established seed. A passenger reaching outside might "
+               "lose sequence, orientation or a route back into its shelter.",
+        advancement="Let the seed form a lasting order capable of raising independent "
+                    "descendants once its founder withdraws support.",
+        question="Which test can a passenger repeat safely on both sides of the rim?",
+        longevity="Where time itself is forming, a sequence of verified events may be "
+                  "the only meaningful measure of a life.",
+    ),
+    Realm(
+        30, "Origin Ancestor", _ORIGIN,
+        achievement="An order of creation can sustain independent descendant realities "
+                    "that continue after the founding hand withdraws.",
+        capability="The children of an artificial heaven raise a new sky by a method "
+                   "their ancestor never learned. Their sky can refuse the ancestral law.",
+        limits="Independence permits departure, opposition and loss. An ancestor's own "
+               "survival, knowledge and access require a continuing relation to each creation.",
+        advancement=None,
+        question="What future can the youngest heaven choose that its originator cannot undo?",
+        longevity="An ancestry can endure after the individual has ceased. Establish the "
+                  "bearer's continuity separately from the survival of the lineage.",
     ),
 )
 
@@ -340,4 +481,4 @@ def realm(rank_or_exact_name: int | str) -> Realm:
         for item in REALMS:
             if item.name == rank_or_exact_name:
                 return item
-    raise ValueError("expected a realm rank from 1 to 20 or an exact common name")
+    raise ValueError(f"expected a realm rank from 1 to {len(REALMS)} or an exact common name")

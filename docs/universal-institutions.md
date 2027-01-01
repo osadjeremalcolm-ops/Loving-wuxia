@@ -18,7 +18,7 @@ His household may have little influence in the clan. His instructor knows one br
 | `members` | Total on an existing roll, at least two including the player and the instructor. The rest form regional groups. |
 | `clan.relatives` | Optional list of active household roles to include in that total, such as `["parent", "sibling-1"]`. Supply those people in the family and use `[]` to reserve no seats. By default the first living birth parent joins the roll when space permits. The clan recognises recorded parentage even after death. |
 | `treasury` | Nonnegative copper in the institution's own account. |
-| `teacher`, `rank` | Instructor name and present realm. Use 0 for a mundane branch, 1–20 for a cultivation clan or 0–20 for a school. |
+| `teacher`, `rank` | Instructor name and present realm. Use 0 for a mundane branch, 1–30 for a cultivation clan or 0–30 for a school. `teacher_age` and [career](cultivation-history.md) can establish the instructor’s own history. |
 | `role`, `duty`, `powers` | Title, obligation and list of actions the player can authorise. By default a clan member may consult the birth register and a disciple has no administrative powers. An explicit list replaces that default. |
 | `access` | `closed`, `outer` (default) or `full`. The manual remains at home. |
 | `art` | A title for a drawn drill, or an entire martial art with its own purpose, exercise, evidence and limitations. |

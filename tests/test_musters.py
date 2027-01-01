@@ -18,7 +18,7 @@ class ArmyTests(unittest.TestCase):
         self.assertEqual(plan.total, Count(600_000))
         self.assertEqual(KINGDOM_ARMY.conventional, 120_000)
         self.assertEqual(KINGDOM_ARMY.cultivators, 30_000)
-        self.assertEqual(KINGDOM_ARMY.ranks, (22_000, 6_000, 1_700, 270, 27, 3) + (0,) * 14)
+        self.assertEqual(KINGDOM_ARMY.ranks, (22_000, 6_000, 1_700, 270, 27, 3) + (0,) * 24)
         self.assertEqual(KINGDOM_ARMY.at_least("Inner Seed"), 30)
         self.assertEqual(KINGDOM_ARMY.groups(3, minimum=6), 1)
         self.assertEqual(KINGDOM_ARMY.groups(3, minimum=7), 0)
@@ -62,7 +62,7 @@ class ArmyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ArmyRoll(40, (n,))
         with self.assertRaises(ValueError):
-            ArmyRoll(1, [0] * 21)
+            ArmyRoll(1, [0] * 31)
         with self.assertRaises(ValueError):
             KINGDOM_ARMY.groups(0)
         with self.assertRaises(ValueError):
