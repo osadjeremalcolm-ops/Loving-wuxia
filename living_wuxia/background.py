@@ -8,10 +8,14 @@ import json
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 
+from .background_adventures import ACTIONS as OUTINGS, Approach, Undertake
 from .background_careers import ACTIONS as CAREERS, Rehearse, SeekBreakthrough
 from .background_conflicts import ACTIONS as CONFLICTS, Petition, Provision, TakeWatch
 from .background_cultivation import ACTIONS as CROSSINGS, Announce, Cross, Drill
+from .background_exploration import ACTIONS as SEARCHES, Search, Survey
+from .background_inheritance import ACTIONS as STUDIES, Interpret, Study
 from .background_groups import ACTIONS as GROUPS, Gather, Join, Leave, Scout
+from .background_journey import ACTIONS as JOURNEYS, Traverse
 from .background_insight import ACTIONS as INSIGHT, Reflect
 from .background_recovery import ACTIONS as RECOVERY, Recuperate, Mend
 from .background_refining import ACTIONS as REFINING, Refine, Distill
@@ -69,12 +73,14 @@ Action = (Purchase | Contribute | Disburse | Provision | TakeWatch | Petition | 
           | SeekBreakthrough | Invite | Relay | Investigate | Overture | Respond | Support
           | Disclose | Recount | Gather | Join | Leave | Scout | Launch | Sponsor
           | Challenge | Back | Resolve | Compact | Ratify | Seal
-          | Reflect | Refine | Distill | Mend | Recuperate | Drill | Cross | Announce)
+          | Reflect | Refine | Distill | Mend | Recuperate | Drill | Cross | Announce
+          | Search | Survey | Study | Interpret | Traverse | Approach | Undertake)
+_ADVENTURES = (*SEARCHES, *STUDIES, *JOURNEYS, *OUTINGS)
 _PRACTICE = (*INSIGHT, *REFINING, *RECOVERY, *CROSSINGS)
 _COLLECTIVE = (*GROUPS, *AIMS, *COUNCIL, *UNION)
 _ENCOUNTERS = (*SOCIAL, *TESTIMONY)
 _OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS,
-                                          *_ENCOUNTERS, *_COLLECTIVE, *_PRACTICE, Invite)}
+                                          *_ENCOUNTERS, *_COLLECTIVE, *_PRACTICE, *_ADVENTURES, Invite)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -180,6 +186,7 @@ class Background:
         self._protected = set()
         self._plans = {}
         self._decisions = {}
+        self._last_present = {}
         self._cleared = None
 
     def _log(self, first, *details):
@@ -188,7 +195,9 @@ class Background:
         family = "background"
         if details[0] in ("plan", "revise"):
             actions = self._plans[details[1]][-1].ambition.options
-            if any(type(a) in _PRACTICE for a in actions):
+            if any(type(a) in _ADVENTURES for a in actions):
+                family = "excursion"
+            elif any(type(a) in _PRACTICE for a in actions):
                 family = "practice"
             elif any(type(a) in _COLLECTIVE for a in actions):
                 family = "associations"
@@ -345,6 +354,13 @@ class Background:
             # a supplier or spends from the same purse at this exact instant.
             if hasattr(action, "claims"):
                 claims.update(action.claims(c, a.body, a.place))
+            if isinstance(action, _ADVENTURES):
+                world = c.atlas.place(a.place).world
+                task = (c.adventures.method(action.lead, action.method)
+                        if isinstance(action, Undertake) else action)
+                if c.reading(world) - c.history.reading_at(world, row.when) < getattr(task, "minutes", 0):
+                    obstacles.append("The full activity must follow the decision to pursue it.")
+                    continue
             if issue := action.blocked(c, a.body, a.place, protected):
                 obstacles.append(issue)
                 continue
@@ -365,6 +381,8 @@ class Background:
             return bool(finding and finding.outcome == "success")
         if isinstance(action, Drill):
             return action.held
+        if isinstance(action, OUTINGS):
+            return action.succeeds(self._session)
         return True
 
     def _needs_answer(self, action):
@@ -372,6 +390,8 @@ class Background:
             return action.finding(self._session) is None
         if isinstance(action, Relay):
             return self._session.people.owner(action.guest) in self.protected()
+        if isinstance(action, Approach):
+            return bool(action.question and action.succeeds(self._session))
         return getattr(action, "review", False)
 
     def _reserved(self, row, index, protected):
@@ -458,6 +478,10 @@ class Background:
             outcome = choice.action.apply(c, a.body, a.place, event, reason)
             if isinstance(choice.action, Rehearse):
                 c.cultivation._worked(choice.action.course, a.body, a.place, earned)
+            # Instantaneous exchanges also establish where someone still was.
+            self._last_present[row.owner] = c.now
+            if contact := row.contacts[choice.index]:
+                self._last_present[contact] = c.now
             memories = c.relationships._after(choice.action, a.body, event)
         c.intervals.resolve(key, outcome)
         if review:
@@ -519,9 +543,18 @@ class Background:
             if reason := self._stop(due):
                 return Batch(reason, c.now, tuple(decisions), due)
             at_cap = len(decisions) >= limit
-            point = c.history.review(watch=watch, proceed=not at_cap)
+            checking = bool(c.adventures._waiting)
+            point = c.history.review(watch=watch, proceed=not at_cap and not checking)
             if point.reassess and point.boundary.when == c.now:
                 return Batch("lifespan", c.now, tuple(decisions), c.intervals.due(), point.reassess)
+            if checking:
+                if c.adventures.refresh():
+                    # A new visible sign can be a question at this same instant.
+                    continue
+                if point.boundary.duration and not at_cap:
+                    delay = c.adventures._delay(point.boundary.duration)
+                    c.intervals.step(until=c.reading(span.world) + delay * c._rates()[span.world])
+                    continue
             if point.boundary.duration and not at_cap:
                 continue
             if not due and c.reading(span.world) == span.until:

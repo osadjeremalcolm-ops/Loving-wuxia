@@ -128,6 +128,7 @@ class Markets:
         self._creditors: dict[str, str] = {}
         self._stock: dict[str, str] = {}
         self._goods: dict[str, Ware] = {}
+        self._custody: dict[str, Fraction] = {}
         self._listings: dict[str, Listing] = {}
         self._bids: dict[str, dict[str, Bid]] = {}
 
@@ -285,13 +286,21 @@ class Markets:
     def ware(self, key: str) -> Ware:
         return self._goods[label(key)]
 
+    def custody_since(self, key: str) -> Fraction:
+        """Reference time this original came into these hands at its current place."""
+        return self._custody[label(key)]
+
+    def _place_ware(self, key: str, item: Ware) -> None:
+        self._goods[key] = item
+        self._custody[key] = self._session.now
+
     def _register(self, key: str, item: Ware, reason: str) -> None:
         key, reason = label(key), label(reason)
         if key in self._goods or not isinstance(item, Ware):
             raise ValueError("expected a new ware")
         if self._local(item.holder, item.place) != item.owner:
             raise ValueError("begin with the owner in possession")
-        self._goods[key] = item
+        self._place_ware(key, item)
 
     def register(self, key: str, item: Ware, reason: str) -> None:
         self._register(key, item, reason)
@@ -319,7 +328,7 @@ class Markets:
             raise ValueError("record the item at the time of the holder's travel")
         if c.atlas.previous_position(body) != item.place:
             raise ValueError("the journey started elsewhere")
-        self._goods[key] = replace(item, place=place)
+        self._place_ware(key, replace(item, place=place))
         self._log("carry", key, body, reason)
 
     def mend(self, key: str, body: str, condition: str, reason: str) -> None:
@@ -359,7 +368,7 @@ class Markets:
             raise ValueError("use a distinct sales agent")
         if listing.expenses:
             self._pay(agent, listing.supplier, listing.expenses, listing.terms)
-        self._goods[key] = replace(item, holder=listing.agent)
+        self._place_ware(key, replace(item, holder=listing.agent))
         self._listings[key] = listing
         self._bids[key] = {}
         self._log("consign", key, asdict(listing))
@@ -411,7 +420,7 @@ class Markets:
         if self._local(body, item.place) != item.owner:
             raise ValueError("the owner must collect")
         self._close(key)
-        self._goods[key] = replace(item, holder=body)
+        self._place_ware(key, replace(item, holder=body))
         self._log("unsold", key, body, reason)
 
     def sell(self, key: str, seller: str, buyer: str, price: int, reason: str) -> int:
@@ -444,7 +453,7 @@ class Markets:
             self._post(payer, item.owner, proceeds, reason)
         if price > proceeds:
             self._post(payer, payee, price - proceeds, reason)
-        self._goods[key] = replace(item, owner=payer, holder=buyer)
+        self._place_ware(key, replace(item, owner=payer, holder=buyer))
         self._log("sell", key, seller, buyer, price, reason)
         return proceeds
 

@@ -59,11 +59,14 @@ class Atlas:
         self._places: dict[str, Place] = {}
         self._parents: dict[str, list[tuple[Fraction, str | None]]] = {}
         self._routes: dict[str, Route] = {}
+        self._route_since: dict[str, Fraction] = {}
+        self._sailings: dict[tuple[str, Fraction], Fraction] = {}
         self._base: dict[str, Conditions] = {}
         self._effects: dict[str, Environment] = {}
         self._claims: dict[str, Claim] = {}
         self._reports: dict[tuple[str, str], list[Report]] = {}
         self._budgets: dict[str, dict[str, Fraction]] = {}
+        self._budget_since: dict[tuple[str, str], Fraction] = {}
         self._positions: dict[str, str] = {}
         self._arrivals: dict[str, Fraction] = {}
         self._origins: dict[str, str | None] = {}
@@ -168,6 +171,7 @@ class Atlas:
         key = self._key(key, self._routes, route, Route)
         self._world(route)
         self._routes[key] = route
+        self._route_since[key] = self._session.now
         return key
 
     def route(self, key: str) -> Route:
@@ -191,6 +195,7 @@ class Atlas:
         updates = {key: replace(self.route(key), distance=distance)
                    for key, distance in lengths.items()}
         self._routes.update(updates)
+        self._route_since.update(dict.fromkeys(updates, self._session.now))
 
     def revise_route(self, key: str, route: Route, *, reason: str) -> None:
         """Retain the identity of a changed road. Add a new key for a new road."""
@@ -202,6 +207,7 @@ class Atlas:
         self._session.surface._detach(key)
         self._session.terrain._detach(key)
         self._routes[key] = route
+        self._route_since[key] = self._session.now
         self._log("revise", key, asdict(route), reason)
 
     def set_route_conditions(self, key: str, *, closed=False, delay=0, reason: str):
@@ -209,6 +215,8 @@ class Atlas:
         self.route(key)
         reason = label(reason)
         state = Conditions(closed, delay)
+        if self._base.get(key, Conditions()) != state:
+            self._route_since[key] = self._session.now
         self._base[key] = state
         self._log("conditions", key, state.closed, str(state.delay), reason)
 
@@ -226,6 +234,7 @@ class Atlas:
     def set_environment(self, key: str, effect: Environment | None, *, reason: str):
         """Retain wet ground separately from the rain, or a broken relay from a flood."""
         key, reason = label(key), label(reason)
+        previous = self._effects.get(key)
         if effect is None:
             del self._effects[key]
         else:
@@ -236,6 +245,10 @@ class Atlas:
                 if self._world(self.route(route)) != world:
                     raise ValueError("effect reaches another world")
             self._effects[key] = effect
+        if previous != effect:
+            for item in (previous, effect):
+                if item and (item.closed or item.delay):
+                    self._route_since.update(dict.fromkeys(item.routes, self._session.now))
         self._log("environment", key, asdict(effect) if effect else None, reason)
 
     def environments(self, place: str) -> dict[str, Environment]:
@@ -379,6 +392,7 @@ class Atlas:
         self._session.people._check_body(actor)
         value = minutes(remaining, "remaining")
         self._budgets.setdefault(actor, {})[mode] = value
+        self._budget_since[actor, mode] = self._session.now
         self._log("budget", actor, mode, str(value), reason)
 
     def budgets(self, actor: str) -> dict[str, Fraction]:
@@ -392,6 +406,38 @@ class Atlas:
             if duration > remaining:
                 raise ValueError("insufficient travel budget")
             self._budgets[actor][mode] = remaining - duration
+            self._budget_since[actor, mode] = self._session.now
+
+    def _completed_leg(self, key, actor, start, load, speed):
+        """Check a completed local interval against one unchanged directed route."""
+        c, route = self._session, self.route(key)
+        world = self._world(route)
+        since = max(self._route_since[key], self._budget_since.get((actor, route.mode), 0))
+        if c.terrain.is_vertical(key):
+            since = max(since, c.surface.point(route.origin).when,
+                        c.surface.point(route.destination).when)
+        if start < c.history.reading_at(world, since):
+            raise ValueError("The route or travel allowance changed during this leg.")
+        trip = earliest(world, route.origin, route.destination, start,
+                        ((key, route, self.conditions(key)),), modes=(route.mode,),
+                        tags=c.people._travel_tags(actor), limits=self.budgets(actor), load=load,
+                        speeds={route.mode: speed} if speed is not None else None)
+        if trip is None or trip.arrival != c.reading(world):
+            raise ValueError("No usable departure arrives here at this time.")
+        leg, = trip.legs
+        if route.departures and route.capacity is not None:
+            if self._sailings.get((key, leg.departure), 0) + load > route.capacity:
+                raise ValueError("That departure cannot take another traveller.")
+        return leg
+
+    def _arrive(self, actor, leg, load):
+        """Settle one validated background leg without advancing anyone else's clock."""
+        route = self.route(leg.route)
+        if route.departures and route.capacity is not None:
+            sailing = leg.route, leg.departure
+            self._sailings[sailing] = self._sailings.get(sailing, 0) + load
+        self._spend_budget(actor, leg.mode, leg.arrival - leg.departure)
+        self._locate(actor, leg.destination)
 
     def travel(self, actor: str, leg: Leg, *, tags=(), speeds=None, limits=None,
                load=1) -> None:

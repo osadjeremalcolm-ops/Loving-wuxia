@@ -198,6 +198,26 @@ class Progression:
                 (present if effect.kind == "aid" else blocked).update(effect.functions)
         return frozenset(present - blocked)
 
+    def available_since(self, person, function):
+        """Earliest continuous support on the current basis, including overlapping aid."""
+        person, function = label(person), label(function)
+        if function not in self.available(person):
+            raise ValueError("the required function is unavailable or sealed")
+        state = self.get(person)
+        since = state.when if function in state.functions else self._session.now
+        unsealed = state.when
+        # Effects enter in start order. A chain of adjoining loans can cover
+        # the work, except for time when a seal prevented use.
+        for effect in reversed(self._influences.values()):
+            if effect.person != person or function not in effect.functions:
+                continue
+            end = effect.ended if effect.ended is not None else effect.until
+            if effect.kind == "seal":
+                unsealed = max(unsealed, end)
+            elif end is None or end >= since:
+                since = min(since, effect.start)
+        return max(since, unsealed)
+
     def available_until(self, person, function):
         """Last instant of uninterrupted support at current conditions, in reference time."""
         person, function = label(person), label(function)

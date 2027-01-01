@@ -192,6 +192,8 @@ class Personality:
         if (any(e[0] == "practice" for e in journal[start:])
                 or any(isinstance(test, Pursuing) for test in conditions)):
             family = "pursuit"
+        if any(e[0] == "excursion" for e in journal[start:]):
+            family = "ventures"
         journal[start:] = [[family, *details, journal[start:]]]
 
     def profiles(self, person):

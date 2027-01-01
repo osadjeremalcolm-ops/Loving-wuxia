@@ -81,7 +81,7 @@ class Leads:
     def offer(self, key, need: Opportunity, *, opens=None, closes=None, places=None,
               previous=None) -> Prospect:
         key = label(key)
-        if key in self._offers or not isinstance(need, Opportunity):
+        if key in self._offers or key in self._session.adventures._waiting or not isinstance(need, Opportunity):
             raise ValueError("use a new key for a changed opportunity")
         if previous is not None:
             previous = label(previous)
