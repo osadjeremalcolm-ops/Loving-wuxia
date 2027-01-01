@@ -138,6 +138,8 @@ class Scenes:
     def _listener(self, body, sense):
         c = self._session
         person = c.people.owner(body)
+        if c.turns.travelling(body):
+            raise ValueError("the traveller has left this meeting place")
         mind = c.people._active(person).mind
         if sense not in c.people.body(body).senses or not mind.can_sense(body):
             raise ValueError("the intended witness cannot perceive this")
@@ -289,6 +291,7 @@ class Scenes:
                    (event[0] in ("groups", "cultivation") and event[1] == "prepare") or
                    (event[0] == "adventure" and event[1] in ("seed", "prepare")) or
                    (event[:2] == ["requests", "frame"]) or
+                   (event[:2] == ["turn", "plan"]) or
                    (event[0] in ("simulation", "answer_rule") and event[1] in ("register", "cancel")) or
                    (event[0] == "lineage" and event[1] == "schedule") or
                    (event[0] == "ecology" and event[1] in ("schedule", "connect", "spread")) or
