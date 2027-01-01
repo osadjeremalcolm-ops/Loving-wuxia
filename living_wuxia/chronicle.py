@@ -30,6 +30,7 @@ from .districts import Districts
 from .endurance import Endurance
 from .escorts import Escorts
 from .expeditions import Expeditions
+from .exploration import Exploration
 from .folds import Folds
 from .frontiers import Frontiers
 from .forces import Forces
@@ -102,7 +103,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 41)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 42)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -245,6 +246,7 @@ class Chronicle:
         self.network = SocialNetwork(self)
         self.requests = Requests(self)
         self.turns = Turns(self)
+        self.exploration = Exploration(self)
         self.simulation = Simulation(self)
         self.recap = WorldRecap(self)
         # First supporting format and owner of each journal event family.
@@ -361,6 +363,8 @@ class Chronicle:
             "requests": (38, self.requests),
             "turn": (39, self.turns),
             "resident": (40, self.lives),
+            "exploration": (41, self.exploration),
+            "fieldwork": (41, self.turns),
             "answer_rule": (38, self.simulation),
         }
 
@@ -565,7 +569,7 @@ class Chronicle:
                         owner._replay(details)
                         if (owner in (result.background, result.personality, result.bouts,
                                       result.scenes, result.relationships, result.wilds, result.reserves,
-                                      result.simulation, result.lives)
+                                      result.simulation, result.lives, result.turns)
                                 and result._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:
