@@ -37,6 +37,18 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Answer Yan at the Festival of Moths
+
+[**The Ink Fan**](docs/player-replies.md) takes you beyond the opening question. You hold the seal at the Cinnabar Kiln sect. Yan wants to use her mother's iron fan in the ring. You can question her, permit the ash cut or refuse it. The second petition depends on what she actually manages to do.
+
+```sh
+python3 -m living_wuxia --ink-fan --save noon.json
+python3 -m living_wuxia --reply noon.json --decision accept --say "One cut. Ask again before you touch the bell." --advance --save ring.json
+python3 -m living_wuxia --resume ring.json
+```
+
+These commands work with a displayed, open `Invite` from an existing watch. Each reply preserves the earlier journal. Omit `--advance` to stay at the moment of speech. The [campaign guide](docs/player-replies.md) covers GM clarifications, replies from older saves, competing requests and consequences that can fail.
+
 ## Decide who gets the spring at Lantern Weir
 
 At [**Lantern Weir**](docs/integrated-world.md), two council seals can send spirit qi to a cultivation school. The same spring ripens the pears that pay a family's debts. Compare `python3 -m living_wuxia --lantern-weir share` and `python3 -m living_wuxia --lantern-weir keep`. Only one ballot changes. You play the ferry keeper, and the decision on the landing stays yours.

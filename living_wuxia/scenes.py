@@ -84,8 +84,10 @@ class Scenes:
         self._heard = {}
         self._past_words = {}
         self._outgoing = {}
+        self._receipts = {}
         self._opinions = {}
         self._stops = []
+        self._viewpoint = None
 
     def _log(self, *event):
         self._session._journal.append(["scene", *event])
@@ -177,6 +179,7 @@ class Scenes:
         self._outgoing.setdefault(speaker, set()).add(len(c._accounts.get(speaker, ())))
         for owner in dict.fromkeys(owners):
             c._receive(owner, subject, source, words, about=about)
+            self._receipts[key, owner] = c._accounts[owner][-1]
         for listener in dict.fromkeys(owners[1:1+len(to)]):
             self._past_words.setdefault((speaker, listener), []).append((topics, words))
         return row
@@ -268,6 +271,7 @@ class Scenes:
                      moment, line, awaiting)
         self._log("pause", body, moment, location, awaiting, cast, last)
         self._stops.append((len(c._journal), owner, stop))
+        self._viewpoint = body
         return stop
 
     def history(self, player):
@@ -284,7 +288,8 @@ class Scenes:
                     and event[1] in ("watch", "unwatch", "follow")) or
                    (event[0] in ("groups", "cultivation") and event[1] == "prepare") or
                    (event[0] == "adventure" and event[1] in ("seed", "prepare")) or
-                   (event[0] == "simulation" and event[1] in ("register", "cancel")) or
+                   (event[:2] == ["requests", "frame"]) or
+                   (event[0] in ("simulation", "answer_rule") and event[1] in ("register", "cancel")) or
                    (event[0] == "lineage" and event[1] == "schedule") or
                    (event[0] == "ecology" and event[1] in ("schedule", "connect", "spread")) or
                    (event[0] == "commerce" and event[1] in ("open", "stall")) or
@@ -298,6 +303,11 @@ class Scenes:
                    for event in self._session._journal[end:]):
                 return owner
         raise ValueError("recover the current stopping point before resuming")
+
+    def body(self):
+        """The actual viewpoint body at the current pause, even for a divided mind."""
+        self.player()
+        return self._viewpoint
 
     def resume(self, player=None) -> Still:
         owner = self.player()
