@@ -77,6 +77,8 @@ from .rulings import Rulings
 from .scenes import Scenes
 from .services import Services
 from .social import Social
+from .social_network import SocialNetwork
+from .relationships import Relationships
 from .souls import Souls
 from .standards import Standards
 from .surface import Surface
@@ -89,7 +91,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 29)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 30)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -221,6 +223,8 @@ class Chronicle:
         self.standards = Standards(self)
         self.background = Background(self)
         self.personality = Personality(self)
+        self.relationships = Relationships(self)
+        self.network = SocialNetwork(self)
         # First supporting format and owner of each journal event family.
         self._services = {
             "atlas": (2, self.atlas),
@@ -303,6 +307,9 @@ class Chronicle:
             "background": (27, self.background),
             "news": (28, self.background),
             "personality": (28, self.personality),
+            "relationships": (29, self.relationships),
+            "encounters": (29, self.background),
+            "intentions": (29, self.personality),
         }
 
     @property
@@ -499,7 +506,8 @@ class Chronicle:
                         if _VERSIONS[version] < minimum:
                             raise ValueError("event requires a later journal version")
                         owner._replay(details)
-                        if owner is result.background and result._journal[-1][0] != kind:
+                        if owner in (result.background, result.personality, result.bouts, result.scenes) and (
+                                result._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:
                         raise ValueError("unknown event")

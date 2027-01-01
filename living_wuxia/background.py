@@ -11,6 +11,8 @@ from fractions import Fraction
 from .background_careers import ACTIONS as CAREERS, Rehearse, SeekBreakthrough
 from .background_conflicts import ACTIONS as CONFLICTS, Petition, Provision, TakeWatch
 from .background_news import ACTIONS as NEWS, Investigate, Relay
+from .background_social import ACTIONS as SOCIAL, Overture, Respond, Support
+from .background_testimony import ACTIONS as TESTIMONY, Disclose, Recount
 from .background_trade import ACTIONS as TRADE, Contribute, Disburse, Purchase
 from .geography import _fields, label
 from .harvest import _count, _exact
@@ -56,8 +58,10 @@ class Invite:
 
 
 Action = (Purchase | Contribute | Disburse | Provision | TakeWatch | Petition | Rehearse
-          | SeekBreakthrough | Invite | Relay | Investigate)
-_OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS, Invite)}
+          | SeekBreakthrough | Invite | Relay | Investigate | Overture | Respond | Support
+          | Disclose | Recount)
+_ENCOUNTERS = (*SOCIAL, *TESTIMONY)
+_OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS, *_ENCOUNTERS, Invite)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -170,7 +174,10 @@ class Background:
         journal = self._session._journal
         family = "background"
         if details[0] in ("plan", "revise"):
-            if any(type(action) in NEWS for action in self._plans[details[1]][-1].ambition.options):
+            actions = self._plans[details[1]][-1].ambition.options
+            if any(type(a) in _ENCOUNTERS for a in actions):
+                family = "encounters"
+            elif any(type(a) in NEWS for a in actions):
                 family = "news"
         journal[first:] = [[family, *details, journal[first:]]]
 
@@ -343,7 +350,7 @@ class Background:
         """Reserved consent is not evidence of an in-world refusal."""
         c, a = self._session, row.ambition
         action = a.options[index]
-        if isinstance(action, (Purchase, Rehearse)):
+        if isinstance(action, (Purchase, Rehearse, *_ENCOUNTERS)):
             return row.contacts[index] in protected
         if isinstance(action, Contribute):
             return action.fund in protected
@@ -363,9 +370,9 @@ class Background:
         if isinstance(action, Rehearse):
             if f"background/lesson/{event}" in c.calendar._versions:
                 raise ValueError("a routine already uses the lesson key")
-        if isinstance(action, (Invite, Relay)):
+        if isinstance(action, (Invite, Relay, Overture, Respond, Recount)):
             c.scenes.unused(event)
-        if isinstance(action, Invite) and event in c.social._proposals:
+        if isinstance(action, (Invite, Overture)) and event in c.social._proposals:
             raise ValueError("the invitation already exists")
         if isinstance(action, SeekBreakthrough):
             if event in c.progression._attempts or f"crossing/{event}" in c.social._proposals:
@@ -407,10 +414,12 @@ class Background:
         self._check_keys(choice.action, event, review)
         reason = row.reason if priority is None else priority
         start = len(c._journal)
+        memories = []
         if choice.action is None:
             outcome = " ".join(choice.obstacles)
         else:
             outcome = choice.action.apply(c, a.body, a.place, event, reason)
+            memories = c.relationships._after(choice.action, a.body, event)
         c.intervals.resolve(key, outcome)
         if review:
             aim = reflection.aim if reflection and reflection.aim else a.aim
@@ -423,6 +432,8 @@ class Background:
                             reason, successes, stalled, review)
         self._decisions[key].append(decision)
         receipt = asdict(decision)
+        if memories:
+            receipt["relationships"] = memories
         if reflection:
             c.personality._remember(key, event, reflection, needs_answer)
             receipt["reflection"] = asdict(reflection)

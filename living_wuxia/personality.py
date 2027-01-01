@@ -186,7 +186,8 @@ class Personality:
 
     def _log(self, start, *details):
         journal = self._session._journal
-        journal[start:] = [["personality", *details, journal[start:]]]
+        family = "intentions" if any(e[0] == "encounters" for e in journal[start:]) else "personality"
+        journal[start:] = [[family, *details, journal[start:]]]
 
     def profiles(self, person):
         return tuple(self._profiles[label(person)])

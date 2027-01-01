@@ -141,14 +141,19 @@ class Scenes:
             raise ValueError("the intended witness cannot perceive this")
         return person
 
-    def say(self, key, body, subject, words, *, source, to=(), witnesses=(), about=()):
-        """A local exchange. Name only bodies that actually heard the complete line."""
-        row = self._say(key, body, subject, words, source, to, witnesses, about)
+    def say(self, key, body, subject, words, *, source, to=(), witnesses=(), about=(),
+            recognised_by=()):
+        """Use body IDs for hearing, person IDs for those who identified the speaker."""
+        recognised = _distinct(recognised_by)
+        start = len(self._session._journal)
+        row = self._say(key, body, subject, words, source, to, witnesses, about, recognised)
         self._log("say", label(key), row.body, row.subject, row.words,
                   row.source, row.to, row.witnesses, row.about)
+        if recognised:
+            self._session.relationships._line(label(key), row, start, recognised)
         return row
 
-    def _say(self, key, body, subject, words, source, to, witnesses, about):
+    def _say(self, key, body, subject, words, source, to, witnesses, about, recognised=()):
         key, body, subject, source = map(label, (key, body, subject, source))
         label(words)  # Preserve even an awkward original line verbatim.
         to, witnesses, about = map(_distinct, (to, witnesses, about))
@@ -164,6 +169,8 @@ class Scenes:
             if c.atlas.position(other) != place:
                 raise ValueError("use a supported channel or an actual fragment across rooms")
             owners.append(self._listener(other, "hearing"))
+        if recognised and (speaker in recognised or not set(recognised).issubset(owners[1:])):
+            raise ValueError("only an actual listener can recognise the speaker")
         row = Speech(c.now, place, body, subject, source, words, to, witnesses, about)
         self._lines[key] = row
         self._heard[key] = set(owners)
@@ -273,7 +280,8 @@ class Scenes:
             # Private classification and tracking leave the scene, time, cast
             # and testimony intact. Actual crossings have progression events.
             if all(event[0] == "practitioners" or
-                   (event[0] in ("background", "news", "personality")
+                   (event[0] == "relationships" and event[1] in ("watch", "unwatch", "follow")) or
+                   (event[0] in ("background", "news", "personality", "encounters", "intentions")
                     and event[1] in ("plan", "protect", "revise", "cancel", "set", "pursue")) or
                    (event[0] == "history" and event[1] in ("align", "record", "generation"))
                    for event in self._session._journal[end:]):

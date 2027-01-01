@@ -922,6 +922,8 @@ def show_worlds(kind):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
+    examples.add_argument("--split-oar", nargs="?", choices=("paired", "short"), const="paired",
+                          help="see how two rival racers answer each other upstream")
     examples.add_argument("--paper-bell", nargs="?", choices=("trust", "doubt"), const="trust",
                           help="see what a warning changes at the plum stakes")
     examples.add_argument("--living-world", action="store_true",
@@ -1080,7 +1082,11 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.paper_bell:
+    if args.split_oar:
+        from .split_oar import split_oar
+        session = split_oar(helped=args.split_oar == "paired")
+        print(session.scenes.inspect())
+    elif args.paper_bell:
         from .bell_paper import bell_paper
         session = bell_paper(trusts_runner=args.paper_bell == "trust")
         print(session.scenes.inspect())

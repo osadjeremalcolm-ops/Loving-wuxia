@@ -168,8 +168,11 @@ class Bouts:
         For win and ruling the actor is the winner. For concede it is the entrant
         who yields. A pause or stop can be recorded after incapacitation.
         """
-        return self._exchange(key, action, detail, actor=actor, position=position,
-                              witnesses=witnesses, log=True)
+        start = len(self._session._journal)
+        result = self._exchange(key, action, detail, actor=actor, position=position,
+                                witnesses=witnesses, log=True)
+        self._session.relationships._bout(label(key), result, start)
+        return result
 
     def _exchange(self, key, action, detail, *, actor, position, witnesses, log=False):
         """A measured move can own the journal event for the entire exchange."""
