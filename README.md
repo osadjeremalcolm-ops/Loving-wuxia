@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Race a rival to a disappearing stair
+
+In [**The Drowned Register**](docs/living-opportunities.md), the ebb tide exposes a single dry footprint. A river pilot's daughter and a boatman have different reasons to reach it. You mind the floodgate. Run `python3 -m living_wuxia --drowned-register trust` or `python3 -m living_wuxia --drowned-register doubt`. Only the daughter's opinion of the ferryman changes at the start.
+
+The guide shows how to open a lead in response to a real event, let people follow imperfect reports, settle competing arrivals and leave a changed site for the next visitor.
+
 ## Let a rival cultivate while you are away
 
 In [**Paper Moons**](docs/cultivation-lives.md), Yao buys the last moon reed at Tallow Ferry. Her brother Bo has one evening left to qualify for the lantern race. Try `python3 -m living_wuxia --paper-moons boast` and `python3 -m living_wuxia --paper-moons quiet`. The only difference at the start is whether Yao thinks Bo likes being teased. You judge the race.

@@ -6,6 +6,7 @@ import json
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 
+from .adventures import Adventures
 from .admissions import Admissions
 from .arts import Arts
 from .atlas import Atlas
@@ -93,7 +94,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 32)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 33)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -228,6 +229,7 @@ class Chronicle:
         self.relationships = Relationships(self)
         self.groups = Groups(self)
         self.cultivation = Cultivation(self)
+        self.adventures = Adventures(self)
         self.network = SocialNetwork(self)
         # First supporting format and owner of each journal event family.
         self._services = {
@@ -321,6 +323,9 @@ class Chronicle:
             "practice": (31, self.background),
             "pursuit": (31, self.personality),
             "recognition": (31, self.relationships),
+            "adventure": (32, self.adventures),
+            "excursion": (32, self.background),
+            "ventures": (32, self.personality),
         }
 
     @property

@@ -71,7 +71,7 @@ class Keeping:
                 raise ValueError("agree a future deadline on the lender's clock")
         loan = Loan(c.now, item.owner, person, item.place, item.condition, terms, clock, before)
         self._loans.setdefault(key, []).append(loan)
-        market._goods[key] = replace(item, holder=carrier)
+        market._place_ware(key, replace(item, holder=carrier))
         c._journal.append(["keeping", "entrust", key, lender, carrier, terms, before])
         return loan
 
@@ -88,7 +88,7 @@ class Keeping:
         row = replace(old, returned=c.now, local_return=c.reading(old.clock),
                       destination=item.place, evidence=evidence, received_condition=item.condition)
         self._loans[key][-1] = row
-        market._goods[key] = replace(item, holder=recipient)
+        market._place_ware(key, replace(item, holder=recipient))
         c._journal.append(["keeping", "restore", key, carrier, recipient, evidence])
         return row
 
@@ -163,7 +163,8 @@ class Keeping:
                     or not self._can_carry(key, person, item.owner)):
                 raise ValueError("goods must have started on this journey with the carrier")
             moved[key] = replace(item, place=road.destination)
-        c.markets._goods.update(moved)
+        for key, item in moved.items():
+            c.markets._place_ware(key, item)
         c._journal.append(["keeping", "arrive", body, route, goods, reason])
 
     def _replay(self, event):

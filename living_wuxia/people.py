@@ -40,6 +40,7 @@ class Experience:
 class _Life:
     mind: Mind
     clock_body: str
+    state_since: Fraction
     state: str = "active"
     elapsed: Fraction = Fraction()
     active: Fraction = Fraction()
@@ -56,6 +57,7 @@ class People:
         self._practices: dict[tuple[str, str], list[Revision]] = {}
         self._owners: dict[str, str] = {}
         self._lives: dict[str, _Life] = {}
+        self._focus_since: dict[str, Fraction] = {}
 
     def _log(self, *event):
         self._session._journal.append(["people", *event])
@@ -128,7 +130,7 @@ class People:
             self._place_body(key, place, profile.reason)
         self._people[key], self._bodies[key] = [profile], [form]
         self._owners[key] = key
-        self._lives[key] = _Life(mind, key, began=profile.when if newborn else None)
+        self._lives[key] = _Life(mind, key, profile.when, began=profile.when if newborn else None)
 
     def person(self, key: str) -> Person:
         return self._people[key][-1].record
@@ -215,7 +217,7 @@ class People:
         if life.clock_body == body:
             life.clock_body = owner
         self._people[body] = [entry]
-        self._lives[body] = _Life(new, body, began=entry.when)
+        self._lives[body] = _Life(new, body, entry.when, began=entry.when)
         self._owners[body] = body
         self._session.arts._attention_changed(owner)
         self._log("separate", body, asdict(person), share_memories, entry.reason)
@@ -231,7 +233,10 @@ class People:
 
     def attend(self, person: str, bodies: tuple[str, ...]) -> None:
         life = self._active(person)
+        previous = life.mind.focus
         life.mind = life.mind.attend(bodies)
+        for body in set(life.mind.focus).difference(previous):
+            self._focus_since[body] = self._session.now
         self._session.arts._attention_changed(person)
         self._log("focus", person, life.mind.focus)
 
@@ -276,8 +281,20 @@ class People:
         self._log("state", key, state, reason)
 
     def _set_state(self, key, state):
-        self._lives[key].state = state
+        life = self._lives[key]
+        if life.state != state:
+            life.state_since = self._session.now
+            life.state = state
         self._session.arts._attention_changed(key)
+
+    def active_since(self, key: str, *, body: str | None = None) -> Fraction:
+        """Reference start of current uninterrupted activity, optionally in one body."""
+        life = self._active(key)
+        if body is None:
+            return life.state_since
+        if not life.mind.can_direct(body):
+            raise ValueError("this body needs current attention")
+        return max(life.state_since, self._focus_since.get(body, Fraction()))
 
     def set_clock_body(self, key: str, body: str, *, reason: str) -> None:
         reason = label(reason)

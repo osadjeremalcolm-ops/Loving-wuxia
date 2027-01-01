@@ -145,6 +145,23 @@ class Endurance:
             if set(injury.blocked).intersection(uses):
                 raise ValueError(f"{key} prevents this use. {injury.function}")
 
+    def usable_since(self, body, *uses):
+        """Earliest uninterrupted use in this form, including clearance of old injuries."""
+        self.require(body, *uses)
+        c = self._session
+        since = max(c.people.active_since(c.people.owner(body), body=body),
+                    c.people.body_history(body)[-1].when)
+        for (who, _), rows in self._injuries.items():
+            if who != body:
+                continue
+            for old, new in zip(reversed(rows[:-1]), reversed(rows[1:])):
+                if new.when <= since:
+                    break
+                if old.injury and set(old.injury.blocked).intersection(uses):
+                    since = new.when
+                    break
+        return since
+
     def get(self, key) -> Effort:
         return self._efforts[label(key)]
 

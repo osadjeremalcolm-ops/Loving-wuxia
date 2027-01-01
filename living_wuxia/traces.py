@@ -65,6 +65,10 @@ class Traces:
     def leave(self, key, site, sign: SignOfPassage, *, maker=None, life=None) -> Trace:
         """A present body can leave many signs. A fallen tree may leave one too."""
         key, site = label(key), label(site)
+        if key.startswith("notice/"):
+            seed = self._session.adventures._waiting.get(key[len("notice/"):])
+            if seed and seed.notice:
+                raise ValueError("this sign is reserved for a future opening")
         if key in self._marks or not isinstance(sign, SignOfPassage):
             raise ValueError("identify a new sign")
         c, identity = self._session, None
