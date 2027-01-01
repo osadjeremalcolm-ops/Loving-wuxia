@@ -361,7 +361,7 @@ class Exploration:
         if new_road and seed is None:
             seed = self._seed or token_hex(16)
         options = dict(seed=seed, carry=carry, limit=limit, line=line, order=order, option=option)
-        if (new_road or (way in RIDES and (way, None) in c.civilisations._services(site))
+        if (new_road or way == "meet" or (way in RIDES and (way, None) in c.civilisations._services(site))
                 or (way == "streets" and site not in c.urban._towns)):
             probe = type(c).loads(c.dumps())
             probe.exploration._plan(way, **options)

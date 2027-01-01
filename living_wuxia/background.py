@@ -60,6 +60,7 @@ from .group_council import ACTIONS as COUNCIL, Challenge, Back, Resolve
 from .group_union import ACTIONS as UNION, Compact, Ratify, Seal
 from .harvest import _count, _exact
 from .intervals import Turning
+from .neighbour_paths import GuildShift, HallExercise
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,7 +120,9 @@ Action = (Purchase | Contribute | Disburse | Provision | TakeWatch | Petition | 
           | AnswerFamily | CelebrateMarriage | OfferKinship | OfferMarriage | RecogniseKin
           | SeparateMarriage | SettleHome | ClaimRight | JudgeRight | PayHouseDebt | VacateRight
           | GrantPart | LosePart | PreservePart | ReadCopy | AwakenBlood
-          | CheckPassage | CountYield | ReadRuling | VisitService | ChannelQi | SetDraw)
+          | CheckPassage | CountYield | ReadRuling | VisitService | ChannelQi | SetDraw
+          | GuildShift | HallExercise)
+_NEIGHBOURS = (GuildShift, HallExercise)
 _WORLD = (*OBSERVERS, *WATER)
 _LINEAGE = (*FAMILY, *ESTATES, *HERITAGE, AwakenBlood)
 _WILD = (*GATHERING, *BEASTS, *WILDLIFE)
@@ -131,7 +134,8 @@ _COLLECTIVE = (*GROUPS, *AIMS, *COUNCIL, *UNION)
 _ENCOUNTERS = (*SOCIAL, *TESTIMONY)
 _OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS,
                                           *_ENCOUNTERS, *_COLLECTIVE, *_PRACTICE, *_ADVENTURES,
-                                          *_COMMERCE, *_POLITICS, *_WILD, *_LINEAGE, *_WORLD, Invite)}
+                                          *_COMMERCE, *_POLITICS, *_WILD, *_LINEAGE, *_WORLD,
+                                          *_NEIGHBOURS, Invite)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -246,7 +250,9 @@ class Background:
         family = "background"
         if details[0] in ("plan", "revise"):
             actions = self._plans[details[1]][-1].ambition.options
-            if any(type(a) in _WORLD for a in actions):
+            if any(type(a) in _NEIGHBOURS for a in actions):
+                family = "neighbour_action"
+            elif any(type(a) in _WORLD for a in actions):
                 family = "world_action"
             elif any(type(a) in _LINEAGE for a in actions):
                 family = "family"
@@ -447,7 +453,8 @@ class Background:
             # a supplier or spends from the same purse at this exact instant.
             if hasattr(action, "claims"):
                 claims.update(action.claims(c, a.body, a.place))
-            if (isinstance(action, (_ADVENTURES + _COMMERCE + _POLITICS + _WILD + _LINEAGE + _WORLD))
+            if (isinstance(action, (_ADVENTURES + _COMMERCE + _POLITICS + _WILD + _LINEAGE
+                                    + _WORLD + _NEIGHBOURS))
                     or key in c.simulation._started):
                 world = c.atlas.place(a.place).world
                 task = (c.adventures.method(action.lead, action.method)
@@ -455,6 +462,9 @@ class Background:
                 if c.reading(world) - c.history.reading_at(world, row.when) < getattr(task, "minutes", 0):
                     obstacles.append("The full activity must follow the decision to pursue it.")
                     continue
+            if body and (issue := c.neighbours.obstacle(key, a.place, a.body, body)):
+                obstacles.append(issue)
+                continue
             if issue := action.blocked(c, a.body, a.place, protected):
                 obstacles.append(issue)
                 continue
@@ -518,7 +528,9 @@ class Background:
             raise ValueError("a turning already uses the review key")
         if isinstance(action, (Purchase, Shop)):
             c.harvest._new(event)
-        if isinstance(action, Rehearse):
+        if isinstance(action, GuildShift) and event in c.professions._records:
+            raise ValueError("a portfolio already uses this lesson key")
+        if isinstance(action, (Rehearse, GuildShift)):
             if f"background/lesson/{event}" in c.calendar._versions:
                 raise ValueError("a routine already uses the lesson key")
         if isinstance(action, Reflect) and f"background/reflection/{event}" in c.calendar._versions:
