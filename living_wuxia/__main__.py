@@ -1098,7 +1098,7 @@ def main() -> None:
     routes.add_argument("--carry", nargs=2, action="append", type=int, metavar=("CARGO", "UNITS"),
                         help="carry this many units of a numbered item from --paths")
     routes.add_argument("--line", type=int, help="number of the district relay for --way local")
-    routes.add_argument("--option", default="", help="choice for the street activity on the board")
+    routes.add_argument("--option", default="", help="choice of activity, practice method or combat intensity")
     routes.add_argument("--order", default="", help="numbered slips in sequence for --way trial")
     routes.add_argument("--within", type=int, help="maximum authorised travel time in minutes")
     examples.add_argument("--turn", type=Path, metavar="FILE",
@@ -1147,6 +1147,9 @@ def main() -> None:
                         help="compare a saved point with an earlier journal on the same branch")
     views.add_argument("--context", action="store_true", help="recall the scene and unfinished work")
     views.add_argument("--keeper", action="store_true", help="private GM briefing, includes spoilers")
+    parser.add_argument("--pacing", action="store_true",
+                        help="compare current cultivation and career histories with --keeper")
+    parser.add_argument("--course", metavar="KEY", help="focus the private pacing review on one course")
     views.add_argument("--paths", action="store_true", help="view paths and available cargo here")
     views.add_argument("--purse", action="store_true", help="inspect the player's money and time")
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
@@ -1177,6 +1180,10 @@ def main() -> None:
     context = args.context or args.keeper
     if context and not args.resume:
         parser.error("use --context or --keeper with --resume FILE")
+    if args.pacing and not args.keeper:
+        parser.error("use --keeper --pacing for a private career review")
+    if args.course is not None and not args.pacing:
+        parser.error("choose --pacing before selecting a course")
     if args.actor and not args.keeper:
         parser.error("private cast notes require --keeper")
     if args.depth is not None and (not context or args.depth <= 0):
@@ -1304,6 +1311,11 @@ def main() -> None:
                 print(c.continuity.player(*args.subject, limit=args.depth or 6).render())
             elif args.keeper:
                 print(c.continuity.keeper(*args.subject, cast=args.actor, limit=args.depth or 4).render())
+                if args.pacing:
+                    body = c.scenes.body()
+                    print(c.lifetime_balance.review(body, args.course).render())
+                    if briefing := c.balance.briefing(body, args.course):
+                        print(briefing)
             elif args.remember or args.dismiss:
                 print(c.continuity.player(*args.subject).render())
             elif args.paths:

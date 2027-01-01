@@ -37,6 +37,21 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Test your footing and your reserves
+
+[**Package XXIV · Balance and progression calibration**](docs/progression-balance.md) lets a beginner work on the first turn, a practitioner test a guard under pressure and an adept spend qi to rehearse a difficult return. A keeper can inspect the next real obstacle and compare three paths through a lifetime.
+
+```sh
+python3 -m living_wuxia --new --origin crown --form eel --standing merchant --choose training adept --choose coins 8 --seed 4 --save morning.json
+python3 -m living_wuxia --resume morning.json --paths
+python3 -m living_wuxia --journey morning.json --way practice --option pulse --panel auto --save turn.json
+python3 -m living_wuxia --resume turn.json --panel cultivation
+python3 -m living_wuxia --journey turn.json --way guard --option prolonged --panel auto --save watch.json
+python3 -m living_wuxia --resume watch.json --keeper --pacing --course foundation
+```
+
+The last command is private. See the [practice guide](docs/progression-balance.md) to compare methods, recover qi from a shared spring or a city inn and examine a breakthrough without letting a practice roll settle it.
+
 ## Open the cultivator record
 
 [**Package XXIII · Character panels and gameplay presentation**](docs/character-panels.md) gives you 17 views of the current campaign. At Birch Station, check your supplies and the unfinished guard drill. Answer Chen in your own words, then see what changed on the climb. You can also take a reading copy away from the game.

@@ -295,7 +295,8 @@ class Progression:
         person = label(person)
         revision = len(self._history[person])
         return tuple(k for k, a in self._attempts.items() if a.person == person
-                     and a.revision == revision and k not in self._results)
+                     and a.revision == revision and k not in self._results
+                     and not self._session.balance._deferred(k))
 
     def _pending(self, key):
         trial = self.attempt(key)
@@ -332,6 +333,7 @@ class Progression:
         for who in witnesses:
             c.people._active(who)
         if outcome == "success":
+            c.balance._confirm(key)
             if not evidence.lasting:
                 raise ValueError("establish a durable independent or integrated change")
             if trial.course and c.training.blockers(trial.course):

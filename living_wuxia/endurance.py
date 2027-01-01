@@ -165,6 +165,22 @@ class Endurance:
     def get(self, key) -> Effort:
         return self._efforts[label(key)]
 
+    def _supply(self, p):
+        """Check an effort against its live source, even before an interval opens."""
+        c = self._session
+        self.require(p.body, *p.uses)
+        world = c.atlas.place(c.atlas.position(p.body)).world
+        if not c.interiors.active(world):
+            raise ValueError("the place has been lost")
+        if p.support_world is not None and not c.cosmos.supported(p.support_world):
+            raise ValueError("the effort has lost its supporting world")
+        pool = c.reserves.get(p.body, p.pool)
+        if p.draw > pool.outlet:
+            raise ValueError("gross draw per cycle exceeds the outlet")
+        if p.draw and pool.innate and p.consequence is None:
+            raise ValueError("spending innate essence needs an actual consequence")
+        return pool, world
+
     def preview(self, *paces: Pace, until=None) -> Effort:
         """Stop at the first due question, depletion, shorter request or agreed end."""
         c = self._session
@@ -178,17 +194,7 @@ class Endurance:
         delay = point.duration
         sources = []
         for p in paces:
-            self.require(p.body, *p.uses)
-            world = c.atlas.place(c.atlas.position(p.body)).world
-            if not c.interiors.active(world):
-                raise ValueError("the place has been lost")
-            if p.support_world is not None and not c.cosmos.supported(p.support_world):
-                raise ValueError("the effort has lost its supporting world")
-            pool = c.reserves.get(p.body, p.pool)
-            if p.draw > pool.outlet:
-                raise ValueError("gross draw per cycle exceeds the outlet")
-            if p.draw and pool.innate and p.consequence is None:
-                raise ValueError("spending innate essence needs an actual consequence")
+            pool, world = self._supply(p)
             if p.draw > p.restore:
                 cover = pool.amount * p.per / (p.draw - p.restore)
                 delay = min(delay, cover / rates[world])

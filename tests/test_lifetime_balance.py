@@ -1,0 +1,151 @@
+"""Pacing can bring forward a review. Time alone cannot prove a crossing."""
+
+from fractions import Fraction
+from unittest import TestCase
+
+from living_wuxia import Body, Chronicle, Demonstration, Person, Place, new_campaign
+from living_wuxia.era_scale import YEAR
+from living_wuxia.lifetime_scale import assess_lifetime
+
+
+def _tuner(rank, *, age=40, year=YEAR, rate=1):
+    c = Chronicle()
+    c.add_world("reed")
+    c.add_world("bell", rate, parent="reed")
+    c.atlas.add_place("shop", Place("bell", "The tuner’s shop"))
+    c.people.add_person("yi", Person("Yi"), Body("Human"), place="shop")
+    c.progression.establish("yi", rank, basis="The tune survives the bell.")
+    if age is not None:
+        c.longevity.register("yi", age, year_minutes=year, reason="Household register")
+    return c
+
+
+class LifetimeBalanceTests(TestCase):
+    def test_three_historical_paths_do_not_grant_a_single_realm(self):
+        c = _tuner(0, age=16)
+        before = c.dumps()
+        study = c.lifetime_balance
+        self.assertEqual(study.project("yi")[0].years, (Fraction(180, 365),) * 3)
+        path = study.project("yi", first=0)
+        self.assertEqual([p.rank for p in path], list(range(1, 21)))
+        self.assertEqual(path[0].ages, (16, 16, 16))
+        self.assertEqual(path[3].years, (71, 22, 9))
+        self.assertEqual(path[18].ages, (2_600_000_002, 300_000_006, 30_000_009))
+        for row in path[:-1]:
+            self.assertIsNone(row.review_due)
+            self.assertEqual(row.years, row.reference_years)
+        for field in ("ages", "years", "reference_years", "review_due"):
+            self.assertIsNone(getattr(path[-1], field))
+        self.assertEqual(before, c.dumps())
+
+    def test_actual_prognosis_accounts_for_loss_and_clock_rate(self):
+        c = _tuner(3, age=304, year=YEAR // 2, rate=2)
+        assess_lifetime(c, "yi", 190, loss=20, reason="Persistent wound")
+        review = c.lifetime_balance.review("yi")
+        row = review.path[0]
+        self.assertEqual(review.life.age, 152)
+        self.assertEqual(row.years, (45, 11, 4))
+        self.assertEqual(row.ages, (197, 163, 156))
+        self.assertEqual(row.reference_years, (Fraction(45, 2), Fraction(11, 2), 2))
+        self.assertEqual(row.review_due, (True, False, False))
+        self.assertIn("18 y of body time · 9 y of reference time", review.render())
+        loaded = Chronicle.loads(c.dumps())
+        c.change_rate("bell", Fraction(1, 3), "The bell cracks")
+        self.assertEqual(c.lifetime_balance.project("yi")[0].reference_years, (135, 33, 12))
+        self.assertEqual(review, loaded.lifetime_balance.review("yi"))
+
+    def test_decline_wins_over_an_illustrative_lifespan_and_does_not_end_a_life(self):
+        c = _tuner(3)
+        assess_lifetime(c, "yi", 190, decline="Cracked return", horizon=4, reason="Review")
+        study = c.lifetime_balance
+        self.assertEqual(study.project("yi")[0].review_due, (True, True, True))
+        c.advance(5 * YEAR)
+        self.assertIn("Reassess now", study.review("yi").render())
+        self.assertEqual(c.progression.get("yi").rank, 3)
+        self.assertNotEqual(c.people.experience("yi").state, "ended")
+
+    def test_return_and_setback_retain_the_live_problem(self):
+        c = _tuner(5)
+        c.progression.change("yi", "regression", surviving=3, functions=(),
+                             basis="The store held.", reason="A broken seal")
+        c.training.begin("ring", "yi", "Hold a tune", target=4, steps=("strike", "release"))
+        c.advance(10)
+        c.training.record("ring", "Ring a bell", spent=7, completed=("strike",),
+                          retained=("timing",), conditions="A dry yard")
+        c.training.setback("ring", steps=("strike",), cause="Loose clapper")
+        c.training.block("ring", "The bell is stuck", cause="Wet rope")
+        c.progression.offer("once", "yi", "Call", course="ring", kind="natural")
+        c.progression.resolve("once", "partial", Demonstration(
+            "Held one note", "The bell", "uncertain", "timing"), changes="The note lasts longer")
+        c.progression.offer("twice", "yi", "Call again", course="ring", kind="natural")
+        before = c.dumps()
+        review = c.lifetime_balance.review("yi", "ring")
+        self.assertEqual(review.target.rank, 4)
+        self.assertEqual([row.returning for row in review.path[:3]], [True, True, False])
+        for part in ("regression", "Loose clapper", "Wet rope", "7 active minutes",
+                     "strike, release", "timing", "partial", "twice"):
+            self.assertIn(part, review.render())
+        self.assertEqual(before, c.dumps())
+
+    def test_no_age_or_renewal_is_invented(self):
+        c = _tuner(2, age=None)
+        self.assertIn("age unrecorded", c.lifetime_balance.review("yi").render())
+        with self.assertRaises(ValueError):
+            c.lifetime_balance.project("yi")
+        c.longevity.register("yi", 500, reason="Long-lived family")
+        assess_lifetime(c, "yi", None, depends_on="An old oath", reason="Examination")
+        report = c.lifetime_balance.review("yi")
+        self.assertIsNone(report.path[0].review_due)
+        self.assertIn("An old oath", report.render())
+
+    def test_upper_realms_keep_their_distinct_meanings(self):
+        for rank in range(21):
+            c = _tuner(rank)
+            review = c.lifetime_balance.review("yi")
+            self.assertEqual(len(review.path), 20 - rank)
+            self.assertTrue(review.render())
+        self.assertIsNone(review.target)
+        self.assertIn("Summit", review.render())
+        self.assertIn("exceptional moment", _tuner(19).lifetime_balance.review("yi").render())
+
+    def test_opening_has_no_assigned_realm_and_private_aptitude_stays_private(self):
+        c = new_campaign(choices={"training": "untrained", "talent": "Regional prodigy"}, seed=4)
+        before = c.dumps()
+        report = c.lifetime_balance.review(c.scenes.body(), "foundation")
+        self.assertEqual(report.target.rank, 1)
+        self.assertIn("no assigned realm", report.render())
+        self.assertIn("Regional prodigy", report.render())
+        self.assertNotIn("Regional prodigy", c.panels.folio())
+        self.assertEqual(before, c.dumps())
+
+    def test_reject_another_persons_course_and_invalid_first_intervals(self):
+        c = _tuner(0)
+        c.people.add_person("bo", Person("Bo"), Body("Human"), place="shop")
+        c.training.begin("rope", "bo", "Twist the rope")
+        with self.assertRaises(ValueError):
+            c.lifetime_balance.review("yi", "rope")
+        for first in (-1, False, 1.5):
+            with self.assertRaises((ValueError, TypeError)):
+                c.lifetime_balance.project("yi", first=first)
+        with self.assertRaises(ValueError):
+            _tuner(1).lifetime_balance.project("yi", first=0)
+
+    def test_two_bodies_share_attainment_without_sharing_age(self):
+        c = _tuner(3, age=36, rate=3)
+        c.atlas.add_place("bank", Place("reed", "Lower bank"))
+        c.people.attach("yi", "shell", Body("Fox"), place="bank", reason="A loan")
+        c.longevity.register("shell", 12, reason="Keeper of the bank")
+        c.advance(2 * YEAR)
+        shell = c.lifetime_balance.review("shell")
+        self.assertEqual(shell.life.age, 14)
+        self.assertEqual(shell.life.mind_years, 6)
+        self.assertEqual(shell.path[0].ages, (59, 25, 18))
+        original = c.lifetime_balance.review("yi")
+        self.assertEqual(original.life.age, 42)
+        self.assertEqual(original.path[0].reference_years.practitioner, 15)
+        c.people.lose_body("shell", reason="The loan ended")
+        with self.assertRaises(ValueError):
+            c.lifetime_balance.project("shell")
+        c.people.set_state("yi", "ended", reason="No surviving return")
+        with self.assertRaises(ValueError):
+            c.lifetime_balance.review("yi")

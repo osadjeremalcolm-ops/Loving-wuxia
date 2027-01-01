@@ -15,6 +15,7 @@ from .wayfarer_wilds import seed_wilds, wild_view
 
 
 WAYS = ("high", "low", "back", "wild", "town", "cut", "survey", "gather", "rest", "buy", "import",
+        "guard", "practice", "meditate",
         *RIDES, *ACTIVITIES, *CHOICES)
 _GATES = {"ferry", "kiln", "clinic", "weir", "market"}
 _LEGS = {"back": "/back", "wild": "/out", "town": "/in", "cut": "/cut"}
@@ -299,6 +300,16 @@ class Exploration:
                 lines.append(f"{way}  ·  One {offer.name}, {offer.price} copper")
         lines.extend(c.civilisations.guide(body))
         lines.extend(c.urban.guide(body))
+        from .quiet_practice import quiet_guide
+        lines.extend(c.balance.guide(body))
+        lines.extend(quiet_guide(c, body))
+        for intensity in ("intense", "prolonged"):
+            try:
+                guard = c.combat_balance.guard(body, intensity)
+            except (KeyError, ValueError):
+                continue
+            pace, = guard.paces
+            lines.append(f"guard --option {intensity}  ·  1 min · {pace.draw / pace.per} stamina")
         lines.append("rest  ·  Rest here for 30 min")
         for i, (_, name, quantity) in enumerate(self.pack(), 1):
             lines.append(f"Cargo {i}  ·  {name} × {quantity}")
@@ -318,10 +329,19 @@ class Exploration:
             raise ValueError("supply a seed only when setting out on an upper or lower road")
         if (way != "local" and line is not None) or (way != "trial" and order != ""):
             raise ValueError("use a district line only for local and an order only for trial")
+        if way in ("guard", "practice", "meditate"):
+            if carry or limit is not None:
+                raise ValueError("cargo and travel limits belong to a journey")
+            if way == "guard":
+                return c.combat_balance.guard(body, option or "intense")
+            if way == "practice":
+                return c.balance.step(body, mode=option or "measured")
+            from .quiet_practice import quiet_step
+            return quiet_step(c, body, option)
         if way in CHOICES:
             return c.urban.step(body, way, carry, limit, option)
         if option != "":
-            raise ValueError("only street activities take an option")
+            raise ValueError("this activity takes no option")
         if (way in RIDES or way in ACTIVITIES
                 or way in ("buy", "import") and c.civilisations.at(site)):
             return c.civilisations.step(body, way, carry, limit, line, order)

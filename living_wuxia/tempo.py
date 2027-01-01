@@ -148,9 +148,10 @@ class CombatPace:
 
     def _resolve(self, c):
         who = c.people.owner(self.body)
-        profile = tempo(c.progression.get(who).rank)
+        rank = c.progression.get(who).rank
         duration = self.benchmark
         if isinstance(duration, str):
+            profile = tempo(rank)
             bounds = (profile.intense_minutes if self.intensity == "intense"
                       else profile.prolonged_minutes)
             if bounds is None:
