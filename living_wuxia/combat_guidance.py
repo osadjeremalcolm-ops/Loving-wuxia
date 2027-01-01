@@ -195,12 +195,15 @@ class CombatGuidance:
         if not foes:
             return ""
         target = min(foes, key=lambda b: separation(pos.entrant, fight.positions[b].entrant))
+        if ordered := c.sustained.instruction(fight.key, body, target):
+            return ordered.art
         now = c.reading(c.atlas.place(fight.site).world)
         for move in (*pos.entrant.options, *c.combat.repertoire(fight.key, body)):
             if move.tactic not in ("attack", "counter", "retreat", "evade") or not move.art:
                 continue
             try:
                 own = prepare(c, fight, pos, target, move, response("hold"), now)
+                c.protection.check_release(body, dict(own.costs), at=now + own.ready_us / 60_000_000)
                 if move.tactic in ("attack", "counter"):
                     distance = separation(pos.entrant, fight.positions[target].entrant)
                     if distance > own.reach:

@@ -37,6 +37,10 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Give the cicadas their orders
+
+[**Package XXXV · Endurance, autonomous techniques and battlefield consequences**](docs/endurance-and-command.md) lets the keeper take a standing instruction into a real exchange and skip an unchanged contest to the next meaningful decision. [Reserve defensive flow](docs/flow-reserve.md), [weigh the rising cost of repeated repair](docs/repair-load.md) and [follow a strike into a damaged market or gate](docs/scar-consequences.md). The keeper decides what is visible, who changes tactics and what the characters risk.
+
 ## Survive the next hit
 
 [**Package XXXIV · Protective arts and attrition**](docs/protective-arts.md) includes a playable twenty-hit test. A cultivator can spend their last safe reserves without suffering a single wound. Set standing orders, [maintain a contested technique or spend extra on one strike](docs/sustained-arts.md), [press an injury or interrupt its repair](docs/trauma.md), and [assess whether a fighter would yield](docs/combat-guidance.md). The keeper can review strengths and gaps at all thirty realms without assigning mandatory techniques.

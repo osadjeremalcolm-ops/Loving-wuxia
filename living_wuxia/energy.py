@@ -443,7 +443,9 @@ class Energy:
         now = c.reading(world)
         self._settled(body)
         first = len(c._journal)
+        c.protection.check_release(body, {"qi": qi})
         c.reserves.spend(body, {"qi": qi}, reason=evidence)
+        c.protection._released(body, {"qi": qi})
         self._last[body] = world, now + Fraction(1, 60)
         self._gathered[body, art] = (stamp, world, now + 1, p.gathered + qi,
                                      len(c.arts.history(who, art)))

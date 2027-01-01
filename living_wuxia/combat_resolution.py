@@ -103,6 +103,14 @@ class Side:
                                weapon=move.weapon, pill=move.pill, armour=self.armour,
                                zone=_zone(incoming), kind=incoming.kind, contact=contact,
                                armour_contact=armour_contact, loads=loads)
+        if self.costs:
+            # Invocation already metered the art. Equipment, projection and extra
+            # output share the same burst, including on a miss.
+            other = dict(self.costs)
+            if move.art and key in c.arts._works:
+                for pool, paid in c.arts.get(key).costs:
+                    other[pool] = max(0, other.get(pool, 0) - paid)
+            c.protection._released(self.body, other)
 
 
 def _pace(fighter, profile, move, *, embodied=False):
@@ -400,6 +408,8 @@ def evaluate(c, fight, action, start, now, world):
         atk, defence, maintained = c.sustained.exchange(fight, atk, defence, start, duration, now)
     # Supplying a longer narrative duration cannot put a late counter ahead of contact.
     for side in (atk, defence):
+        if side.costs:
+            c.protection.check_release(side.body, dict(side.costs), at=start + duration)
         if side.qi_pace:
             seconds = max(Fraction(), start + duration - now) * 60
             draw = seconds * side.qi_pace.draw

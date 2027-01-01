@@ -14,6 +14,18 @@ _SECONDS = (0, 3600, 1800, 900, 300, 120, 60, 30, 15, 8, 4, 2, 1)
 _FLESH = ("physical", "vitality")
 
 
+def _seconds(rank):
+    return _SECONDS[rank] if rank <= 12 else Fraction(1, rank - 11)
+
+
+@dataclass(frozen=True, slots=True)
+class _Load:
+    site: str
+    effort: Fraction
+    seconds: Fraction
+    remaining: Fraction
+
+
 @dataclass(frozen=True, slots=True)
 class Pulse:
     body: str
@@ -30,6 +42,7 @@ class Pulse:
     rebuilding: bool
     mode: str = "complete"
     legacy: bool = False
+    surcharge: Fraction = Fraction()
 
 
 class Regeneration:
@@ -41,6 +54,58 @@ class Regeneration:
         self._disruptors = {}
         self._marks = {}
         self._stable = set()
+        self._loads = {}
+
+    def _advance(self, elapsed):
+        """Follow individual bodies through time changes, including outside combat."""
+        c = self._session
+        for body in tuple(self._loads):
+            try:
+                owner = c.people.owner(body)
+            except KeyError:
+                del self._loads[body]
+                continue
+            if c.people.experience(owner).state == "ended":
+                del self._loads[body]
+                continue
+            seconds = 60 * elapsed[c.atlas.place(c.atlas.position(body)).world]
+            live = [replace(row, remaining=row.remaining - seconds)
+                    for row in self._loads[body] if row.remaining > seconds]
+            if live:
+                self._loads[body] = live
+            else:
+                del self._loads[body]
+
+    def load(self, body, incident):
+        """Residual work at this site and local seconds until it clears without new repair."""
+        site = self._session.endurance.active(body)[incident].site
+        strain, remaining = Fraction(), Fraction()
+        for row in self._loads.get(body, ()):
+            if overlaps(site, row.site):
+                strain += row.effort * row.remaining / row.seconds
+                remaining = max(remaining, row.remaining)
+        return strain, remaining
+
+    def _commit_load(self, pulse):
+        # A paid effort stresses the tissue even if another blow interrupts the work.
+        c, body = self._session, pulse.body
+        site = c.endurance.active(body)[pulse.incident].site
+        rank = c.progression.get(c.people.owner(body)).rank
+        # Use the largest layer, so repairing vitality alongside flesh counts once.
+        points = max(n for _, n in pulse.repairs)
+        effort = Fraction(min(points, 24), min(12, rank + 2))
+        seconds = max(6, 3 * _seconds(rank))
+        self._loads.setdefault(body, []).append(_Load(site, effort, seconds, seconds))
+
+    def _surcharge(self, body, incident, amount, factor, rank):
+        load, _ = self.load(body, incident)
+        if not load:
+            return Fraction()
+        # Early stores have whole-unit floors. Limit the increase to a signature
+        # release (six stamina for Body Tempering), even under continuous attack.
+        ceiling = Fraction(6) if rank == 1 else self._session.energy.cost(body, "signature")
+        unit = min(ceiling / 8, 3 * amount)
+        return factor * min(ceiling, unit * load ** 2)
 
     def _log(self, first, *event):
         self._session._journal[first:] = [["regeneration", *event]]
@@ -136,8 +201,10 @@ class Regeneration:
         if c.progression.sealed(c.people.owner(body), *uses):
             raise ValueError("a sealed use cannot be forced")
         costs = {"stamina": 2} if rank == 1 else {"qi": c.energy.cost(body, "defence")}
+        c.protection.check_release(body, costs)
         first = len(c._journal)
         c.reserves.spend(body, costs, reason=evidence)
+        c.protection._released(body, costs)
         self._braces[encounter, body] = brace
         self._record(first, "force", encounter, body, incident, use, evidence)
         return costs
@@ -175,6 +242,10 @@ class Regeneration:
 
     def brief(self, body):
         for incident in self._session.endurance.active(body):
+            load, remaining = self.load(body, incident)
+            if load:
+                yield (f"{incident} · repeated repair · load {float(load):.2f} · "
+                       f"clears in {float(remaining):.3g} local seconds")
             if mark := self._marks.get((body, incident)):
                 yield f"{incident} · {mark} blocks repair · counter with {self._disruptors[mark][0]}"
             if (body, incident) in self._stable:
@@ -191,7 +262,8 @@ class Regeneration:
                     continue
                 duration = (offer.due - self._session.reading(offer.world)) * 60
                 cost = ", ".join(f"{n} {pool}" for pool, n in offer.costs)
-                yield f"Possible repair · {incident} · {duration}s · {cost}"
+                extra = f" · includes {offer.surcharge} for repeated repair" if offer.surcharge else ""
+                yield f"Possible repair · {incident} · {duration}s · {cost}{extra}"
         for key, pulse in self._pulses.items():
             if pulse.body == body:
                 mode = "Rebuilding" if pulse.rebuilding else "Regenerating"
@@ -241,7 +313,7 @@ class Regeneration:
                 c.integrity._requirements.get((body, incident)))
 
     def quote(self, body, incident, *, art="", gift="", layers=_FLESH, conditions=(),
-              mode="complete", _legacy=False):
+              mode="complete", _legacy=False, _prior=False):
         """Choose natural repair, a known art, or a currently expressed bodily gift."""
         c = self._session
         body, incident = c.reserves._body(body), label(incident)
@@ -317,44 +389,56 @@ class Regeneration:
             repairs = (("physical", restored),)
         elif mode == "stabilise":
             repairs = ()
-        costs = {pool: amount * factor}
+        extra = Fraction()
+        if repairs and not (_legacy or _prior):
+            extra = self._surcharge(body, incident, amount, factor, rank)
+        costs = {pool: amount * factor + extra}
         if art:
-            costs[pool] = max(amount, c.arts._charges[art].get(pool, 0))
+            base = max(amount, c.arts._charges[art].get(pool, 0))
+            if extra and pool == "qi" and c.energy.scaled(body, art):
+                base = max(base, c.energy.price(body, art, conditions=conditions).due)
+            costs[pool] = base + extra
             check = c.arts.assess(art, body, conditions=conditions, costs=costs)
             if not check.possible:
                 raise ValueError(f"unavailable repair · {check.missing or check.occupied or check.shortage}")
             costs = dict(check.costs)
         else:
             c.reserves.check(body, costs)
-        seconds = _SECONDS[rank] if rank <= 12 else Fraction(1, rank - 11)
+        c.protection.check_release(body, costs)
+        seconds = _seconds(rank)
         world = c.atlas.place(site).world
         due = c.reading(world) + max(minimum, Fraction(seconds, 60) * (3 if deep else 1) * factor)
         stamp = self._stamp(body, incident, art, expressions, uses, _legacy)
         return Pulse(body, incident, tuple(costs.items()), repairs, world, due, c.now, art,
-                     expressions, uses, stamp, rebuilding, mode, _legacy)
+                     expressions, uses, stamp, rebuilding, mode, _legacy, extra)
 
     def begin(self, key, body, incident, *, evidence, art="", gift="", layers=_FLESH, conditions=(),
-              mode="complete", _legacy=False):
+              mode="complete", _legacy=False, _prior=False):
         """Pay one instalment. The next due turning offers a decision during an exchange."""
         c, key, evidence = self._session, label(key), label(evidence)
         if key in c.intervals._turnings or c.simulation._reserved(key) or key in c.arts._works:
             raise ValueError("select a fresh pulse key")
         layers, conditions = _distinct(layers), _distinct(conditions)
         p = self.quote(body, incident, art=art, gift=gift, layers=layers, conditions=conditions,
-                       mode=mode, _legacy=_legacy)
+                       mode=mode, _legacy=_legacy, _prior=_prior)
         first = len(c._journal)
         if p.art:
             c.arts.invoke(key, p.art, p.body, target=p.body, result=evidence,
                           conditions=conditions, costs=dict(p.costs))
         else:
             c.reserves.spend(p.body, dict(p.costs), reason=evidence)
+            c.protection._released(p.body, dict(p.costs))
         c.intervals.schedule(key, Turning(p.world, p.due, evidence, "Is the repair still supported?"))
         self._pulses[key] = p
         args = key, p.body, p.incident, evidence, p.art, gift, layers, conditions
         if _legacy:
             self._log(first, "begin", *args)
-        else:
+        elif _prior:
             self._record(first, "mend", *args, mode)
+        else:
+            if p.repairs:
+                self._commit_load(p)
+            c._journal[first:] = [["reconstruction", "repair", *args, mode]]
         return p
 
     def _close(self, key, reason):
@@ -408,9 +492,9 @@ class Regeneration:
             case ["begin", key, body, incident, evidence, art, gift, layers, conditions]:
                 self.begin(key, body, incident, evidence=evidence, art=art, gift=gift,
                            layers=layers, conditions=conditions, _legacy=True)
-            case ["mend", key, body, incident, evidence, art, gift, layers, conditions, mode]:
+            case ["mend" | "repair" as kind, key, body, incident, evidence, art, gift, layers, conditions, mode]:
                 self.begin(key, body, incident, evidence=evidence, art=art, gift=gift,
-                           layers=layers, conditions=conditions, mode=mode)
+                           layers=layers, conditions=conditions, mode=mode, _prior=kind == "mend")
             case ["disruptive", art, counter, evidence, layers]:
                 self.disruptive(art, counter=counter, evidence=evidence, layers=layers)
             case ["force", encounter, body, incident, use, evidence]:

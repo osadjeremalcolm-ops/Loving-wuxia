@@ -115,6 +115,7 @@ class Defences:
         if not price:
             raise ValueError("a defence requires a usable reserve")
         c.reserves.check(body, {pool: price})
+        c.protection.check_release(body, {pool: price})
         until = now + Fraction(seconds, 60)
         if working and (end := c.arts.get(working).until) is not None:
             until = min(until, end)
@@ -127,6 +128,7 @@ class Defences:
         c = self._session
         first = len(c._journal)
         c.reserves.spend(body, {w.pool: w.price}, reason=w.evidence)
+        c.protection._released(body, {w.pool: w.price})
         self._wards[encounter, body] = w
         world = c.atlas.place(c.atlas.position(body)).world
         self._ready[encounter, body] = c.reading(world) + Fraction(1, 60)
