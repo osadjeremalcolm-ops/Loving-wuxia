@@ -15,6 +15,11 @@ from .census import Census, Change, Count
 from .channels import (Channel, ChannelChange, Channels, ChannelUse, Circulation, Current,
                        Openings, Restriction)
 from .chronicle import Account, Chronicle
+from .combat import Combat, ExchangeReport
+from .combat_moves import Move, Ground, Fighter, ExchangeAction
+from .combat_methods import CombatMethod, CombatProfile
+from .combat_world import Wing
+from .armaments import GearProfile
 from .campaign import CharacterDraft, new_campaign, new_draft
 from .origins import OriginDraft
 from .universal import WorldDraft, start_world
@@ -159,6 +164,8 @@ from .turns import Buy, Practice as TurnPractice, Say, Step, Travel, Turns
 from .turn_checks import Attempt as TurnAttempt, Exposure as TurnExposure
 
 __all__ = [
+    "Combat", "Move", "Ground", "Fighter", "ExchangeAction", "ExchangeReport",
+    "CombatMethod", "CombatProfile", "GearProfile", "Wing",
     "Brood", "Budget", "Cultivar", "Economy", "Estate", "Estates", "EstateReport", "Fabrication",
     "Herd", "Husbandry", "Installation", "MarketTask", "Produce", "ProjectEstimate", "Recipe",
     "Spring", "Stewardship",

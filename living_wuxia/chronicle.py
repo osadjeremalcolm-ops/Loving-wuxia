@@ -27,6 +27,10 @@ from .diplomacy import Diplomacy
 from .directions import Directions
 from .discoveries import Discoveries
 from .districts import Districts
+from .armaments import Armaments
+from .combat import Combat
+from .combat_methods import CombatMethods
+from .combat_world import Battlefields
 from .economy import Economy
 from .endurance import Endurance
 from .estates import Estates
@@ -116,7 +120,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 50)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 51)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -275,6 +279,10 @@ class Chronicle:
         self.husbandry = Husbandry(self)
         self.fabrication = Fabrication(self)
         self.economy = Economy(self)
+        self.armaments = Armaments(self)
+        self.methods = CombatMethods(self)
+        self.battlefields = Battlefields(self)
+        self.combat = Combat(self)
         self.continuity = Continuity(self)
         self.panels = Panels(self)
         self.lifetime_balance = LifetimeBalance(self)
@@ -420,6 +428,12 @@ class Chronicle:
             "economy": (49, self.economy),
             "enterprise": (49, self.background),
             "livelihood": (49, self.turns),
+            "armament": (50, self.armaments),
+            "art_check": (50, self.arts),
+            "combat_method": (50, self.methods),
+            "battlefield": (50, self.battlefields),
+            "combat": (50, self.combat),
+            "fight": (50, self.turns),
             "answer_rule": (38, self.simulation),
         }
 
@@ -638,7 +652,7 @@ class Chronicle:
                         owner._replay(details)
                         if (owner in (self.background, self.personality, self.bouts,
                                       self.scenes, self.relationships, self.wilds, self.reserves,
-                                      self.simulation, self.lives, self.turns, self.souls)
+                                      self.simulation, self.lives, self.turns, self.souls, self.arts)
                                 and self._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:

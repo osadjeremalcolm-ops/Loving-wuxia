@@ -9,6 +9,7 @@ from fractions import Fraction
 
 from .background import Invite, Relay, _wire
 from .directions import Clause
+from .combat_moves import ExchangeAction
 from .endurance import Pace
 from .geography import label
 from .harvest import _count, _exact
@@ -55,7 +56,7 @@ class Say:
 
 
 _ACTIONS = {a.__name__: a for a in (Say, Buy, Travel, Practice, Attempt, Fieldwork, CityTask, StreetTask,
-                                         QuietPractice, Exercise, MarketTask)}
+                                         QuietPractice, Exercise, MarketTask, ExchangeAction)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,7 +64,7 @@ class Step:
     """None leaves an arbitrary act for the GM. Time still uses the same watch."""
 
     clause: Clause
-    action: Say | Buy | Travel | Practice | Attempt | Fieldwork | CityTask | StreetTask | QuietPractice | Exercise | MarketTask | None
+    action: Say | Buy | Travel | Practice | Attempt | Fieldwork | CityTask | StreetTask | QuietPractice | Exercise | MarketTask | ExchangeAction | None
     _: KW_ONLY
     duration: Fraction = Fraction()
     paces: tuple[Pace, ...] = ()
@@ -78,7 +79,7 @@ class Step:
             raise ValueError("pair speech with its actual audience")
         if isinstance(a, Say) and ((self.clause.kind == "gist") != (a.wording is not None)):
             raise ValueError("keep a quote verbatim and give words for a gist")
-        rolled = isinstance(a, Exercise) or isinstance(a, Attempt) and a.basis is None
+        rolled = isinstance(a, (Exercise, ExchangeAction)) or isinstance(a, Attempt) and a.basis is None
         if self.face is not None and (not rolled or type(self.face) is not int
                                       or not 1 <= self.face <= 20):
             raise ValueError("only an uncertain attempt may specify a d20 face")
@@ -92,9 +93,9 @@ class Step:
         paces = tuple(self.paces)
         if any(type(p) is not Pace for p in paces):
             raise TypeError("specify a steady effort for each affected pool")
-        if len({p.pool for p in paces}) != len(paces):
+        if len({(p.body, p.pool) for p in paces}) != len(paces):
             raise ValueError("combine demands on the same reserve")
-        if paces and not (self.duration or isinstance(a, (Travel, Practice, QuietPractice, Exercise))
+        if paces and not (self.duration or isinstance(a, (Travel, Practice, QuietPractice, Exercise, ExchangeAction))
                           or isinstance(a, (CityTask, StreetTask, MarketTask)) and a.duration):
             raise ValueError("a steady effort needs elapsed time")
         object.__setattr__(self, "paces", paces)
@@ -205,7 +206,9 @@ class Turns:
         family = "turn"
         if details[0] == "plan":
             steps = self.get(details[1]).steps
-            if any(isinstance(step.action, MarketTask) for step in steps):
+            if any(isinstance(step.action, ExchangeAction) for step in steps):
+                family = "fight"
+            elif any(isinstance(step.action, MarketTask) for step in steps):
                 family = "livelihood"
             elif any(isinstance(step.action, (QuietPractice, Exercise)) for step in steps):
                 family = "practicework"
@@ -245,7 +248,10 @@ class Turns:
             c.longevity.exposure(subject)
         bindings = []
         for step in steps:
-            if any(p.body != body for p in step.paces):
+            if isinstance(step.action, ExchangeAction):
+                if len(steps) != 1 or step.paces != c.combat.assess(step.action).paces:
+                    raise ValueError("plan one exchange with both parties' exact effort")
+            elif any(p.body != body for p in step.paces):
                 raise ValueError("a player instruction may only spend that body's own reserves")
             a = step.action
             if isinstance(a, MarketTask) and step.paces != a.paces(body):
@@ -338,12 +344,14 @@ class Turns:
         c = self._session
         plan, step, binding = self._next(key)
         duration = self._duration(plan, step, binding)
+        if isinstance(step.action, ExchangeAction) and c.combat.assess(step.action).paces != step.paces:
+            raise ValueError("reassess both combatants' effort")
         if not duration or self._span or c.intervals.due():
             raise ValueError("start only one positive interval")
         world = c.atlas.place(c.atlas.position(plan.body)).world
         for p in step.paces:
-            c.endurance.require(plan.body, *p.uses)
-            pool = c.reserves.get(plan.body, p.pool)
+            c.endurance.require(p.body, *p.uses)
+            pool = c.reserves.get(p.body, p.pool)
             if p.draw > pool.outlet or p.draw and pool.innate and not p.consequence:
                 raise ValueError("the pool cannot sustain that effort on these terms")
             if p.support_world is not None and not c.cosmos.supported(p.support_world):
@@ -380,8 +388,10 @@ class Turns:
         if (c.intervals._current != self._span or self.event(plan.key) != self._span
                 or span.start + span.elapsed != c.reading(span.world)):
             raise ValueError("the action and the authorised watch no longer agree")
-        if isinstance(step.action, (Travel, Practice, Fieldwork, CityTask, StreetTask, QuietPractice, Exercise, MarketTask)):
-            step.action.validate(c, plan.body, binding, start=span.start)
+        if isinstance(step.action, (Travel, Practice, Fieldwork, CityTask, StreetTask, QuietPractice, Exercise, MarketTask, ExchangeAction)):
+            checked = step.action.validate(c, plan.body, binding, start=span.start)
+            if isinstance(step.action, ExchangeAction) and checked.paces != step.paces:
+                raise ValueError("the required combat effort has changed")
         elif isinstance(step.action, Attempt):
             step.action.check(c, plan.body, binding, event=self._span)
         return plan, step, span
@@ -443,7 +453,7 @@ class Turns:
             elif isinstance(a, Attempt):
                 draw = step.face if step.face is not None else face
                 text, result, used = a.finish(c, plan.body, event, binding, face=draw)
-            elif isinstance(a, Exercise):
+            elif isinstance(a, (Exercise, ExchangeAction)):
                 draw = step.face if step.face is not None else face
                 text, result, used = a.finish(c, plan.body, event, binding, start=start, face=draw)
             elif isinstance(a, Travel):
@@ -462,6 +472,8 @@ class Turns:
             contacts.append(a.seller)
         elif isinstance(a, MarketTask):
             contacts.append(binding[3])
+        elif isinstance(a, ExchangeAction):
+            contacts.extend((a.actor, a.target))
         elif isinstance(a, Attempt):
             contacts.append(a.target)
         for body in contacts:

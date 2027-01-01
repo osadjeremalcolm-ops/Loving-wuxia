@@ -1,6 +1,7 @@
 """Persistent roads beyond a starting district. A map belongs to its observer."""
 
 from dataclasses import asdict
+from fractions import Fraction
 from secrets import token_hex
 
 from .civilisations import ACTIVITIES, RIDES
@@ -16,10 +17,12 @@ from .wayfarer_wilds import seed_wilds, wild_view
 
 
 WAYS = ("high", "low", "back", "wild", "town", "cut", "survey", "gather", "rest", "buy", "import", "provisions", "labour", "herb", "greens",
-        "guard", "practice", "meditate", "market", "grounds", "home",
+        "guard", "practice", "meditate", "spar", "market", "grounds", "home",
         *RIDES, *ACTIVITIES, *CHOICES)
 _GATES = {"ferry", "kiln", "clinic", "weir", "market"}
 _LEGS = {"back": "/back", "wild": "/out", "town": "/in", "cut": "/cut"}
+_SCHOOLS = ("birth-clan", "sect")
+_SPAR = "One friendly bout to first touch at home. Bare hands. I will guard."
 
 
 _GREETINGS = {
@@ -305,6 +308,104 @@ class Exploration:
                 result.append((key, c.harvest.crop(lot.crop).name, lot.quantity))
         return tuple(result)
 
+    def _teacher(self, body, school, duration=Fraction(1, 60_000)):
+        c = self._session
+        if (school not in _SCHOOLS or school not in c.institutions._history
+                or c.atlas.position(body) != "home"
+                or _home(c, body) != "world"):
+            raise ValueError("choose a local instructor at your home branch")
+        who, teacher = c.people.owner(body), school + "/teacher"
+        seat = c.institutions.get(school)
+        if teacher not in c.institutions.members(school, "instructor"):
+            raise ValueError("the branch has no appointed instructor")
+        c.institutions.require(school, teacher, "teach")
+        if (who == teacher or seat.seat != "home" or who not in c.institutions.members(school)
+                or c.people.owner(teacher) != teacher
+                or teacher not in c.people.specialists(seat.teaching, present="home",
+                                                       teaching=True, available=True)):
+            raise ValueError("the instructor cannot give this lesson here")
+        end = c.now + c.reference_duration("sky", duration)
+        for actor, use in ((body, "strike"), (teacher, "guard")):
+            c.harvest._present(actor, "home")
+            c.endurance.require(actor, "practice", "combat", use)
+            person = c.people.owner(actor)
+            if (c.forces._free(person) > c.now or c.forces._booked(person, "sky", c.now, end)
+                    or c.reserves.get(actor, "stamina").amount <= 0):
+                raise ValueError("both participants need time and strength to practise")
+        return teacher
+
+    def _invitation(self, school):
+        c = self._session
+        prefix = f"spar/{school}/"
+        return next((k for k in reversed(c.social._proposals) if k.startswith(prefix)), "")
+
+    def offer_spar(self, school):
+        """GM action. Record this instructor's invitation, leaving the player's answer open."""
+        c = self._session
+        body = c.scenes.body()
+        teacher = self._teacher(body, school)
+        if c.turns.current() or c.intervals.current() or c.requests.pending():
+            raise ValueError("finish the current instruction before offering a lesson")
+        old = self._invitation(school)
+        if old in c.combat._fights and not c.combat.get(old).closed:
+            raise ValueError("finish the current bout first")
+        key = f"spar/{school}/{len(c._journal)}"
+        location = c.scenes.resume().location
+        name = c.people.person(teacher).name
+        cast = dict(c.scenes._company)
+        cast[teacher] = name
+        c.social.propose(key, teacher, (teacher, c.people.owner(body)), _SPAR)
+        c.social.answer(key, teacher, "accept")
+        c.scenes.pause(body, f'{name} offers a lesson. “{_SPAR}”', location=location,
+                       company=cast.items())
+        return key
+
+    def _sparring(self, body):
+        """Show only current invitations. Never answer one during a lookup."""
+        c = self._session
+        if c.atlas.position(body) != "home":
+            return
+        for school in _SCHOOLS:
+            key = self._invitation(school)
+            if not key:
+                continue
+            proposal = c.social.proposal(key)
+            who = c.people.owner(body)
+            decisions = {r.person: r.decision for r in c.social.answers(key)}
+            try:
+                teacher = self._teacher(body, school)
+            except (KeyError, ValueError):
+                continue
+            if (proposal.terms != _SPAR or proposal.proposer != teacher
+                    or proposal.participants != (teacher, who) or decisions.get(teacher) != "accept"
+                    or decisions.get(who) in ("withdraw", "decline")):
+                continue
+            fight = c.combat._fights.get(key)
+            if fight and (fight.closed or set(fight.positions) != {body, teacher}):
+                continue
+            if any(f.key != key and not f.closed and b in f.positions
+                   and f.positions[b].status == "engaged"
+                   for f in c.combat._fights.values() for b in (body, teacher)):
+                continue
+            yield school, key, teacher
+
+    def _spar(self, body, option):
+        from .combat_moves import Fighter, Ground, Move, response
+        c = self._session
+        offers = [row for row in self._sparring(body) if not option or row[0] == option]
+        if len(offers) != 1:
+            raise ValueError("choose one current invitation from your home instructor")
+        school, key, teacher = offers[0]
+        if not c.social.agreed(key):
+            c.social.answer(key, c.people.owner(body), "accept")
+        if key not in c.combat._fights:
+            c.combat.open(key, (Fighter(body), Fighter(teacher, at_mm=800)), purpose=_SPAR,
+                          ground=Ground(c.atlas.place("home").name), sparring=True, first_touch=True)
+        step = c.combat.step(key, body, teacher, Move("Try to touch the instructor's sleeve.",
+                            tactic="touch"), reply=response("guard"))
+        self._teacher(body, school, c.combat.assess(step.action).duration)
+        return step
+
     def guide(self):
         """Local choices, last known route timings and past visits. Never generate a preview."""
         c = self._session
@@ -341,6 +442,10 @@ class Exploration:
         from .quiet_practice import quiet_guide
         lines.extend(c.balance.guide(body))
         lines.extend(quiet_guide(c, body))
+        for school, key, teacher in self._sparring(body):
+            what = "Continue with" if key in c.combat._fights else "Accept the invitation from"
+            name = c.people.person(teacher).name
+            lines.append(f"spar --option {school}  ·  {what} {name} · bare hands, first touch")
         for intensity in ("intense", "prolonged"):
             try:
                 guard = c.combat_balance.guard(body, intensity)
@@ -367,11 +472,13 @@ class Exploration:
             raise ValueError("supply a seed only when setting out on an upper or lower road")
         if (way != "local" and line is not None) or (way != "trial" and order != ""):
             raise ValueError("use a district line only for local and an order only for trial")
-        if way in ("guard", "practice", "meditate"):
+        if way in ("guard", "practice", "meditate", "spar"):
             if carry or limit is not None:
                 raise ValueError("cargo and travel limits belong to a journey")
             if way == "guard":
                 return c.combat_balance.guard(body, option or "intense")
+            if way == "spar":
+                return self._spar(body, option)
             if way == "practice":
                 return c.balance.step(body, mode=option or "measured")
             from .quiet_practice import quiet_step
@@ -424,7 +531,7 @@ class Exploration:
         if new_road and seed is None:
             seed = self._default_seed(c.scenes.body())
         options = dict(seed=seed, carry=carry, limit=limit, line=line, order=order, option=option)
-        if (new_road or way in ("meet", "convene", "found")
+        if (new_road or way in ("meet", "convene", "found", "spar")
                 or (way in RIDES and (way, None) in c.civilisations._services(site))
                 or (way == "streets" and site not in c.urban._towns)):
             probe = type(c).loads(c.dumps(compact=True))

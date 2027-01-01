@@ -21,7 +21,7 @@ from .rulings import Factor
 from .training import _distinct
 
 
-_BENCH = {"pill": "furnace", "weapon": "forge", "tool": "workshop",
+_BENCH = {"pill": "furnace", "weapon": "forge", "armour": "forge", "tool": "workshop",
           "manual": "library", "technique": "library"}
 _LEAF = "working instructions"
 
@@ -42,7 +42,7 @@ class Recipe:
     grade: int = 1
     potency: int = 2
     pool: str = "qi"
-    action: str = "practise"
+    action: str | None = None
     limitation: str = "A controlled exercise in stable conditions."
     shelf_life: int = 30 * 1440
     duration: int = 60
@@ -54,8 +54,12 @@ class Recipe:
     fuel: int = 0
     release: int = 0
     rank: int = 0
+    functions: tuple[str, ...] = ()
 
     def __post_init__(self):
+        if self.action is None:
+            default = {"weapon": "strike", "armour": "guard"}.get(self.kind, "practise")
+            object.__setattr__(self, "action", default)
         _fields(self, required=("kind", "name", "effect", "pool", "action", "limitation"),
                 names=("traits", "conflicts"))
         if self.kind not in _BENCH or set(self.traits) & set(self.conflicts):
@@ -65,6 +69,9 @@ class Recipe:
                 object.__setattr__(self, attr, label(getattr(self, attr)))
         if self.parent and self.kind not in ("manual", "technique"):
             raise ValueError("only a teaching can build upon an earlier art")
+        object.__setattr__(self, "functions", _distinct(self.functions))
+        if self.functions and self.kind not in ("manual", "technique"):
+            raise ValueError("only a teaching can require cultivation functions")
         for n in (self.minutes, self.shelf_life, self.duration, self.potency):
             _count(n)
         for n in (self.fuel, self.release):
@@ -256,7 +263,10 @@ class Fabrication:
         self._jobs[key] = job
         if commission:
             self._commissioned[key] = estate
-        self._log(first, "begin", key, estate, maker, asdict(r), lots, skill, evidence, material,
+        fields = asdict(r)
+        if not r.functions:
+            fields.pop("functions")  # Keep earlier workshop journals byte-identical.
+        self._log(first, "begin", key, estate, maker, fields, lots, skill, evidence, material,
                   control, heat, wage, by, tool, commission)
         return job
 
@@ -271,7 +281,7 @@ class Fabrication:
                         origin=job.evidence, parent=r.parent or None)
         ability = Ability(r.name, job.evidence, r.action, "A declared target", r.effect,
                           f"{r.release} {r.pool}", "One application", r.limitation,
-                          "Correct the observed form", technique=key)
+                          "Correct the observed form", technique=key, functions=r.functions)
         c.arts.define(key, ability, costs={r.pool: r.release} if r.release else None)
 
     def finish(self, key):
@@ -309,7 +319,7 @@ class Fabrication:
                                    losses="Residue retained by the furnace")
             else:
                 c.creation.offer(key, r.name, QUALITY[q - 1], reason=job.evidence)
-                if r.kind in ("weapon", "tool"):
+                if r.kind in ("weapon", "armour", "tool"):
                     power = Function(r.name, r.action, r.effect, "Declared target", "Within reach",
                                      "One use", "Withdraw", "Finite working edge",
                                      r.limitation, r.traits)
@@ -380,6 +390,9 @@ class Fabrication:
             bad = any(s in self._toxins for s in active)
             return Factor("circumstances", -2 if bad else min(2, job.quality - 2),
                           active[-1].outcome)
+        if r.kind == "weapon":
+            return Factor("equipment", c.armaments.ready(body, action, weapon=key).equipment,
+                          r.effect)
         work, link = c.creation._done(key), c.creation.link(key)
         if work.holder != body or link.ended or link.parts != (key,) or not link.charges:
             raise ValueError("this implement is not in working order or in hand")
@@ -411,7 +424,13 @@ class Fabrication:
         work = c.creation._done(key)
         seller, payer = self.payee(key, work.holder), c.people.owner(buyer)
         c.harvest._present(work.holder, c.economy.get(market).place)
-        quote = c.economy.ask(market, product, quality=work.finish.quality or 3, grade=r.grade,
+        quality = work.finish.quality or 3
+        if product in ("weapon", "armour"):
+            gear = c.armaments.profile(key)
+            if price is None and (not gear.condition or not c.armaments.charges(key)):
+                raise ValueError("agree an explicit salvage price for exhausted gear")
+            quality = max(1, gear.effective)
+        quote = c.economy.ask(market, product, quality=quality, grade=r.grade,
                               replacement=replacement, freight=freight)
         units = c.creation.batch(key).remaining if product == "pill" else 1
         total = units * (quote if price is None else _count(price))
