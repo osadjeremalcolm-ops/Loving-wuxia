@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Let a rivalry change offscreen
+
+In [**The Split Oar**](docs/social-networks.md), two rival racers have twenty minutes to decide whether to enter together. You hold the last bronze tag downstream. Try `python3 -m living_wuxia --split-oar paired` and `python3 -m living_wuxia --split-oar short`. One extra copper in Xiu’s purse determines whether she can help Tan twice and still get home.
+
+The guide shows how to give NPCs their own reasons to trust a mentor, hold a grudge, mend a friendship or form an alliance. It also covers tracing a broken confidence, asking who knows whom and keeping the player's answer open.
+
 ## Let NPCs reconsider their plans
 
 In [**The Paper Bell**](docs/personal-decisions.md), a warning reaches two rivals at the plum stakes. Try `python3 -m living_wuxia --paper-bell trust` and `python3 -m living_wuxia --paper-bell doubt`. Change only Min's opinion of the messenger and see which request reaches the gong keeper first.
