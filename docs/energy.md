@@ -73,6 +73,8 @@ An art may include `"energy": {"tier": "signature", "rank": 8}` in a character b
 
 A graded exchange normally applies intense exertion to the acting body. Use `c.energy.stance(fight, b, "movement", "reinforcement", evidence="Guarding the ferry")` to select a different sustained demand in combat. Repeat without activities to return to the default. Inspect `c.combat.preview` before resolution. The keeper's `c.continuity.keeper().render()` includes the player's live measurements. An opponent's raw reserve stays private until established in the fiction.
 
+For [extended pressure in a fight](enduring-combat.md), the keeper can now advance all engaged combatants on one clock and return to the next decision. Recovery can include [a paid, interruptible response to a specific injury](combat-recovery.md).
+
 ## Earlier campaigns
 
 Loading a journal preserves its balances, prices, historical moves and outcomes. For an existing body, record any agreed change of units through `c.reserves.set` with evidence before `c.energy.adopt`. Adoption preserves a measured reserve. Review measured technique costs and supplies in the same units. A bespoke character can use `c.energy.adopt(b, evidence="Physician's measurement", full=False)` to start empty when no reserve has been established. A personal life assessment takes precedence over a generic human estimate. Age never sets a minimum or maximum attainment.

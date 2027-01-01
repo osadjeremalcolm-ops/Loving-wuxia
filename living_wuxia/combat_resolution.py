@@ -60,6 +60,8 @@ class Side:
     kind: str
     charge: Charge | None = None
     qi_pace: Pace | None = None
+    buffer: int = 0
+    ward: int = 0
 
     @property
     def reach(self):
@@ -76,7 +78,7 @@ class Side:
     def defence(self, kind):
         return max(0, self.profile.resistance(kind) + self.method.guard + self.aid.guard)
 
-    def commit(self, c, key, site, target, move, incoming, contact, armour_contact, result):
+    def commit(self, c, key, site, target, move, incoming, contact, armour_contact, result, *, opponent=None):
         c.battlefields.commit(key, self.body, target, **_support(move, site, self.conditions),
                               result=result)
         if move.art:
@@ -86,13 +88,21 @@ class Side:
             if self.charge and self.charge.costs:
                 c.reserves.spend(self.body, dict(self.charge.costs), reason=move.intent)
         if move.weapon or move.pill or self.armour:
+            loads = None
+            if opponent and move.tactic != "touch" and incoming.tactic != "touch":
+                # The weapon carries its own force into a collision. Only the
+                # armour facing a landed strike takes the penetrating load.
+                support = 2 * self.buffer
+                edge = max(self.force, opponent.equipment.protection + opponent.base_force)
+                loads = (max(0, edge - support),
+                         max(0, opponent.force + opponent.equipment.penetration - support))
             c.armaments.commit(self.body, move.action, target=target, result=result,
                                weapon=move.weapon, pill=move.pill, armour=self.armour,
                                zone=_zone(incoming), kind=incoming.kind, contact=contact,
-                               armour_contact=armour_contact)
+                               armour_contact=armour_contact, loads=loads)
 
 
-def _pace(fighter, profile, move):
+def _pace(fighter, profile, move, *, embodied=False):
     if move.tactic in PASSIVE:
         return None
     if profile.stamina is None:
@@ -103,9 +113,21 @@ def _pace(fighter, profile, move):
         minutes = fighter.benchmark
     elif profile.rank:
         bounds = getattr(tempo(profile.rank), move.intensity + "_minutes")
-        if not bounds:
+        if bounds:
+            minutes = bounds[0]
+        elif embodied:
+            # Comparison for sustaining this one body on its own clock. Higher laws
+            # and a person's actual demonstrated benchmark remain independent.
+            from .energy_scale import energy_scale
+            scale = energy_scale(profile.rank)
+            if move.intensity == "prolonged" and profile.rank <= 13:
+                minutes = (30, 60, 180)[profile.rank - 11] * 1440
+            else:
+                minutes = scale.capacity / scale.intense_per_second / 60
+                if move.intensity == "prolonged":
+                    minutes *= 10
+        else:
             raise ValueError("establish a local endurance benchmark for this fighter")
-        minutes = bounds[0]
     else:
         minutes = 3 if move.intensity == "intense" else 15
     if not profile.capacity:
@@ -146,11 +168,16 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
             uses.extend(("invoke", "concentration", move.art))
         c.endurance.require(body, *dict.fromkeys(uses))
     profile = c.methods.profile(body, legacy=not fight.cultivated)
+    if fight.enduring and move.tactic not in PASSIVE:
+        profile = c.last_resort.enhance(fight, body, profile)
     qi_pace = c.energy.battle(fight, body, move) if move.tactic not in PASSIVE else None
+    buffer = 0
     if qi_pace:
         c.endurance._supply(qi_pace)
         if "reinforcement" in qi_pace.uses:
             profile = replace(profile, force=profile.force + 1, guard=profile.guard + 2)
+            if fight.enduring:
+                buffer = min(5, 1 + profile.rank // 5)
         if "movement" in qi_pace.uses:
             profile = replace(profile, speed=profile.speed * Fraction(3, 2))
     if fight.advanced and move.tactic not in PASSIVE and move.kind in ("dao", "causal", "spatial"):
@@ -186,7 +213,7 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
     for pool, cost in (*gear.costs, *method.costs, *aid.costs, *extra):
         costs[pool] = costs.get(pool, 0) + cost
     c.reserves.check(body, costs)
-    pace = _pace(f, profile, move)
+    pace = _pace(f, profile, move, embodied=fight.enduring)
     if pace:
         c.endurance._supply(pace)
     delay = max(Fraction(), (pos.ready_at - start) * US)
@@ -195,7 +222,8 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
         delay += Fraction(1000 * move.advance_mm, profile.speed)
         delay += profile.reaction_us * (1 if responding else 2)
     return Side(body, profile, method, gear, aid, conditions, tuple(sorted(costs.items())),
-                pace, delay, f.armour, move.kind, charge, qi_pace)
+                pace, delay, f.armour, move.kind, charge, qi_pace, buffer,
+                c.defences._available(fight, body, incoming.kind) if fight.enduring else 0)
 
 
 @dataclass(frozen=True)
@@ -235,6 +263,8 @@ class Forecast:
             lines.append(f"{s.body} · reach {s.reach} mm · release {dict(s.costs)}")
             if s.qi_pace:
                 lines.append(f"Qi per second · {s.qi_pace.draw} · interval {s.qi_pace.draw * self.duration * 60}")
+            if s.buffer or s.ward:
+                lines.append(f"Impact protection · reinforcement {s.buffer} · ward up to {s.ward}")
             lines.extend((*s.method.notes, *s.equipment.notes, *s.aid.notes))
             lines.extend(f"{term.term} {term.amount:+d} · {term.reason}" for term in terms)
         if self.chances:
@@ -331,8 +361,8 @@ def evaluate(c, fight, action, start, now, world):
         if r.art and r.tactic == "counter":
             c.expressions.geometry(d, r.art, gap, defence.method.area)
     if fight.advanced and (m.formation or r.formation):
-        atk, defence = (c.expressions.contest(atk, m, defence, r, gap),
-                        c.expressions.contest(defence, r, atk, m, gap))
+        atk, defence = (c.expressions.contest(atk, m, defence, r, gap, enduring=fight.enduring),
+                        c.expressions.contest(defence, r, atk, m, gap, enduring=fight.enduring))
     if m.tactic in CLOSE and gap > atk.reach:
         raise ValueError("the method cannot reach. Close distance or use another method")
     response_us = defence.ready_us
@@ -413,10 +443,14 @@ def evaluate(c, fight, action, start, now, world):
                and atk.defence(r.kind) - defence.force < 7)
     counter_exposed = ()
     if counter and (defence.method.area or defence.aid.exposed):
+        centre = left
+        if fight.enduring and m.advance_mm and m.tactic != 'withdraw':
+            sign = 1 if left.at_mm <= right.at_mm else -1
+            centre = replace(left, at_mm=left.at_mm + sign * direction * m.advance_mm)
         counter_exposed = tuple(k for k, other in fight.positions.items()
                                 if k not in (a, d) and other.status == "engaged"
                                 and (k in defence.aid.exposed or defence.method.area
-                                     and separation(left, other.entrant) <= defence.method.area * 1000))
+                                     and separation(centre, other.entrant) <= defence.method.area * 1000))
     exposed = ()
     if atk.method.area and m.tactic in ("attack", "break"):
         exposed = tuple(k for k, other in fight.positions.items()

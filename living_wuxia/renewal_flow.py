@@ -58,13 +58,18 @@ class Supply:
             total = min(total, self.stock + seconds * self.production)
         return total
 
-    def cover(self, balance, draw, limit):
-        """First exhaustion in seconds, allowing a finite source to run out first."""
+    def exhaustion(self, balance, draw):
+        """Local seconds to exhaustion. None means the current source can keep up."""
+        limits = []
         if draw > self.rate:
-            limit = min(limit, balance / (draw - self.rate))
+            limits.append(balance / (draw - self.rate))
         if self.stock is not None and draw > self.production:
-            limit = min(limit, (balance + self.stock) / (draw - self.production))
-        return limit
+            limits.append((balance + self.stock) / (draw - self.production))
+        return min(limits, default=None)
+
+    def cover(self, balance, draw, limit):
+        end = self.exhaustion(balance, draw)
+        return limit if end is None else min(limit, end)
 
 
 @dataclass(frozen=True, slots=True)
