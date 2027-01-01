@@ -355,7 +355,10 @@ class FreeCreation:
         if not batch.remaining or c.reading(batch.world) >= batch.expires:
             raise ValueError("no effective servings remain")
         self._here(buyer, self._here(holder))
-        c.markets._pay(c.people.owner(buyer), c.people.owner(holder), price, reason)
+        if c.people.owner(buyer) == c.people.owner(holder):
+            raise ValueError("the holder cannot buy their own stock")
+        c.markets._pay(c.people.owner(buyer), c.fabrication.payee(key, holder), price, reason)
+        c.fabrication._commissioned.pop(key, None)
         self._works[key] = replace(self.get(key), holder=buyer)
         self._log("sell_batch", key, buyer, price, reason)
 

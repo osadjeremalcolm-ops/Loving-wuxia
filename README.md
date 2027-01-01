@@ -37,6 +37,17 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Run an estate or earn a living
+
+[**Package XXIX · Living estates, production and local economies**](docs/living-economy.md) connects [working buildings](docs/living-estates.md), [veins, crops and beasts](docs/living-husbandry.md), and [crafts, alchemy and teaching](docs/living-crafts.md) to the campaign clock and existing ledgers. Start penniless, work a shift and buy rice. The guide also follows a school's harvest into a paid firing and the patient's qi reserve.
+
+```sh
+python3 -m living_wuxia --new --origin world --choose site market --choose coins 0 --seed 42 --save market.json.gz
+python3 -m living_wuxia --journey market.json.gz --way labour --save shift.json.gz
+python3 -m living_wuxia --journey shift.json.gz --way provisions --save shop.json.gz
+python3 -m living_wuxia --resume shop.json.gz --panel inventory
+```
+
 ## Begin anywhere on the Reed Sky
 
 [**Universal character creation and dynamic origins**](docs/universal-character-creation.md) lets the contextual GM fix the player's premise and draw the rest. The engine records the district, kin, institutions, possessions, past training, private knowledge and first conversation in the ordinary campaign. Play can leave home immediately.

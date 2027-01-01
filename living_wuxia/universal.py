@@ -20,6 +20,7 @@ class WorldDraft(CharacterDraft):
     def __init__(self, *, concept="An open draw on the Reed Sky.", choices=None):
         super().__init__(concept=concept)
         self._fixed = {}
+        self._survey = True
         self._filled = False
         if choices is not None:
             if not isinstance(choices, dict):
@@ -53,7 +54,9 @@ class WorldDraft(CharacterDraft):
         c = Chronicle.loads(self.dumps(compact=True))
         c.lives.choose(PLAYER, "world-seed", seed, reason="Reproduce this draw.")
         c.lives.choose(PLAYER, "tickets", encode(tickets or {}), reason="Explicit draw tickets.")
-        settle(c, seed, normalise(self._fixed), tickets or {})
+        if self._survey:
+            c.lives.choose(PLAYER, "estate-survey", "1", reason="Include branch operating capital.")
+        settle(c, seed, normalise(self._fixed), tickets or {}, survey=self._survey)
         self._c, self._filled = c, True
         return self
 
@@ -112,6 +115,9 @@ class WorldDraft(CharacterDraft):
                     draft.choose(field[6:], json.loads(value, object_pairs_hook=_unique_fields))
                 case ["life", "choose", "player", "world-seed", seed, _] if not draft._filled:
                     tickets = json.loads(rows[cursor + 1][4], object_pairs_hook=_unique_fields)
+                    # A reviewed draft from before the survey retains its exact purse.
+                    draft._survey = (len(rows) > cursor + 2 and rows[cursor + 2][:4] ==
+                                     ["life", "choose", "player", "estate-survey"])
                     draft.fill(seed=seed, tickets=tickets)
                 case ["life", "draw", "player", field, ticket, reason] if ticket is not None:
                     draft.reroll(field, ticket=ticket, reason=reason)
@@ -135,6 +141,8 @@ class WorldDraft(CharacterDraft):
         affiliations = universal_institutions.establish(c, p, org)
         cast = contacts(c, p, b)
         items = belongings(c, p, b)
+        from .living_world import bootstrap
+        bootstrap(c, p, b, loc, family, org)
         if p["arrival"] == "transmigrated":
             lines.update({k: arts[k] for k in ("Realm", "Stamina", "Qi") if k in arts})
             lines["Evidence"] = "A district slip bears this body's name, age and a local map."

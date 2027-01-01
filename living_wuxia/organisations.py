@@ -316,6 +316,7 @@ class Organisations:
                 else:
                     unavailable.append(name)
             limits.update(lodging=plan.beds + plan.commuters, meals=plan.meals, teaching=teaching)
+        limits.update(c.estates.intake(opening, used, limits))
         closed = bool(c.admissions.closure(opening)) or not c.institutions.active(school)
         capacity = min(limits.values())
         return IntakeReport(used, post.capacity, capacity, tuple(unavailable),

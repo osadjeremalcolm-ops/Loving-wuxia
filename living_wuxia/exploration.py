@@ -6,6 +6,7 @@ from secrets import token_hex
 from .civilisations import ACTIVITIES, RIDES
 from .urban_life import CHOICES
 from .geography import label
+from .market_tasks import offers as market_offers
 from .harvest import _count
 from .origin_peoples import KIN
 from .wayfarer_lands import HOME, TERRAINS, Land, connect, generate
@@ -14,7 +15,7 @@ from .wayfarer_trade import counters, market, market_view, offers
 from .wayfarer_wilds import seed_wilds, wild_view
 
 
-WAYS = ("high", "low", "back", "wild", "town", "cut", "survey", "gather", "rest", "buy", "import",
+WAYS = ("high", "low", "back", "wild", "town", "cut", "survey", "gather", "rest", "buy", "import", "provisions", "labour", "herb", "greens",
         "guard", "practice", "meditate", "market", "grounds", "home",
         *RIDES, *ACTIVITIES, *CHOICES)
 _GATES = {"ferry", "kiln", "clinic", "weir", "market"}
@@ -162,6 +163,9 @@ class Exploration:
         connect(c, land, start)
         settle(c, land, parent)
         market(c, land, parent)
+        if c.economy.keys():
+            from .living_world import roadside
+            roadside(c, land)
         seed_wilds(c, land)
         self._register(world, start, land)
         return land.prefix + "/road"
@@ -331,6 +335,7 @@ class Exploration:
         for offer in self._offers(body, site, land):
             way = "import" if offer.stall.endswith("/imports") else "buy"
             lines.append(f"{way}  ·  One {offer.name}, {offer.price} copper")
+        lines.extend(a.task + "  ·  " + a.description for a in market_offers(c, body))
         lines.extend(c.civilisations.guide(body))
         lines.extend(c.urban.guide(body))
         from .quiet_practice import quiet_guide
@@ -391,6 +396,12 @@ class Exploration:
             return step
         if carry or limit is not None:
             raise ValueError("cargo and travel limits belong to a journey")
+        if way in ("provisions", "labour", "herb", "greens"):
+            for action in market_offers(c, body):
+                if way == action.task:
+                    action.check(c, body, action.bind(c, body))
+                    return Step(Clause("act", action.description), action, paces=action.paces(body))
+            raise ValueError("no such offer here")
         if way in ("buy", "import"):
             for item in self._offers(body, site, land):
                 if item.stall.endswith("/imports") == (way == "import"):

@@ -37,7 +37,7 @@ TEXT = {"surname", "name", "address", "gender", "personality", "voice", "ambitio
         "arrival", "memory", "prior_name", "prior_history", "history", "method", "goal",
         "reputation", "circumstance", "site", "keeper", "people", "training", "development",
         "constitution", "birth", "founding", "school", "qi_centre", *TABLES}
-OBJECTS = {"location", "family", "clan", "sect", "weights", "body", "scene", "debt"}
+OBJECTS = {"location", "family", "clan", "sect", "weights", "body", "scene", "debt", "economy", "estates"}
 LISTS = {"functions", "items", "memories", "gifts", "arts", "contacts", "languages",
          "ancestry", "faiths", "skills", "citizenship", "inherited"}
 FIELDS = TEXT | NUMBERS | OBJECTS | LISTS
@@ -124,7 +124,7 @@ def _instruction(people, age):
     return training_weights(people, min(max(int(ages[0][0]), age), int(ages[-1][0])))
 
 
-def settle(c, seed, b, tickets):
+def settle(c, seed, b, tickets, *, survey=True):
     from . import universal_map, universal_kin, universal_institutions
     loc = universal_map.resolve(seed, b.get("location", {}))
     p = {}
@@ -238,7 +238,8 @@ def settle(c, seed, b, tickets):
     for key, bins in TABLES.items():
         roll(key, bins)
     roll("constitution", CONSTITUTIONS.weights())
-    org = universal_institutions.resolve(seed, b.get("clan", {}), b.get("sect", {}), p)
+    org = universal_institutions.resolve(seed, b.get("clan", {}), b.get("sect", {}), p,
+                                         survey=survey)
     if org["clan"]:
         fix("clan", org["clan"]["name"])
         fix("clan_size", org["clan"]["members"])

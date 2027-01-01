@@ -62,7 +62,7 @@ def _art(value, line):
         raise ValueError(f"invalid art specification: {error}") from error
 
 
-def _branch(rng, spec, kind, p):
+def _branch(rng, spec, kind, p, *, survey):
     clan = kind != "disciple"
     mundane = kind == "mundane"
     name = f"{p['surname']} Clan" if clan else _name(rng)
@@ -92,8 +92,9 @@ def _branch(rng, spec, kind, p):
         f"The youngest branch at {p['home']} still owes the elders three years of tuition."))
     support = rng.choice(("A share of the district freight toll.", "Contributions at each lesson.",
                           "A levy on regional branches.", "A dwindling endowment."))
+    reserve = count * (5 if mundane else 12) if survey else count // 10
     return dict(kind=kind, name=label(spec.get("name", name)), members=count, rank=rank,
-                treasury=_count(spec.get("treasury", rng.randint(3, 40) + count // 10)),
+                treasury=_count(spec.get("treasury", rng.randint(3, 40) + reserve)),
                 teacher=label(spec.get("teacher", teacher)), history=label(spec.get("history", history)),
                 support=label(spec.get("support", support)), art=asdict(art), access=access,
                 role=label(spec.get("role", "registered kin" if clan else "outer disciple")),
@@ -101,7 +102,7 @@ def _branch(rng, spec, kind, p):
                 powers=list(_distinct(powers)))
 
 
-def resolve(seed, clan, sect, p):
+def resolve(seed, clan, sect, p, *, survey=True):
     result = {}
     for field, spec in (("clan", clan), ("sect", sect)):
         if not isinstance(spec, dict):
@@ -126,7 +127,7 @@ def resolve(seed, clan, sect, p):
         elif kind == "founder":
             record = _founder(rng, spec)
         else:
-            record = _branch(rng, spec, kind, p)
+            record = _branch(rng, spec, kind, p, survey=survey)
             if field == "clan" and "relatives" in spec:
                 if not isinstance(spec["relatives"], list):
                     raise ValueError("supply household roles for the clan roll")

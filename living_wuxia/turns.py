@@ -16,6 +16,7 @@ from .routes import minutes
 from .training import _distinct
 from .turn_checks import Attempt
 from .turn_tasks import Buy, Practice, Travel
+from .market_tasks import MarketTask
 from .wayfarer_work import Fieldwork
 from .quiet_practice import QuietPractice
 from .practice_balance import Exercise
@@ -54,7 +55,7 @@ class Say:
 
 
 _ACTIONS = {a.__name__: a for a in (Say, Buy, Travel, Practice, Attempt, Fieldwork, CityTask, StreetTask,
-                                         QuietPractice, Exercise)}
+                                         QuietPractice, Exercise, MarketTask)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,7 +63,7 @@ class Step:
     """None leaves an arbitrary act for the GM. Time still uses the same watch."""
 
     clause: Clause
-    action: Say | Buy | Travel | Practice | Attempt | Fieldwork | CityTask | StreetTask | QuietPractice | Exercise | None
+    action: Say | Buy | Travel | Practice | Attempt | Fieldwork | CityTask | StreetTask | QuietPractice | Exercise | MarketTask | None
     _: KW_ONLY
     duration: Fraction = Fraction()
     paces: tuple[Pace, ...] = ()
@@ -94,7 +95,7 @@ class Step:
         if len({p.pool for p in paces}) != len(paces):
             raise ValueError("combine demands on the same reserve")
         if paces and not (self.duration or isinstance(a, (Travel, Practice, QuietPractice, Exercise))
-                          or isinstance(a, (CityTask, StreetTask)) and a.duration):
+                          or isinstance(a, (CityTask, StreetTask, MarketTask)) and a.duration):
             raise ValueError("a steady effort needs elapsed time")
         object.__setattr__(self, "paces", paces)
 
@@ -204,7 +205,9 @@ class Turns:
         family = "turn"
         if details[0] == "plan":
             steps = self.get(details[1]).steps
-            if any(isinstance(step.action, (QuietPractice, Exercise)) for step in steps):
+            if any(isinstance(step.action, MarketTask) for step in steps):
+                family = "livelihood"
+            elif any(isinstance(step.action, (QuietPractice, Exercise)) for step in steps):
                 family = "practicework"
             elif any(isinstance(step.action, StreetTask) and step.action.task in sect_play.ACTIONS
                    for step in steps):
@@ -245,6 +248,8 @@ class Turns:
             if any(p.body != body for p in step.paces):
                 raise ValueError("a player instruction may only spend that body's own reserves")
             a = step.action
+            if isinstance(a, MarketTask) and step.paces != a.paces(body):
+                raise ValueError("include the cost of labour")
             if isinstance(a, Exercise) and step.paces != a.paces(body):
                 raise ValueError("include the full cost of the exercise")
             if isinstance(a, QuietPractice) and step.paces != (a.pace(body),):
@@ -375,7 +380,7 @@ class Turns:
         if (c.intervals._current != self._span or self.event(plan.key) != self._span
                 or span.start + span.elapsed != c.reading(span.world)):
             raise ValueError("the action and the authorised watch no longer agree")
-        if isinstance(step.action, (Travel, Practice, Fieldwork, CityTask, StreetTask, QuietPractice, Exercise)):
+        if isinstance(step.action, (Travel, Practice, Fieldwork, CityTask, StreetTask, QuietPractice, Exercise, MarketTask)):
             step.action.validate(c, plan.body, binding, start=span.start)
         elif isinstance(step.action, Attempt):
             step.action.check(c, plan.body, binding, event=self._span)
@@ -455,6 +460,8 @@ class Turns:
             contacts.extend(a.witnesses)
         elif isinstance(a, Buy):
             contacts.append(a.seller)
+        elif isinstance(a, MarketTask):
+            contacts.append(binding[3])
         elif isinstance(a, Attempt):
             contacts.append(a.target)
         for body in contacts:

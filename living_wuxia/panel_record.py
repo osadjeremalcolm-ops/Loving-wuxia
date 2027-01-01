@@ -148,6 +148,11 @@ def inventory(c):
     work, body, owner = snapshot(c), c.scenes.body(), c.scenes.player()
     cash = tuple(_means(work))
     sections = [Section("Funds", cash)] if cash else []
+    if not work.travelling:
+        from .market_tasks import offers
+        public = tuple((a.task.title(), a.description) for a in offers(c, body))
+        if public:
+            sections.append(Section("At the counter", public))
     for lot, n, state in _manifest(c, work):
         crop = c.harvest.crop(lot.crop)
         rows = [(state, f"{n} × {crop.unit}")]

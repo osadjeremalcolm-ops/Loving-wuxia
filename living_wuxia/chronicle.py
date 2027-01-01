@@ -27,7 +27,11 @@ from .diplomacy import Diplomacy
 from .directions import Directions
 from .discoveries import Discoveries
 from .districts import Districts
+from .economy import Economy
 from .endurance import Endurance
+from .estates import Estates
+from .fabrication import Fabrication
+from .husbandry import Husbandry
 from .escorts import Escorts
 from .expeditions import Expeditions
 from .exploration import Exploration
@@ -112,7 +116,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 49)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 50)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -267,6 +271,10 @@ class Chronicle:
         self.urban = UrbanLife(self)
         self.neighbours = Neighbours(self)
         self.sects = Sects(self)
+        self.estates = Estates(self)
+        self.husbandry = Husbandry(self)
+        self.fabrication = Fabrication(self)
+        self.economy = Economy(self)
         self.continuity = Continuity(self)
         self.panels = Panels(self)
         self.lifetime_balance = LifetimeBalance(self)
@@ -406,6 +414,12 @@ class Chronicle:
             "practicework": (47, self.turns),
             "examination": (47, self.balance),
             "arrival": (48, self.souls),
+            "estate": (49, self.estates),
+            "fabrication": (49, self.fabrication),
+            "husbandry": (49, self.husbandry),
+            "economy": (49, self.economy),
+            "enterprise": (49, self.background),
+            "livelihood": (49, self.turns),
             "answer_rule": (38, self.simulation),
         }
 

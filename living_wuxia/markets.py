@@ -239,6 +239,8 @@ class Markets:
         key, stock, reason = map(label, (key, stock, reason))
         c = self._session
         lot = c.harvest.lot(stock)
+        if stock in c.economy._offers:
+            raise ValueError("withdraw the existing market offer first")
         offer = c.services.quote(key).service
         if (lot.place != offer.place or c.harvest.crop(lot.crop).name != offer.what
                 or (offer.provider and c.people.owner(lot.holder) != offer.provider)):
@@ -273,6 +275,8 @@ class Markets:
             lot = c.harvest.lot(stock)
             if c.harvest.crop(lot.crop).name != offer.what:
                 raise ValueError("stock does not match the quoted product")
+            if stock in c.economy._offers:
+                raise ValueError("withdraw the existing market offer first")
             if lot.holder != seller or lot.place != offer.place:
                 raise ValueError("stock is elsewhere or held by another seller")
             if replay:
