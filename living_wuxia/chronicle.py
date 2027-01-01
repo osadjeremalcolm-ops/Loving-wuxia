@@ -56,6 +56,7 @@ from .laws import Laws
 from .leads import Leads
 from .legacies import Legacies
 from .letters import Letters
+from .lineages import Lineages
 from .lives import Lives
 from .longevity import Longevity
 from .markets import Markets
@@ -97,7 +98,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 36)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 37)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -221,6 +222,7 @@ class Chronicle:
         self.surveys = Surveys(self)
         self.leads = Leads(self)
         self.lives = Lives(self)
+        self.lineages = Lineages(self)
         self.intervals = Intervals(self)
         self.scenes = Scenes(self)
         self.directions = Directions(self)
@@ -341,6 +343,9 @@ class Chronicle:
             "ecology": (35, self.ecology),
             "wildlife": (35, self.background),
             "instinct": (35, self.personality),
+            "lineage": (36, self.lineages),
+            "family": (36, self.background),
+            "household_goals": (36, self.personality),
         }
 
     @property

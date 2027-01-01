@@ -103,7 +103,7 @@ class Gifts:
     def grant(self, key: str, body: str, gift: Gift, *, reason: str) -> GiftChange:
         """Establish a new instance, including a child's actual inherited expression."""
         key, body, reason = map(label, (key, body, reason))
-        if key in self._history or not isinstance(gift, Gift):
+        if key in self._history or key in self._session.lineages._sources or not isinstance(gift, Gift):
             raise ValueError("supply a fresh key and a Gift")
         owner = self._session.people.owner(body)
         entry = GiftChange(self._session.now, "grant", body, owner, gift, reason)
@@ -177,7 +177,8 @@ class Gifts:
              cost: str, reason: str, agreement: str | None = None) -> GiftChange:
         """Create only a specified impression. No original, skill or social office moves."""
         source, key, body = map(label, (source, key, body))
-        if key in self._history or not isinstance(gift, Gift) or gift.kind != "impression":
+        if (key in self._history or key in self._session.lineages._sources
+                or not isinstance(gift, Gift) or gift.kind != "impression"):
             raise ValueError("supply a fresh key and an impression")
         available = set(self.get(source).impressions).intersection(self._available(source))
         if not gift.expressions or not available.issuperset(gift.expressions):

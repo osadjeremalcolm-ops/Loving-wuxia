@@ -200,6 +200,8 @@ class Personality:
             family = "politics"
         if any(e[0] == "wildlife" for e in journal[start:]):
             family = "instinct"
+        if any(e[0] == "family" for e in journal[start:]):
+            family = "household_goals"
         journal[start:] = [[family, *details, journal[start:]]]
 
     def profiles(self, person):
