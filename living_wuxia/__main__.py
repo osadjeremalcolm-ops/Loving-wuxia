@@ -922,6 +922,8 @@ def show_worlds(kind):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     examples = parser.add_mutually_exclusive_group()
+    examples.add_argument("--ink-fan", action="store_true",
+                          help="Judge Yan's petitions at the Festival of Moths")
     examples.add_argument("--lantern-weir", nargs="?", choices=("share", "keep"), const="share",
                           help="Let the grove share its spring with the school or keep the flow")
     examples.add_argument("--rain-lock", nargs="?", choices=("paid", "short"), const="paid",
@@ -1017,6 +1019,17 @@ def main() -> None:
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
                           help="inspect a journal or a verified handover directory")
+    examples.add_argument("--reply", type=Path, metavar="FILE",
+                          help="answer the displayed invitation in a new journal")
+    examples.add_argument("--clarify", type=Path, metavar="FILE",
+                          help="give the GM's spoken clarification of a pending offer")
+    examples.add_argument("--play-on", type=Path, metavar="FILE",
+                          help="continue an authorised watch to the next stop in a new journal")
+    parser.add_argument("--decision", choices=("ask", "accept", "decline"),
+                        help="ask without deciding, accept the displayed terms or decline them")
+    parser.add_argument("--say", metavar="WORDS", help="the player's exact spoken reply")
+    parser.add_argument("--advance", action="store_true",
+                        help="after a final reply continue the existing watch to its next stop")
     parser.add_argument("--through", type=int, metavar="EDITION",
                         help="last handover chapter, 17 before scales, 18 to 26 for scales I to IX")
     views = parser.add_mutually_exclusive_group()
@@ -1030,17 +1043,36 @@ def main() -> None:
     args = parser.parse_args()
     if (args.weather is not None or args.blight) and not args.centuries:
         parser.error("choose --centuries for weather or blight")
-    if args.through is not None and (args.resume is None or not args.resume.is_dir()):
+    saved = args.resume or args.reply or args.clarify or args.play_on
+    if args.through is not None and (saved is None or not saved.is_dir()):
         parser.error("select an earlier edition only for a handover directory")
-    if args.resume is not None:
-        if args.save:
+    if args.reply is None and (args.decision or args.advance):
+        parser.error("use --reply FILE for a spoken decision")
+    if args.say is not None and not (args.reply or args.clarify):
+        parser.error("use --say with --reply or --clarify")
+    if args.clarify and not args.say:
+        parser.error("supply the speaker's words with --say")
+    if args.reply is not None and (not args.decision or not args.say):
+        parser.error("a reply requires both --decision and --say")
+    if saved is not None:
+        if args.resume and args.save:
             parser.error("resuming is read only")
+        if not args.resume and (not args.save or args.record or args.purse or args.recall is not None):
+            parser.error("use --save NEW_FILE for play and --resume FILE for inspection")
         try:
-            if args.resume.is_dir():
+            if saved.is_dir():
                 rules = Path(__file__).resolve().parents[1] / "rules"
-                c = open_book(args.resume, rules_dir=rules, through=args.through).session()
+                c = open_book(saved, rules_dir=rules, through=args.through).session()
             else:
-                c = Chronicle.loads(args.resume.read_text(encoding="utf-8"))
+                c = Chronicle.loads(saved.read_text(encoding="utf-8"))
+            if args.reply or args.clarify or args.play_on:
+                if args.reply:
+                    c.requests.turn(args.decision, args.say, advance=args.advance)
+                elif args.clarify:
+                    c.requests.clarify(args.say)
+                else:
+                    c.requests.play_on()
+                save_new(c, args.save)
             if args.record:
                 print(c.lives.panel(c.scenes.player(), classic=args.record == "classic",
                                     clock=True, purse=True))
@@ -1098,7 +1130,11 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.lantern_weir:
+    if args.ink_fan:
+        from .ink_fan import ink_fan
+        session = ink_fan()
+        print(session.scenes.inspect())
+    elif args.lantern_weir:
         from .lantern_weir import lantern_weir
         session = lantern_weir(divert=args.lantern_weir == "share")
         print(session.scenes.inspect())

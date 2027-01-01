@@ -195,6 +195,8 @@ class WorldRecap:
                 self._entries.append(self._entry(key, index))
                 self._positions.append(self._through + 1)
                 self._counts[key] = index + 1
+            elif event[:2] == ["requests", "reply"] and event[2]["decision"] != "ask":
+                self._answers[event[2]["review"]] = self._through + 1
             elif event[:2] == ["interval", "resolve"] and event[2].startswith("review/"):
                 self._answers[event[2]] = self._through + 1
             self._through += 1

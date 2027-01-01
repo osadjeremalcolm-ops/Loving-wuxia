@@ -67,6 +67,7 @@ from .pastimes import Pastimes
 from .paths import Paths
 from .people import People
 from .personality import Personality
+from .requests import Requests
 from .simulation import Simulation
 from .world_recap import WorldRecap
 from .population import Population
@@ -100,7 +101,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 38)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 39)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -241,6 +242,7 @@ class Chronicle:
         self.commerce = Commerce(self)
         self.frontiers = Frontiers(self)
         self.network = SocialNetwork(self)
+        self.requests = Requests(self)
         self.simulation = Simulation(self)
         self.recap = WorldRecap(self)
         # First supporting format and owner of each journal event family.
@@ -354,6 +356,8 @@ class Chronicle:
             "shared_flow": (37, self.reserves),
             "world_action": (37, self.background),
             "world_goal": (37, self.personality),
+            "requests": (38, self.requests),
+            "answer_rule": (38, self.simulation),
         }
 
     @property
@@ -554,7 +558,8 @@ class Chronicle:
                             raise ValueError("event requires a later journal version")
                         owner._replay(details)
                         if (owner in (result.background, result.personality, result.bouts,
-                                      result.scenes, result.relationships, result.wilds, result.reserves)
+                                      result.scenes, result.relationships, result.wilds, result.reserves,
+                                      result.simulation)
                                 and result._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:

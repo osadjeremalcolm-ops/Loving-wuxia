@@ -8,7 +8,7 @@ Neither a causal link nor the keeper's evidence is a character's knowledge.
 from dataclasses import KW_ONLY, asdict, dataclass
 from fractions import Fraction
 
-from .background import Ambition, ReadBoard, ReadSign, SightBeast, Traverse, _wire
+from .background import Ambition, Invite, ReadBoard, ReadSign, SightBeast, Traverse, _wire
 from .background_observers import ACTIONS as OBSERVERS
 from .ecology import CHANGES, _CHANGES
 from .geography import label
@@ -19,6 +19,7 @@ from .personality import Goal
 from .routes import minutes
 
 
+_ANSWERS = ("accepted", "declined")
 _INSPECTIONS = (*OBSERVERS, ReadBoard, ReadSign, SightBeast)
 
 
@@ -35,8 +36,8 @@ class After:
 
     def __post_init__(self):
         object.__setattr__(self, "plan", label(self.plan))
-        if self.result not in ("success", "setback", "performed"):
-            raise ValueError("match an actual success, setback or performance")
+        if self.result not in ("success", "setback", "performed", *_ANSWERS):
+            raise ValueError("match success, setback, performance or an explicit reply")
         if self.option is not None:
             _count(self.option, zero=True)
         if type(self.heard) is dict:
@@ -124,9 +125,12 @@ class Simulation:
                 rows.append(event)
             elif event not in seen:
                 seen.add(event)
-                plan, _, _ = event.removeprefix("activity/").rpartition("/")
                 queue.append((event, True))
-                queue.extend((e, False) for e in reversed(self.cause(plan)))
+                if event.startswith("reply/"):
+                    queue.append((self._session.requests.by_line(event).event, False))
+                else:
+                    plan, _, _ = event.removeprefix("activity/").rpartition("/")
+                    queue.extend((e, False) for e in reversed(self.cause(plan)))
         return tuple(rows)
 
     def _live(self, rule):
@@ -160,18 +164,17 @@ class Simulation:
 
     def _source(self, key):
         c, bg = self._session, self._session.background
-        if key in self._rules:
-            row = self._rules[key]
-            return row.owner, self._sites(row.ambition) if row.ambition else (row.place,)
-        if key in bg._plans:
-            row = bg.revisions(key)[-1]
-            return row.owner, self._sites(row.ambition)
+        if key in bg._plans or key in self._rules:
+            row = self._rules[key] if key in self._rules else bg.revisions(key)[-1]
+            if row.ambition:
+                return row.owner, self._sites(row.ambition), row.ambition.options
+            return None, (row.place,), ()
         if key in c.ecology._plans:
-            return None, (c.wilds.member(c.ecology.get(key).member).place,)
+            return None, (c.wilds.member(c.ecology.get(key).member).place,), ()
         if key in c.lineages._plans:
             life = c.lineages.get(key)
             subject = life.change.person if isinstance(life.change, Development) else None
-            return subject, (life.place,)
+            return subject, (life.place,), ()
         raise ValueError("register the cause before its response")
 
     @staticmethod
@@ -211,7 +214,13 @@ class Simulation:
             payload = ["effect", type(change).__name__, asdict(change), review]
         c.interiors._require(c.atlas.place(place).world)
         for item in after:
-            actor, sites = self._source(item.plan)
+            actor, sites, options = self._source(item.plan)
+            if item.result in _ANSWERS:
+                if change or item.inspect:
+                    raise ValueError("a reply requires a listener who can choose how to act")
+                if not any(isinstance(action, Invite) and item.option in (None, i)
+                           for i, action in enumerate(options)):
+                    raise ValueError("use a plan that can actually offer an invitation")
             if change:
                 if item.heard or item.inspect or place not in sites:
                     raise ValueError("use an actual local cause for a physical effect")
@@ -230,7 +239,8 @@ class Simulation:
         self._pending[key] = {}
         for item in after:
             self._listeners.setdefault(item.plan, []).append((rule, item))
-        c._journal.append(["simulation", "register", key, [asdict(a) for a in after],
+        family = "answer_rule" if any(a.result in _ANSWERS for a in after) else "simulation"
+        c._journal.append([family, "register", key, [asdict(a) for a in after],
                            payload, delay, reason, limit, window])
         return rule
 
@@ -274,6 +284,8 @@ class Simulation:
         return None
 
     def _fresh(self, rule, item, evidence):
+        if item.result in _ANSWERS and not self._session.requests.current(evidence.event):
+            return False
         return not item.heard or self._receipt(rule.owner, item.heard) == evidence.receipt
 
     def _matches(self, rule, item, evidence):
@@ -286,6 +298,9 @@ class Simulation:
         if row:
             rule = self.get(row.rule)
             if not all(self._fresh(rule, item, record) for item, record in zip(rule.after, row.evidence)):
+                if any(item.result in _ANSWERS and not self._session.requests.current(record.event)
+                       for item, record in zip(rule.after, row.evidence)):
+                    return "The answer prompting this work is no longer current."
                 return "The report prompting this response has expired or been superseded."
         return ""
 
@@ -331,11 +346,15 @@ class Simulation:
         """Subscribe to performances, never to hypothetical previews or unanswered questions."""
         if decision.review or decision.choice.action is None:
             return
+        self._match(decision, before, ("success" if earned else "setback", "performed"),
+                    decision.event, receipt)
+
+    def _match(self, decision, before, results, event, receipt):
+        """Match an action or a separately recorded answer to that exact occurrence."""
         c = self._session
         changes = []
         for rule, item in self._subscriptions(decision.key):
-            if (not self._live(rule)
-                    or item.result != "performed" and (item.result == "success") != earned
+            if (not self._live(rule) or item.result not in results
                     or item.option is not None and item.option != decision.choice.index):
                 continue
             if (item.inspect or rule.change) and decision.key in c.background._plans:
@@ -348,7 +367,7 @@ class Simulation:
                 if index is None or index < before[rule.owner]:
                     continue
             pending = self._pending[rule.key]
-            pending[item.plan] = Evidence(item.plan, decision.event, c.now, index)
+            pending[item.plan] = Evidence(item.plan, event, c.now, index)
             # One newest occurrence per input. Never combine an old round of
             # evidence with a later one after its time or testimony has expired.
             for test in rule.after:

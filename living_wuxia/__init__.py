@@ -12,6 +12,7 @@ from .census import Census, Change, Count
 from .channels import (Channel, ChannelChange, Channels, ChannelUse, Circulation, Current,
                        Openings, Restriction)
 from .chronicle import Account, Chronicle
+from .requests import Pending, Reply, Requests
 from .simulation import After, Simulation
 from .world_recap import WorldRecap
 from .cohorts import BLOODLINE, CONSTITUTIONS, GENERATIONS, ROOTS, TALENT, Cohort
@@ -138,7 +139,7 @@ from .workshops import (FreightDelivery, Investment, ProductionRun, SalesAccount
                         Workshop, Workshops)
 
 __all__ = [
-    "After", "Simulation", "WorldRecap",
+    "After", "Simulation", "WorldRecap", "Pending", "Reply", "Requests",
     "EPOCH_SCALES", "GENERATION_LENGTHS", "INNER_YEARS", "EpochScale", "GenerationWindow",
     "InnerSpan", "epoch_scale", "inner_span", "institution_span", "AGES", "ANCHORS",
     "CAMPAIGN_YEAR", "COSMIC_YEARS", "DAY", "ERAS", "TIME_UNITS", "WORLD_LIFETIMES", "YEAR",
