@@ -29,6 +29,7 @@ from .cast_antler import cast_antler
 from .census import Census, Change
 from .chronicle import Chronicle, _unique_fields
 from .campaign import CharacterDraft, new_draft
+from .save_files import read_journal, save_new
 from .origins import catalogue
 from .exploration import WAYS
 from .clay_fish import clay_fish
@@ -211,15 +212,6 @@ def example() -> Chronicle:
     c.tell("courier", "signal", "pilot", "I heard a double note.")
     c.advance(25)
     return c
-
-
-def save_new(session: Chronicle | CharacterDraft, path: Path) -> None:
-    """Use an exclusive new file with owner-only permissions on POSIX."""
-    with open(path, "x", encoding="utf-8",
-              opener=lambda name, flags: os.open(name, flags, 0o600)) as f:
-        f.write(session.dumps())
-    if type(session).loads(path.read_text(encoding="utf-8")).dumps() != session.dumps():
-        raise RuntimeError("save did not round-trip")
 
 
 def clock_demo() -> Chronicle:
@@ -970,7 +962,7 @@ def _first_sitting(args):
             choices["origin"] = origin
         if args.concept is not None:
             raise ValueError("a saved draft already has a concept")
-        draft = CharacterDraft.loads(args.create.read_text(encoding="utf-8"))
+        draft = CharacterDraft.loads(read_journal(args.create))
         for field, value in choices.items():
             draft.choose(field, value)
     else:
@@ -1157,7 +1149,7 @@ def main() -> None:
     examples.add_argument("--realm", type=int, choices=range(1, len(REALMS) + 1), metavar="RANK",
                           help="look up the common realm at a rank from 1 to 20")
     parser.add_argument("--save", type=Path,
-                        help="write a new private example journal, never overwrite one")
+                        help="save a new private journal, use .json.gz for compression, never overwrite")
     args = parser.parse_args()
     if (args.weather is not None or args.blight) and not args.centuries:
         parser.error("choose --centuries for weather or blight")
@@ -1250,7 +1242,7 @@ def main() -> None:
                 rules = Path(__file__).resolve().parents[1] / "rules"
                 c = open_book(saved, rules_dir=rules, through=args.through).session()
             else:
-                c = Chronicle.loads(saved.read_text(encoding="utf-8"))
+                c = Chronicle.loads(read_journal(saved))
             if not args.resume:
                 before = c.panels.mark() if args.panel == "auto" else None
                 if args.remember:
@@ -1267,8 +1259,10 @@ def main() -> None:
                         if not 1 <= index <= len(pack) or not 1 <= units <= pack[index - 1][2]:
                             raise ValueError("choose units from the cargo available here")
                         cargo.append((pack[index - 1][0], units))
-                    c.exploration.go(args.way, seed=args.world_seed, carry=cargo, limit=args.within,
-                                     line=args.line, order=args.order, option=args.option)
+                    # This file is a private working copy. Failure discards it in full.
+                    c.exploration._play(args.way, seed=args.world_seed, carry=tuple(cargo),
+                                        limit=args.within, line=args.line, order=args.order,
+                                        option=args.option)
                 elif args.turn:
                     try:
                         plan = json.loads(args.plan.read_text(encoding="utf-8"),
@@ -1301,7 +1295,7 @@ def main() -> None:
                 if not args.resume:
                     print(view)
                 elif args.panel == "changes":
-                    earlier = Chronicle.loads(args.since.read_text(encoding="utf-8"))
+                    earlier = Chronicle.loads(read_journal(args.since))
                     receipt = c.panels.changes(earlier)
                     print(receipt.render(width=width) if receipt else "No visible changes.")
                 else:
@@ -1499,7 +1493,7 @@ def main() -> None:
     if args.save:
         try:
             save_new(session, args.save)
-        except OSError as exc:
+        except (OSError, ValueError) as exc:
             parser.error(str(exc))
         print("Verified private journal", args.save)
 

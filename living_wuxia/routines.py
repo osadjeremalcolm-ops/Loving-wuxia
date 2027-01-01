@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from bisect import bisect_right, insort
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 from math import ceil
+from operator import itemgetter
 from typing import TYPE_CHECKING
 
 from .geography import Number, _labels, label
@@ -77,6 +79,49 @@ class Routines:
         self._versions: dict[str, list[tuple[Fraction, Routine]]] = {}
         self._cancelled: dict[str, set[Fraction]] = {}
         self._ends: dict[str, dict[Fraction, Fraction]] = {}
+        self._order: dict[str, int] = {}
+        self._worlds: dict[str, set[str]] = {}
+        self._once: dict[tuple[str, str], list[tuple[Fraction, Fraction, str]]] = {}
+        self._repeating: dict[tuple[str, str], dict[str, None]] = {}
+
+    def _index(self, key: str, rule: Routine) -> None:
+        """Keep candidate windows in their own clock, including superseded versions.
+
+        Revisions only replace future starts. A cancellation or early finish
+        can shorten an indexed interval, so next() still settles every match.
+        """
+        for who in rule.participants:
+            self._worlds.setdefault(who, set()).add(rule.world)
+            group = who, rule.world
+            if rule.period is None:
+                entry = (rule.start + rule.duration, rule.start, key)
+                insort(self._once.setdefault(group, []), entry)
+            else:
+                self._repeating.setdefault(group, {})[key] = None
+
+    def _candidates(self, person, world, start, end=None):
+        group = person, world
+        seen = set()
+        for key in self._repeating.get(group, ()):
+            seen.add(key)
+            yield key
+        # End exactly at start is already free. Skip the whole expired
+        # prefix without walking the player's attendance history.
+        once = self._once.get(group, ())
+        first = bisect_right(once, start, key=itemgetter(0))
+        for index in range(first, len(once)):
+            _, opening, key = once[index]
+            if key not in seen and (end is None or opening < end):
+                seen.add(key)
+                yield key
+
+    def upcoming(self, person: str) -> tuple[Occurrence, ...]:
+        """One active or upcoming occurrence per routine, in registration order."""
+        person = label(person)
+        keys = (key for world in self._worlds.get(person, ())
+                for key in self._candidates(person, world, self._session.reading(world)))
+        return tuple(event for key in sorted(keys, key=self._order.__getitem__)
+                     if (event := self.next(key, participant=person)) is not None)
 
     def _validate(self, routine: Routine) -> Fraction:
         if not isinstance(routine, Routine):
@@ -95,9 +140,11 @@ class Routines:
         if key in self._versions:
             raise ValueError("routine already registered")
         self._validate(routine)
+        self._order[key] = len(self._versions)
         self._versions[key] = [(Fraction(), routine)]
         self._cancelled[key] = set()
         self._ends[key] = {}
+        self._index(key, routine)
         self._session._journal.append(["routine", "add", key, asdict(routine)])
 
     def routine(self, key: str) -> Routine:
@@ -110,6 +157,7 @@ class Routines:
         if self.routine(key).world != routine.world:
             raise ValueError("a revision must use the same local clock")
         self._versions[key].append((now, routine))
+        self._index(key, routine)
         self._session._journal.append(["routine", "revise", key, asdict(routine), reason])
 
     def cancel(self, key: str, start: Number, *, reason: str) -> None:
@@ -182,13 +230,12 @@ class Routines:
         start, end = minutes(start), minutes(end)
         if start >= end:
             raise ValueError("expected a positive interval")
-        for key in self._versions:
-            if self.routine(key).world == world:
-                event = self.next(key, start, participant=person)
-                if event is not None and event.start < end:
-                    if key in serving and event.start <= start:
-                        continue
-                    return True
+        for key in self._candidates(person, world, start, end):
+            event = self.next(key, start, participant=person)
+            if event is not None and event.start < end:
+                if key in serving and event.start <= start:
+                    continue
+                return True
         return False
 
     def active(self, key: str, at: Number | None = None, *, place: str | None = None) -> bool:

@@ -384,10 +384,13 @@ class Exploration:
         if (new_road or way in ("meet", "convene", "found")
                 or (way in RIDES and (way, None) in c.civilisations._services(site))
                 or (way == "streets" and site not in c.urban._towns)):
-            probe = type(c).loads(c.dumps())
+            probe = type(c).loads(c.dumps(compact=True))
             probe.exploration._plan(way, **options)
-        key = self._plan(way, **options)
-        return c.turns.play(key)
+        return self._play(way, **options)
+
+    def _play(self, way, **options):
+        """Use on a disposable session, or after an in-place branch was checked."""
+        return self._session.turns.play(self._plan(way, **options))
 
     def _plan(self, way, *, seed=None, carry=(), limit=None, line=None, order="", option=""):
         c = self._session
@@ -408,7 +411,6 @@ class Exploration:
 
 def explore(c, way, **options):
     """Run one authorised outing on a private working copy and return its Chronicle."""
-    working = type(c).loads(c.dumps())
-    key = working.exploration._plan(way, **options)
-    working.turns.play(key)
+    working = type(c).loads(c.dumps(compact=True))
+    working.exploration._play(way, **options)
     return working

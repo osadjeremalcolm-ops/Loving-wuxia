@@ -13,7 +13,8 @@ from pathlib import Path
 import sqlite3
 from uuid import uuid4
 
-from .chronicle import Chronicle, _unique_fields
+from .chronicle import Chronicle, _journal_text, _unique_fields, _VERSIONS
+from .runtime import Playback, execute, instruction
 from .geography import label
 from .harvest import _count
 from .rulebook import _edition_files
@@ -85,8 +86,34 @@ def _guide(text):
     return "" if text == "" else label(text)
 
 
-def _restore(version, events):
-    return Chronicle.loads(json.dumps({"format": version, "events": events}))
+@dataclass(frozen=True, slots=True, repr=False)
+class _Head:
+    """One exact SQLite snapshot. Never shared between archives or given to callbacks."""
+
+    rows: tuple
+    point: Checkpoint
+    verifier: Chronicle
+    version: int
+    live: Chronicle | None = None
+
+
+def _continued(journal, tail, kept):
+    """Join canonical array interiors. Only the new records need pretty-printing.
+
+    Both envelopes come from _journal_text. Literal newlines in a player's words
+    are escaped by JSON, so they cannot introduce either structural boundary.
+    """
+    if not tail["events"]:
+        return journal
+    addition = _journal_text(tail)
+    if not kept:
+        return addition
+    opening, closing = '\n  "events": [', '\n  ]\n}\n'
+    header, sep, new = addition.partition(opening)
+    _, old_sep, old = journal.partition(opening)
+    if not (sep and old_sep and old.endswith(closing) and new.endswith(closing)):
+        raise ValueError("invalid checkpoint envelope")
+    return header + sep + old.removesuffix(closing) + "," + new
 
 
 class Archive:
@@ -95,6 +122,7 @@ class Archive:
     def __init__(self, path, campaign, *, rules, branch="main"):
         self.path = Path(path).absolute()
         self.campaign, self.rules, self.branch = map(label, (campaign, rules, branch))
+        self._head = None
 
     @contextmanager
     def _transaction(self, *, create=False, write=False):
@@ -113,7 +141,7 @@ class Archive:
                     raise ValueError("check campaign and rule edition before resuming")
                 yield db
 
-    def _read(self, db, revision=None):
+    def _rows(self, db, revision=None):
         row = db.execute("SELECT revision FROM heads WHERE branch=?", (self.branch,)).fetchone()
         if row is None:
             raise ValueError("no such branch")
@@ -121,11 +149,23 @@ class Archive:
             revision = row[0]
         if _count(revision, zero=True) > row[0]:
             raise ValueError("no such revision")
-        rows = db.execute(
-            "SELECT revision, stamp, handover, correction, retained, tail FROM history "
-            "WHERE branch=? AND revision<=? ORDER BY revision", (self.branch, revision))
+        rows = tuple(db.execute(
+            "SELECT revision, stamp, handover, correction, retained, tail, request, instruction "
+            "FROM history WHERE branch=? AND revision<=? ORDER BY revision", (self.branch, revision)))
+        if not rows or rows[-1][0] != revision:
+            raise ValueError("no such branch or revision")
+        return rows
+
+    def _recover(self, rows):
+        # A stamp alone cannot reveal a missing revision or a changed earlier segment.
+        # Never return either live instance to a caller, even on an exact cache hit.
+        head = self._head
+        if (head is not None and head.rows == rows
+                and (head.point.campaign, head.point.rules, head.point.branch)
+                == (self.campaign, self.rules, self.branch)):
+            return head
         events, previous = [], None
-        for number, stamp, guide, first, kept, raw in rows:
+        for number, stamp, guide, first, kept, raw, _, _ in rows:
             if previous is not None and number != previous + 1:
                 raise ValueError("a revision is missing")
             if first is not None and (first != kept or not 0 <= first < len(events)):
@@ -134,39 +174,75 @@ class Archive:
                 raise ValueError("missing or incompatible earlier events")
             part = json.loads(raw, object_pairs_hook=_unique_fields)
             if (not isinstance(part, dict) or set(part) != {"format", "events"}
+                    or not isinstance(part["format"], str) or part["format"] not in _VERSIONS
                     or not isinstance(part["events"], list)):
                 raise ValueError("incomplete journal segment")
             events[kept:] = part["events"]
             previous = number
-        if previous != revision:
-            raise ValueError("no such branch or revision")
-        journal = _restore(part["format"], events).dumps()
-        if json.loads(journal)["events"] != events:
+        # Replay adapters may decode rational fields in their input dictionaries.
+        # Keep the original wire values intact for the independent comparison.
+        c = Chronicle.loads(_journal_text({"format": part["format"], "events": events},
+                                          compact=True))
+        journal = c.dumps()
+        decoded = json.loads(journal)
+        if decoded["events"] != events:
             raise ValueError("the restored journal differs from its record")
-        return Checkpoint(self.campaign, self.rules, self.branch, previous,
-                          label(stamp), _guide(guide), journal)
+        point = Checkpoint(self.campaign, self.rules, self.branch, previous,
+                           label(stamp), _guide(guide), journal)
+        return _Head(rows, point, c, _VERSIONS[decoded["format"]])
+
+    def _read(self, db, revision=None):
+        return self._recover(self._rows(db, revision)).point
 
     def load(self, revision=None) -> Checkpoint:
         with self._transaction() as db:
             return self._read(db, revision)
 
-    def _append(self, db, c, revision, key, instruction, guide, kept, first):
-        raw = c.dumps()
-        data = json.loads(raw)
-        data["events"] = data["events"][kept:]
+    def _append(self, db, c, revision, key, instruction, guide, kept, first, *, base=None,
+                playing=False):
+        previous = base.version if base else 1
+        if kept > len(c._journal):
+            raise ValueError("the retained journal was shortened")
+        part = c._segment(kept, previous=previous)
+        # A correction can drop the only event using a later format.
+        if first is not None:
+            part["format"] = c._segment()["format"]
+        raw = _journal_text(part, compact=True)
+        stamp = uuid4().hex
         db.execute("INSERT INTO history VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                   (self.branch, revision, uuid4().hex, key, instruction, guide,
-                    first, kept, json.dumps(data, ensure_ascii=False)))
+                   (self.branch, revision, stamp, key, instruction, guide, first, kept, raw))
         db.execute("INSERT OR REPLACE INTO heads VALUES (?, ?)", (self.branch, revision))
-        recorded = self._read(db, revision)
-        if recorded.journal != raw:
+        rows = self._rows(db)
+        if rows[-1] != (revision, stamp, guide, first, kept, raw, key, instruction):
+            raise ValueError("could not verify the written revision")
+        if base is None:
+            head = self._recover(rows)
+        else:
+            if rows[:-1] != base.rows or kept != len(base.verifier._journal):
+                raise ValueError("earlier history changed during the turn")
+            # Replay only the new wire events, against an independent verified state.
+            verifier = base.verifier
+            verifier._extend(json.loads(rows[-1][5], object_pairs_hook=_unique_fields))
+            accepted = verifier._segment(kept, previous=previous)
+            if _journal_text(accepted, compact=True) != raw:
+                raise ValueError("the appended events did not round-trip")
+            journal = _continued(base.point.journal, accepted, kept)
+            point = Checkpoint(self.campaign, self.rules, self.branch, revision, stamp, guide, journal)
+            head = _Head(rows, point, verifier, _VERSIONS[accepted["format"]], c if playing else None)
+        # A free-form callback may have edited an earlier entry. Check the whole
+        # journal and never reuse any object the callback could have retained.
+        if not playing and head.point.journal != c.dumps():
             raise ValueError("the resulting journal did not round-trip")
-        return recorded
+        self._head = head
+        return head.point
 
     def start(self, c: Chronicle, *, revision=0, handover="") -> Checkpoint:
         """Create a private file exclusively. Import the exact saved point once."""
         revision, guide = _count(revision, zero=True), _guide(handover)
-        if not isinstance(c, Chronicle) or Chronicle.loads(c.dumps()).dumps() != c.dumps():
+        if not isinstance(c, Chronicle):
+            raise ValueError("expected a complete, replayable chronicle")
+        raw = c.dumps(compact=True)
+        if Chronicle.loads(raw).dumps(compact=True) != raw:
             raise ValueError("expected a complete, replayable chronicle")
         with self._transaction(create=True) as db:
             return self._append(db, c, revision, None, "Opening record", guide, 0, None)
@@ -180,10 +256,16 @@ class Archive:
         first = _count(first, zero=True)
         return self._commit(before, key, instruction, action, handover, first)
 
-    def _commit(self, before, key, instruction, action, handover, first):
+    def play(self, before, request, action, *, handover="", **options) -> Playback:
+        """Play one named engine action and return the verified point and player text."""
+        words = instruction(action, options)
+        return self._commit(before, request, words, None, handover, None, playing=True)
+
+    def _commit(self, before, key, instruction, action, handover, first, *, playing=False):
         key, instruction, handover = label(key), label(instruction), _guide(handover)
         with self._transaction(write=True) as db:
-            current = self._read(db)
+            base = self._recover(self._rows(db))
+            current = base.point
             if current != before and self._read(db, before.revision) != before:
                 raise ValueError("the starting record is from another history")
             prior = db.execute(
@@ -192,19 +274,43 @@ class Archive:
             if prior is not None:
                 if prior != (instruction, handover, first):
                     raise ValueError("request key already used for a different change")
+                if playing:
+                    try:
+                        scene = base.verifier.scenes.resume()
+                    except ValueError:
+                        # A later free-form ruling may have left no displayable stop.
+                        return Playback(current, "", repeated=True)
+                    return Playback(current, scene.render(), repeated=True)
                 return current
             if current != before:
                 raise ValueError("newer changes exist, recover the present decision")
-            data = json.loads(current.journal)
-            kept = len(data["events"])
+            # Only one writer can take these private states. Any failure discards
+            # them. SQLite rolls back the write and the next request rebuilds.
+            self._head = None
+            kept = len(base.verifier._journal)
             if first is not None:
                 if first >= kept:
                     raise ValueError("identify the first incorrect event")
+                data = json.loads(current.journal)
+                data["events"] = data["events"][:first]
+                c = Chronicle._from_data(data)
                 kept = first
-            c = _restore(data["format"], data["events"][:kept])
-            action(c)
-            return self._append(db, c, current.revision + 1, key, instruction,
-                                handover, kept, first)
+            elif playing and base.live is not None:
+                c = base.live
+            else:
+                c = current.session()
+            if playing:
+                mark = c.panels.mark()
+                execute(c, instruction)
+                text = c.panels.present(mark)
+            else:
+                action(c)
+            point = self._append(db, c, current.revision + 1, key, instruction,
+                                 handover, kept, first, base=base if first is None else None,
+                                 playing=playing)
+            if playing:
+                return Playback(point, text)
+            return point
 
     def review(self):
         """Keeper's audit of revisions, requests, reasons and correction boundaries."""
@@ -325,7 +431,7 @@ def open_book(folder, *, rules_dir, through=None) -> Checkpoint:
     point = archive.load()
     # Simulation, campaign creation and procedural exploration use the Scale IX edition.
     version = int(json.loads(point.journal)["format"].split("-")[1])
-    required_edition = 26 if 27 <= version <= 46 else version
+    required_edition = min(version, 26)
     if required_edition >= len(names):
         raise ValueError("journal contains events from a later edition")
     if (point.revision != data["revision"] or point.stamp != data["stamp"]

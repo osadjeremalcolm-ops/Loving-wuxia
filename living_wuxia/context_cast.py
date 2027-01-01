@@ -126,10 +126,7 @@ def _schedule(c, actor, limit):
     """Compare projected delays across clock rates. Keep the dates in local minutes."""
     dates = []
     rates = c._rates()
-    for key in c.calendar._versions:
-        event = c.calendar.next(key, participant=actor)
-        if event is None:
-            continue
+    for event in c.calendar.upcoming(actor):
         world = event.routine.world
         delay = event.start - c.reading(world)
         when = "Under way" if delay <= 0 else "Scheduled"
@@ -168,15 +165,12 @@ def _recent(c, actor, limit):
 
 def _relationship(c, actor, listener, limit):
     name = c.people.person(listener).name
-    history = c.social.history(actor, listener)
-    latest = {}
-    for row in history:
-        previous = latest.pop(row.aspect, None)
-        view = row.view if not previous else f"{previous[0]} → {row.view}"
-        latest[row.aspect] = row.view, f"Toward {name} · {row.aspect} · {view} · {row.reason}"
-    for _, text in tuple(latest.values())[-limit:]:
-        yield text
-    for event in c.relationships.history(actor, listener)[-limit:]:
+    changes = c.social._recent_views.get((actor, listener), {})
+    tail = islice(reversed(changes.values()), min(limit, len(changes)))
+    for previous, row in reversed(tuple(tail)):
+        view = row.view if previous is None else f"{previous} → {row.view}"
+        yield f"Toward {name} · {row.aspect} · {view} · {row.reason}"
+    for event in c.relationships._history.get((actor, listener), ())[-limit:]:
         if event.event not in ("speech", "report"):
             yield f"Encounter with {name} · {event.event} · {event.detail}"
 
@@ -201,7 +195,5 @@ def portrayal(c, actor, subjects=(), *, listener=None, limit=4) -> Portrayal:
     details.extend(_recent(c, actor, limit))
     if listener:
         details.extend(_relationship(c, actor, listener, limit))
-    memory = c.scenes.ground(actor, *subjects, listener=listener)
-    excerpt = SceneRecall(memory.accounts[-limit:], memory.opinions[-limit:],
-                          memory.toward[-limit:], memory.said_to_listener[-limit:])
+    excerpt = c.scenes.ground(actor, *subjects, listener=listener, limit=limit)
     return Portrayal(actor, person.name, state, listener, tuple(details), excerpt)

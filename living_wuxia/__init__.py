@@ -2,6 +2,7 @@
 
 from .admissions import AdmissionOffer, Admissions, Finding, Opening, Selection, Standard
 from .archives import Archive, Checkpoint, Divergence, compare_checkpoints, open_book
+from .runtime import Playback
 from .arts import Ability, Arts, Readiness, RepertoireChange, Working
 from .atlas import Atlas, Report
 from .attention import Attachment, Mind
@@ -183,7 +184,7 @@ __all__ = [
     "Cosmos", "Placement", "WorldProfile",
     "Ability", "Account", "Act", "Activation", "Address", "Admission", "AdmissionOffer",
     "Admissions", "Alignment", "Allocation", "Answer", "Application", "Appointment", "Appraisal",
-    "Appropriation", "Archive", "Art", "Arts", "Assessment", "AssessmentOfStanding", "Assignment",
+    "Appropriation", "Archive", "Playback", "Art", "Arts", "Assessment", "AssessmentOfStanding", "Assignment",
     "Atlas", "Attachment", "Attainment", "Attempt", "Batch", "Beans", "Beast", "Beasts",
     "Behaviour", "BellLink", "Bequest", "Bid", "Binding", "Body", "Bond", "Booking", "Boundary",
     "Bounty", "Bout", "Bouts", "Breakthrough", "Briefing", "Building", "Calibration", "CarePlan",
