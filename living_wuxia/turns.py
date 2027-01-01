@@ -18,6 +18,7 @@ from .turn_checks import Attempt
 from .turn_tasks import Buy, Practice, Travel
 from .wayfarer_work import Fieldwork
 from .sovereign_work import CityTask
+from .urban_life import StreetTask
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,7 +50,7 @@ class Say:
         return cls(**record)
 
 
-_ACTIONS = {a.__name__: a for a in (Say, Buy, Travel, Practice, Attempt, Fieldwork, CityTask)}
+_ACTIONS = {a.__name__: a for a in (Say, Buy, Travel, Practice, Attempt, Fieldwork, CityTask, StreetTask)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,7 +58,7 @@ class Step:
     """None leaves an arbitrary act for the GM. Time still uses the same watch."""
 
     clause: Clause
-    action: Say | Buy | Travel | Practice | Attempt | Fieldwork | CityTask | None
+    action: Say | Buy | Travel | Practice | Attempt | Fieldwork | CityTask | StreetTask | None
     _: KW_ONLY
     duration: Fraction = Fraction()
     paces: tuple[Pace, ...] = ()
@@ -88,7 +89,7 @@ class Step:
         if len({p.pool for p in paces}) != len(paces):
             raise ValueError("combine demands on the same reserve")
         if paces and not (self.duration or isinstance(a, (Travel, Practice))
-                          or isinstance(a, CityTask) and a.duration):
+                          or isinstance(a, (CityTask, StreetTask)) and a.duration):
             raise ValueError("a steady effort needs elapsed time")
         object.__setattr__(self, "paces", paces)
 
@@ -197,7 +198,9 @@ class Turns:
         family = "turn"
         if details[0] == "plan":
             steps = self.get(details[1]).steps
-            if any(isinstance(step.action, CityTask) for step in steps):
+            if any(isinstance(step.action, StreetTask) for step in steps):
+                family = "streetwork"
+            elif any(isinstance(step.action, CityTask) for step in steps):
                 family = "citywork"
             elif any(isinstance(step.action, Fieldwork) for step in steps):
                 family = "fieldwork"
@@ -351,7 +354,7 @@ class Turns:
         if (c.intervals._current != self._span or self.event(plan.key) != self._span
                 or span.start + span.elapsed != c.reading(span.world)):
             raise ValueError("the action and the authorised watch no longer agree")
-        if isinstance(step.action, (Travel, Practice, Fieldwork, CityTask)):
+        if isinstance(step.action, (Travel, Practice, Fieldwork, CityTask, StreetTask)):
             step.action.validate(c, plan.body, binding, start=span.start)
         elif isinstance(step.action, Attempt):
             step.action.check(c, plan.body, binding, event=self._span)
