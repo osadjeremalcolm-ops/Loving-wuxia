@@ -66,9 +66,17 @@ class Wilds:
         self._session = session
         self._members: dict[str, Ecology] = {}
         self._pressures: dict[str, Pressure] = {}
+        # Keep the cost of ordinary checks local, even after many seasons.
+        self._open: dict[str, dict[str, Fraction]] = {}
+        self._last_end: dict[str, Fraction] = {}
+        self._last_block: dict[str, Fraction] = {}
         self._sources: dict[str, TreasureSource] = {}
         self._intervals: dict[str, Fraction | None] = {}
         self._seasons: dict[str, list[YieldSeason]] = {}
+        # Local dates of the latest change and of the last increase per grade.
+        # Both indexes are reconstructed during replay, including older journals.
+        self._changed: dict[str, Fraction] = {}
+        self._grade_since: dict[tuple[str, str], Fraction] = {}
 
     def _log(self, *event):
         self._session._journal.append(["wild", *event])
@@ -91,6 +99,7 @@ class Wilds:
         for support in member.depends:
             self.member(support)
         self._members[key] = member
+        self._open[key] = {}
         self._log("add", key, asdict(member))
 
     def dependants(self, key):
@@ -104,8 +113,7 @@ class Wilds:
     def active(self, member):
         member = label(member)
         now = self._local(member)
-        return tuple(key for key, p in self._pressures.items()
-                     if p.member == member and p.local_end is None and p.local_start <= now)
+        return tuple(key for key, start in self._open[member].items() if start <= now)
 
     def disturb(self, key, member, cause, sign, *, delay=0, via=None, blocks=False) -> Pressure:
         """Schedule only an established consequence. Let the keeper decide which links matter."""
@@ -120,6 +128,7 @@ class Wilds:
                 raise ValueError("trace this effect to a current change in a direct support")
         entry = Pressure(member, self._local(member) + delay, cause, sign, via, blocks)
         self._pressures[key] = entry
+        self._open[member][key] = entry.local_start
         self._log("disturb", key, member, cause, sign, delay, via, blocks)
         return entry
 
@@ -129,8 +138,19 @@ class Wilds:
         p = self.pressure(key)
         if p.local_end is not None:
             raise ValueError("already resolved")
-        self._pressures[key] = replace(p, local_end=self._local(p.member), resolution=reason)
+        end = self._local(p.member)
+        self._pressures[key] = replace(p, local_end=end, resolution=reason)
+        del self._open[p.member][key]
+        if end >= p.local_start:
+            self._last_end[p.member] = end
+            if p.blocks:
+                self._last_block[p.member] = end
+        start = len(self._session._journal)
         self._log("resolve", key, reason)
+        clock = self._session.ecology
+        if key in clock._effects:
+            clock._lift(key, reason)
+            clock._log(start, "relief", key, reason)
 
     def source(self, key) -> TreasureSource:
         return self._sources[label(key)]
@@ -151,8 +171,7 @@ class Wilds:
         self._seasons[key] = []
         self._log("register", key, asdict(source), renewal)
 
-    def season(self, key, grade, quantity, *, evidence) -> YieldSeason:
-        """First entry is the established standing yield. Later yields need recovery and evidence."""
+    def _formation(self, key, grade, quantity, evidence):
         key, grade, evidence = map(label, (key, grade, evidence))
         source = self.source(key)
         member = source.member
@@ -164,17 +183,20 @@ class Wilds:
         if history and (interval is None or any(n for _, n in history[-1].remaining)):
             raise ValueError("one formation only or unaccounted stock from the last yield")
         start = history[-1].local if history else None
-        for p in self._pressures.values():
-            if p.member != member or not p.blocks or p.local_start > now:
-                continue
-            if p.local_end is None:
-                raise ValueError("a disturbance still prevents formation")
-            if p.local_end >= p.local_start and start is not None:
-                start = max(start, p.local_end)
-        if start is not None and now < start + interval:
-            raise ValueError("allow a full local renewal interval")
-        item = YieldSeason(now, evidence, _count(quantity, zero=True), ((grade, quantity),))
-        history.append(item)
+        if any(self._pressures[k].blocks for k in self.active(member)):
+            raise ValueError("a disturbance still prevents formation")
+        if start is not None:
+            start = max(start, self._last_block.get(member, start))
+            if now < start + interval:
+                raise ValueError("allow a full local renewal interval")
+        return YieldSeason(now, evidence, _count(quantity, zero=True), ((grade, quantity),))
+
+    def season(self, key, grade, quantity, *, evidence) -> YieldSeason:
+        """First entry is the established standing yield. Later yields need recovery and evidence."""
+        key, grade, evidence = map(label, (key, grade, evidence))
+        item = self._formation(key, grade, quantity, evidence)
+        self._seasons[key].append(item)
+        self._changed[key] = self._grade_since[key, grade] = item.local
         self._log("season", key, grade, quantity, evidence)
         return item
 
@@ -200,22 +222,30 @@ class Wilds:
                 raise ValueError("specify a different condition")
             remaining[into] = remaining.get(into, 0) + quantity
         self._seasons[key][-1] = replace(entry, remaining=tuple(remaining.items()), lost=lost)
+        self._changed[key] = self._local(self.source(key).member)
+        if into is not None:
+            self._grade_since[key, into] = self._changed[key]
         self._log("change", key, grade, quantity, reason, into)
 
     def gather(self, key, grade, lot, quantity, *, collector, method, owner,
-               remains, shelf_life=None) -> Lot:
+               remains, shelf_life=None, weight=None) -> Lot:
         """Move the gathered units into Harvest once. The method need not respect a claim."""
         key, grade, lot, collector, method, owner, remains = map(
             label, (key, grade, lot, collector, method, owner, remains))
         entry, remaining = self._take(key, grade, quantity)
         source = self.source(key)
         crop = Crop(grade, source.unit, self.member(source.member).place, collector, 1, quantity,
-                    key, method, owner, source.claims, remains, shelf_life=shelf_life)
+                    key, method, owner, source.claims, remains, shelf_life=shelf_life, weight=weight)
         picked = self._session.harvest._reap(lot, crop)
         self._seasons[key][-1] = replace(entry, remaining=tuple(remaining.items()),
                                          gathered=entry.gathered + (lot,))
-        self._log("gather", key, grade, lot, quantity, collector, method, owner, remains,
-                  crop.shelf_life)
+        self._changed[key] = self._local(source.member)
+        event = ("gather", key, grade, lot, quantity, collector, method, owner, remains,
+                 crop.shelf_life)
+        if crop.weight is None:
+            self._log(*event)
+        else:
+            self._session._journal.append(["wild_weight", *event, crop.weight])
         return picked
 
     def _replay(self, event):
@@ -235,5 +265,10 @@ class Wilds:
             case ["gather", key, grade, lot, quantity, collector, method, owner, remains, life]:
                 self.gather(key, grade, lot, quantity, collector=collector, method=method,
                             owner=owner, remains=remains, shelf_life=_exact(life))
+            case ["gather", key, grade, lot, quantity, collector, method, owner, remains,
+                  life, str() as weight]:
+                self.gather(key, grade, lot, quantity, collector=collector, method=method,
+                            owner=owner, remains=remains, shelf_life=_exact(life),
+                            weight=_exact(weight))
             case _:
                 raise ValueError("invalid wild event")

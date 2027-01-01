@@ -131,6 +131,10 @@ class Beasts:
         self._lessons: dict[str, Lesson] = {}
         self._responses: list[Response] = []
         self._changes: dict[str, Evolution] = {}
+        # One response per reported cue, rebuilt by decisions on journal replay.
+        self._before_lesson = {}
+        self._answered = set()
+        self._rung = set()
 
     def _log(self, *event):
         self._session._journal.append(["beast", *event])
@@ -209,6 +213,7 @@ class Beasts:
         if reliable and self._missing(body, behaviour, behaviour.conditions):
             raise ValueError("the pupil lacks the means to demonstrate this behaviour")
         row = Lesson(c.now, body, person, behaviour, teacher, course, entry, evidence, reliable)
+        self._before_lesson[key] = len(c._accounts.get(person, ()))
         self._lessons[key] = row
         self._log("learn", key, body, asdict(behaviour), evidence, reliable, teacher, course)
         return row
@@ -278,11 +283,8 @@ class Beasts:
         self._log("open", key, body, asdict(path), row.interval, lessons)
         return row
 
-    def resolve(self, key, outcome, *, evidence, cost, limits, legacy, after=None,
-                lot=None, quantity=0, costs=None, consequence=None) -> Evolution:
-        """Adjudicate this change alone. Do not infer a realm, maturity, loyalty or skill."""
-        key, outcome, evidence, cost, limits, legacy = map(
-            label, (key, outcome, evidence, cost, limits, legacy))
+    def _check_change(self, key, outcome, after, lot, quantity, costs, consequence):
+        """Verify a single change without spending or altering the form."""
         c, pending = self._session, self.evolution(key)
         body = pending.body
         if pending.resolved is not None or c.people.owner(body) != pending.person:
@@ -321,6 +323,17 @@ class Beasts:
         costs = {} if costs is None else costs
         if not isinstance(costs, dict):
             raise TypeError("expected a dictionary of costs")
+        if costs or consequence is not None:
+            c.reserves.check(body, costs, consequence=consequence)
+        return pending, lot, costs
+
+    def resolve(self, key, outcome, *, evidence, cost, limits, legacy, after=None,
+                lot=None, quantity=0, costs=None, consequence=None) -> Evolution:
+        """Adjudicate this change alone. Do not infer a realm, maturity, loyalty or skill."""
+        key, outcome, evidence, cost, limits, legacy = map(
+            label, (key, outcome, evidence, cost, limits, legacy))
+        pending, lot, costs = self._check_change(key, outcome, after, lot, quantity, costs, consequence)
+        body, c = pending.body, self._session
         paid = {}
         if costs or consequence is not None:
             _, paid, _, consequence = c.reserves._spend(body, costs, reason=cost,

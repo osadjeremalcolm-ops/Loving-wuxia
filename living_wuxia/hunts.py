@@ -177,16 +177,21 @@ class Hunts:
                          and (habit is None or habit in row.habits)
                          and (not present or c.atlas.contains(area, c.atlas.position(who))))
 
-    def observe(self, animal, witness, sense, *, subject, source, sign) -> Sighting:
-        """Public account contains the perceived sign, never the keeper's identification."""
-        animal, witness, sense, subject, source, sign = map(
-            label, (animal, witness, sense, subject, source, sign))
+    def _observer(self, animal, witness, sense):
         c = self._session
         site = self._site(animal)
         viewer = c.people.owner(witness)
         if (c.atlas.position(witness) != site or sense not in c.people.body(witness).senses
                 or not c.people._active(viewer).mind.can_sense(witness)):
             raise ValueError("the witness cannot sense this sign here")
+        return viewer, site
+
+    def observe(self, animal, witness, sense, *, subject, source, sign) -> Sighting:
+        """Public account contains the perceived sign, never the keeper's identification."""
+        animal, witness, sense, subject, source, sign = map(
+            label, (animal, witness, sense, subject, source, sign))
+        c = self._session
+        viewer, site = self._observer(animal, witness, sense)
         sight = Sighting(c.now, self._local(site), site, animal, witness, sense, sign)
         self._sightings.append(sight)
         c._receive(viewer, subject, source, sign)
@@ -306,9 +311,7 @@ class Hunts:
         self._remains[animal] = replace(self._recoverable(animal), lost=reason)
         self._log("lose", animal, reason)
 
-    def collect(self, animal, hunter, *, evidence) -> Trophy:
-        """Ground a single proof in the death or in the remains left there."""
-        animal, hunter, evidence = map(label, (animal, hunter, evidence))
+    def _proof(self, animal, hunter, evidence):
         c = self._session
         site = c.atlas.position(animal)
         if animal in self._remains:
@@ -321,8 +324,12 @@ class Hunts:
         if (animal in self._trophies or c.people.experience(animal).state != "ended"
                 or not c.atlas.contains(state.area, site)):
             raise ValueError("no new local proof")
-        trophy = Trophy(c.now, animal, c.beasts.get(animal).species, who, site, state.tenure,
-                         evidence)
+        return Trophy(c.now, animal, c.beasts.get(animal).species, who, site, state.tenure, evidence)
+
+    def collect(self, animal, hunter, *, evidence) -> Trophy:
+        """Ground a single proof in the death or in the remains left there."""
+        animal, hunter, evidence = map(label, (animal, hunter, evidence))
+        trophy = self._proof(animal, hunter, evidence)
         self._trophies[animal] = trophy
         self._log("collect", animal, hunter, evidence)
         return trophy
@@ -330,9 +337,7 @@ class Hunts:
     def trophy(self, animal):
         return self._trophies[label(animal)]
 
-    def pay(self, key, animal, *, judgement) -> Trophy:
-        """The keeper resolves proof, authority and delivery before releasing any funds."""
-        key, animal, judgement = map(label, (key, animal, judgement))
+    def _payable(self, key, animal):
         notice, trophy = self.notice(key), self.trophy(animal)
         c = self._session
         if (trophy.bounty or not c.atlas.contains(notice.area, trophy.place)
@@ -340,6 +345,13 @@ class Hunts:
                 or notice.tenure and notice.tenure != trophy.tenure
                 or notice.individual and notice.individual != animal):
             raise ValueError("the proof has been used or falls outside the notice")
+        return notice, trophy
+
+    def pay(self, key, animal, *, judgement) -> Trophy:
+        """The keeper resolves proof, authority and delivery before releasing any funds."""
+        key, animal, judgement = map(label, (key, animal, judgement))
+        c = self._session
+        notice, trophy = self._payable(key, animal)
         paid = replace(trophy, bounty=key, paid=c.now, judgement=judgement)
         c.markets._pay(notice.sponsor, trophy.hunter, notice.reward, judgement)
         self._trophies[animal] = paid

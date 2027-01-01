@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Hear the fifth bell
+
+In [**Thunder Orchard**](docs/living-ecology.md), a pair of hush apricots can swallow the echo of a thunderclap. A fruit picker has an order for four. Compare `python3 -m living_wuxia --thunder-orchard four` and `python3 -m living_wuxia --thunder-orchard five`. You keep the bells in the town below. What will Mei ask of you at morning practice?
+
+The guide shows how a harvest can affect a nesting cliff, the road to market and the next bloom. It includes a third outcome you can bring about by intervening before the echo reaches the nests.
+
 ## Get the treaty to the last ferry
 
 In [**Ash Pass**](docs/living-statecraft.md), two councils agree to lift a chain across the river. Captain Wen still has orders to secure it. You keep a shrine hearth beside the landing. Run `python3 -m living_wuxia --ash-pass early` and `python3 -m living_wuxia --ash-pass late`. The envoy leaves ten minutes later in the second run. The votes, treaty and boat schedule stay the same.

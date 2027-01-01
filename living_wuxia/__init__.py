@@ -128,6 +128,7 @@ from .landforms import terrain_bands
 from .traces import Search, SignOfPassage, Trace, Traces
 from .training import Obstacle, Setback, Training, Undertaking, Work
 from .veins import Vein, VeinFlow
+from .ecology import Bloom, Disturbance, EcologyClock, Recover, Weathering
 from .wilds import Ecology, Pressure, TreasureSource, Wilds, YieldSeason
 from .workshops import (FreightDelivery, Investment, ProductionRun, SalesAccount, SupplyOrder,
                         Workshop, Workshops)
@@ -177,6 +178,7 @@ __all__ = [
     "Current", "Custody", "Custom", "Dao", "Decision", "Deed", "Delivery", "Demonstration",
     "Deployment", "Design", "Diplomacy", "Directions", "Disclosure", "Discoveries", "Discovery",
     "Dispatch", "DistrictService", "Districts", "Divergence", "Divination", "Division", "Duty",
+    "Bloom", "Disturbance", "EcologyClock", "Recover", "Weathering",
     "Eaves", "Ecology", "Edition", "Effort", "Embodiment", "Encounter", "Endurance", "Environment",
     "Escort", "Escorts", "Evidence", "Evolution", "Examination", "Exchange", "Execution",
     "Exhibit", "Expeditions", "Experience", "Exposure", "Facility", "Factor", "FamilyClaim",
