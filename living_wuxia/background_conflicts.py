@@ -63,6 +63,9 @@ class Provision:
                 return "Another schedule already uses this supply record."
             if c.calendar.active(record):
                 return "This detachment has already received provisions for this interval."
+        world = c.atlas.place(place).world
+        if any(c.forces.field_supplied(self.command, mark, world) for mark in present):
+            return "Some of these people still have their field issue."
         if len(present) * self.days + self.reserve > c.harvest.available(self.stock):
             return "The accessible stock cannot cover the roll and leave the agreed reserve."
         return ""

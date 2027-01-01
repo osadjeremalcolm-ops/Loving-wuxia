@@ -287,7 +287,7 @@ class Scenes:
                    (event[0] == "commerce" and event[1] in ("open", "stall")) or
                    (event[0] in ("background", "news", "personality", "encounters", "intentions",
                                  "associations", "collective", "practice", "pursuit",
-                                 "excursion", "ventures", "trade", "trading")
+                                 "excursion", "ventures", "trade", "trading", "statecraft", "politics")
                     and event[1] in ("plan", "protect", "revise", "cancel", "set", "pursue")) or
                    (event[0] == "history" and event[1] in ("align", "record", "generation"))
                    for event in self._session._journal[end:]):

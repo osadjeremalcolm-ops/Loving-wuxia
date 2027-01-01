@@ -102,6 +102,10 @@ class Districts:
         self._work = {}
         self._charged = set()
         self._appointments = {}
+        # Background decisions rebuild these links to public records on replay.
+        self._awards = {}
+        self._started_by = {}
+        self._caretakers = {}
 
     def _log(self, *event):
         self._session._journal.append(["district", *event])
@@ -251,8 +255,8 @@ class Districts:
                 return True
         return False
 
-    def begin(self, key: str, stage: Stage) -> Building:
-        """One phase of work on a site. Commit named materials and budget evidence once."""
+    def _check_stage(self, key, stage):
+        """Preview exactly the checks used to commit a stage."""
         key = label(key)
         place = self.site(key).place
         c = self._session
@@ -282,9 +286,14 @@ class Districts:
         for lot, units in stage.stock:
             if c.harvest._check(lot, units).place != place:
                 raise ValueError("materials must be on site")
-        work = Building(stage, self._local(place), provider)
+        return Building(stage, self._local(place), provider)
+
+    def begin(self, key: str, stage: Stage) -> Building:
+        """One phase of work on a site. Commit named materials and budget evidence once."""
+        key = label(key)
+        work = self._check_stage(key, stage)
         for lot, units in stage.stock:
-            c.harvest._use(lot, units, stage.task)
+            self._session.harvest._use(lot, units, stage.task)
         self._work[key].append(work)
         self._charged.update(stage.bills)
         self._log("begin", key, asdict(stage))
@@ -329,6 +338,32 @@ class Districts:
 
     def succession(self, place: str, duty: str) -> tuple[DistrictService, ...]:
         return tuple(self._appointments.get((label(place), label(duty)), ()))
+
+    def on_duty(self, site: str, duty: str) -> str | None:
+        """Return the available keeper of a proven use taken up through TendWorks."""
+        site, duty = label(site), label(duty)
+        place = self.site(site).place
+        current = self._caretakers.get((site, duty))
+        work = self._work[site]
+        if not current or not work or duty not in work[-1].uses:
+            return None
+        appointment, body, office, power = current
+        c = self._session
+        person = appointment.keeper
+        if (self.succession(place, duty)[-1] is not appointment
+                or c.people._owners.get(body) != person
+                or not c.institutions.has(office, person, power)):
+            return None
+        try:
+            c.harvest._present(body, place)
+            c.endurance.require(body, duty)
+        except (KeyError, ValueError):
+            return None
+        world, now = c.atlas.place(place).world, self._local(place)
+        if any(book.busy(person, world, now, now + 1)
+               for book in (c.calendar, c.forces, c.rosters, self)):
+            return None
+        return person
 
     def _replay(self, event):
         match event:
