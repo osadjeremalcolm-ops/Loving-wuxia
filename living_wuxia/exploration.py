@@ -10,7 +10,7 @@ from .harvest import _count
 from .origin_peoples import KIN
 from .wayfarer_lands import HOME, TERRAINS, Land, connect, generate
 from .wayfarer_society import settle, society_view
-from .wayfarer_trade import market, market_view, offers
+from .wayfarer_trade import counters, market, market_view, offers
 from .wayfarer_wilds import seed_wilds, wild_view
 
 
@@ -36,7 +36,8 @@ _GREETINGS = {
 def _home(c, body):
     p = c.lives.current(c.people.owner(body))
     origin = p.get("origin", "tern")
-    if origin not in HOME or c.atlas.place(c.atlas.position(body)).world != "sky":
+    if ((origin not in HOME and not (origin == "world" and p.get("biome") in TERRAINS))
+            or c.atlas.place(c.atlas.position(body)).world != "sky"):
         raise ValueError("start from a resident's district on the Reed Sky")
     return origin
 
@@ -44,10 +45,14 @@ def _home(c, body):
 def stride(c, body):
     """Use the opening form's rate only while the traveller still has that form."""
     profile = c.lives.current(c.people.owner(body))
-    kin = KIN[profile.get("people", "human")]
-    if c.people.body(body).form != kin.name:
+    if profile.get("origin") == "world":
+        form, pace = profile["form_name"], int(profile["pace"])
+    else:
+        kin = KIN[profile.get("people", "human")]
+        form, pace = kin.name, kin.minutes_per_effort if "origin" in profile else 5
+    if c.people.body(body).form != form or pace < 1:
         raise ValueError("set a pace for the new body through a GM travel step")
-    return kin.minutes_per_effort if "origin" in profile else 5
+    return pace
 
 
 def _seed(value):
@@ -76,7 +81,8 @@ class Exploration:
     def _register(self, seed, start, land):
         c = self._session
         if (not isinstance(seed, str) or _seed(seed) != seed or self._seed not in (None, seed)
-                or land.origin not in HOME or not land.trail or set(land.trail) - {"h", "l"}
+                or (land.origin not in HOME and land.origin != "world")
+                or not land.trail or set(land.trail) - {"h", "l"}
                 or land.prefix in self._lands or (start, land.way) in self._branches):
             raise ValueError("invalid or already occupied branch")
         parent = self.land(start)
@@ -132,6 +138,14 @@ class Exploration:
             raise ValueError("use the upper and lower roads from a settlement or starting district")
         return origin, site, parent
 
+    def _default_seed(self, body):
+        """A universal draft has already drawn a seed for this world."""
+        if self._seed is not None:
+            return self._seed
+        c = self._session
+        p = c.lives.current(c.people.owner(body))
+        return p["world-seed"] if p.get("origin") == "world" else token_hex(16)
+
     def _road(self, body, way, seed):
         c = self._session
         origin, start, parent = self._gate(body)
@@ -140,10 +154,11 @@ class Exploration:
         existing = self._branches.get((start, way))
         if existing:
             return existing.prefix + "/road"
-        world = self._seed or (token_hex(16) if seed is None else _seed(seed))
+        world = self._default_seed(body) if seed is None else _seed(seed)
         gate = parent.gate if parent else start
         language = parent.language if parent else c.people.person(c.people.owner(body)).languages[0]
-        land = generate(world, origin, gate, language, way, parent)
+        biome = c.lives.current(c.people.owner(body)).get("biome")
+        land = generate(world, origin, gate, language, way, parent, biome=biome)
         connect(c, land, start)
         settle(c, land, parent)
         market(c, land, parent)
@@ -159,7 +174,10 @@ class Exploration:
         land = self.land(route.destination)
         city = c.civilisations.at(route.destination)
         street = c.urban.at(route.destination)
-        if not (street or city or land or self.land(route.origin) or c.civilisations.at(route.origin)):
+        district = (route.destination in ("home", "market", "beyond")
+                    and c.people._owners.get(body) in c.lives._current
+                    and c.lives.current(c.people.owner(body)).get("origin") == "world")
+        if not (district or street or city or land or self.land(route.origin) or c.civilisations.at(route.origin)):
             return ""
         if (a.position(body) != route.destination or a.previous_position(body) != route.origin
                 or a.arrived(body) != c.now):
@@ -251,7 +269,7 @@ class Exploration:
             # A founder's grant locates the ruined court on the existing district
             # roads. A traveller needs an actual report for each direction.
             profile = c.lives.current(owner)
-            if not land and "founding" in profile:
+            if not land and ("founding" in profile or profile.get("origin") == "world"):
                 for way, route in (("market", "beyond-market"), ("grounds", "market-beyond"),
                                    ("home", "market-home"), ("market", "home-market")):
                     if c.atlas.route(route).origin == site and c.atlas.reports(owner, route):
@@ -261,6 +279,14 @@ class Exploration:
                 key = child.prefix + "/road" if child else None
                 paths[way] = key if key and c.atlas.reports(owner, key) else None
         return paths
+
+    def _offers(self, body, site, land):
+        c = self._session
+        if land and site == land.town:
+            return offers(c, land)
+        if site == "market" and c.lives.current(c.people.owner(body)).get("origin") == "world":
+            return counters(c, site, ("stall",))
+        return ()
 
     def pack(self):
         """Loose, usable goods in this body's custody at the current stop."""
@@ -302,10 +328,9 @@ class Exploration:
         if land and site == land.wild:
             lines.extend(("survey  ·  Study the markers, 6 min",
                           "gather  ·  Take one ripe portion if available, 4 min"))
-        elif land and site == land.town:
-            for offer in offers(c, land):
-                way = "buy" if offer.stall.endswith("/stall") else "import"
-                lines.append(f"{way}  ·  One {offer.name}, {offer.price} copper")
+        for offer in self._offers(body, site, land):
+            way = "import" if offer.stall.endswith("/imports") else "buy"
+            lines.append(f"{way}  ·  One {offer.name}, {offer.price} copper")
         lines.extend(c.civilisations.guide(body))
         lines.extend(c.urban.guide(body))
         from .quiet_practice import quiet_guide
@@ -366,10 +391,9 @@ class Exploration:
             return step
         if carry or limit is not None:
             raise ValueError("cargo and travel limits belong to a journey")
-        if way in ("buy", "import") and land and site == land.town:
-            suffix = "/stall" if way == "buy" else "/imports"
-            for item in offers(c, land):
-                if item.stall == land.prefix + suffix:
+        if way in ("buy", "import"):
+            for item in self._offers(body, site, land):
+                if item.stall.endswith("/imports") == (way == "import"):
                     action = Buy(item.stall, item.vendor, item.stock, 1, item.price)
                     action.check(c, body, action.bind(c, body))
                     return Step(Clause("act", f"Buy one {item.name} for {item.price} copper."), action)
@@ -387,7 +411,7 @@ class Exploration:
         site = c.atlas.position(c.scenes.body())
         new_road = way in ("high", "low") and (site, way) not in self._branches
         if new_road and seed is None:
-            seed = self._seed or token_hex(16)
+            seed = self._default_seed(c.scenes.body())
         options = dict(seed=seed, carry=carry, limit=limit, line=line, order=order, option=option)
         if (new_road or way in ("meet", "convene", "found")
                 or (way in RIDES and (way, None) in c.civilisations._services(site))

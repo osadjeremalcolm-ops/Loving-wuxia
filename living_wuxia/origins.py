@@ -17,6 +17,7 @@ from .reed_harbour import DATE
 def catalogue():
     """Only public entry points. No private odds, hidden resources or events."""
     lines = ["Reed Sky  ◇  Starting districts",
+             "world  ·  Generate a district, family and affiliations. Supply --blueprint FILE for a keeper's choices.",
              "tern  ·  Tern Harbour  ·  human  ·  ferry, kiln, clinic",
              "sky  ·  Draw from the following spring rolls"]
     for key, region in REGIONS.items():

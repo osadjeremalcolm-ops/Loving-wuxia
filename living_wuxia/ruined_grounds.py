@@ -19,34 +19,48 @@ _RUINS = {
 _RIGHT = "Use the outer court and repair the east bay."
 
 
-def establish(c, p):
+def establish(c, p, *, predecessor=None, ruined=True):
     """Set the opening facts. The player has made no offer or commitment to rebuild."""
     site = "beyond"
     c.harvest._present("player", site)
     name = label(p["school"])
-    previous, trace = _RUINS[p["origin"]]
-    if name.casefold() == previous.casefold():
-        previous = "Three Rains Sect"
     ground = c.atlas.place(site).name
-    history = f"The broken name board reads {previous}."
-    damage = "The east roof has fallen. No dry sleeping place remains."
-    notice = _RIGHT + " The grant conveys no title to the land, vaults or teachings."
+    if ruined:
+        previous, trace = predecessor or _RUINS[p["origin"]]
+        if name.casefold() == previous.casefold():
+            previous = "Three Rains Sect"
+        history = f"The broken name board reads {previous}."
+        damage = "The east roof has fallen. No dry sleeping place remains."
+        right = _RIGHT
+        origins = f"Founded independently of {previous}."
+        beginnings = f"A new school in the abandoned outer court at {ground}."
+        record = Site(f"Former practice court of {previous}.", damage,
+                      "The outer court was deserted when the founder arrived.", trace,
+                      "The last rafter hangs by a cracked peg.")
+    else:
+        if predecessor is not None:
+            raise ValueError("an open court has no ruined school")
+        history = "A fresh sign marks the bounds of a new school."
+        trace = "The survey pegs still carry the district seal."
+        damage = "The floor is level but there are no buildings or beds."
+        right = "Use the outer court for practice."
+        origins = f"The first charter at {ground}."
+        beginnings = f"A new school on open ground at {ground}."
+        record = Site("Open practice court.", damage, "Only the founding master.", trace,
+                      "The court offers no shelter from the weather.")
+    notice = right + " The grant conveys no title to the land, vaults or teachings."
 
     # A site record survives changes of occupant. No old register, debt, seal,
     # treasure, manual or teaching licence passes to a new charter by proximity.
-    c.surveys.describe(site, Site(
-        f"Former practice court of {previous}.", damage,
-        "The outer court was deserted when the founder arrived.", trace,
-        "The last rafter hangs by a cracked peg."),
-        reason=history)
+    c.surveys.describe(site, record, reason=history)
     c.people.add_community("founding", Community(
         name, places=(site,), languages=(p["language"],), institutions=("founding",),
-        beginnings=f"A new school in the abandoned outer court at {ground}."),
+        beginnings=beginnings),
         reason="The new name is written beside the old gate.")
     c.institutions.found("founding", Institution(
         name, "sect", site, "Teach cultivation.", "No established income.",
         "No dependants at founding.", "Keep a separate roll for the new school.",
-        origins=f"Founded independently of {previous}.", constraints=notice, community="founding"),
+        origins=origins, constraints=notice, community="founding"),
         founder="player", reason="The founder signed the first line of an empty roll.",
         powers=("appoint",))
     c.institutions.grant("founding", "player", "sect master", by="player",
@@ -59,11 +73,12 @@ def establish(c, p):
                          reason="Keep the historical name without a second source of authority.")
     c.organisations.census("founding", (), source="No unnamed disciples, staff or retainers.")
     c.organisations.affiliate("player", "founding", evidence="The sole name on the founding roll.")
-    c.atlas.set_claim("founding/ground", Claim(site, "founding", _RIGHT, "sect grounds", notice),
+    c.atlas.set_claim("founding/ground", Claim(site, "founding", right, "sect grounds", notice),
                       reason="District notice on the outer gate.")
-    c.districts.propose("founding/roof", Works(
-        site, "East bay roof", _RIGHT, "People entering the outer court.",
-        "Check the surviving rafters and inspect the roof after heavy rain."))
+    if ruined:
+        c.districts.propose("founding/roof", Works(
+            site, "East bay roof", right, "People entering the outer court.",
+            "Check the surviving rafters and inspect the roof after heavy rain."))
 
     # A first place can be discussed. Appointment still requires both an
     # agreement and actual provision, including a teacher and daily support.
