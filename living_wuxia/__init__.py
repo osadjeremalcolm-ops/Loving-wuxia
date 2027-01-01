@@ -14,6 +14,7 @@ from .channels import (Channel, ChannelChange, Channels, ChannelUse, Circulation
 from .chronicle import Account, Chronicle
 from .cohorts import BLOODLINE, CONSTITUTIONS, GENERATIONS, ROOTS, TALENT, Cohort
 from .continents import TIERS, Region, Regions, Tier
+from .commerce import Commerce, Market
 from .commissions import Assignment, Commission, Commissions, Dispatch, FieldRecord, Warrant
 from .companions import BellLink, CarePlan, CareStay, Companions, Contact, GuardianRoll
 from .cosmology import (LOCAL_CLUSTER, REED_SKY, SCALE, WORLD_CLASSES, Cluster, ClusterReport,
@@ -170,7 +171,7 @@ __all__ = [
     "CareStay", "Cargo", "CashFlow", "Cast", "Census", "CensusBook", "CensusRecord", "Change",
     "ChangeOfView", "ChangePath", "Channel", "ChannelChange", "ChannelUse", "Channels", "Chart",
     "Charter", "Checkpoint", "Choice", "Chronicle", "Circulation", "Claim", "Clause", "Closure",
-    "Command", "Commission", "Commissions", "Community", "Compact", "Companions", "Comparison",
+    "Command", "Commerce", "Commission", "Commissions", "Community", "Compact", "Companions", "Comparison",
     "Component", "Conditions", "Confidence", "Contact", "Contest", "Count", "Courts", "Coverage",
     "CraftLesson", "CraftRecord", "Creation", "Crop", "CropBalance", "Crossing", "Culture",
     "Current", "Custody", "Custom", "Dao", "Decision", "Deed", "Delivery", "Demonstration",
@@ -188,7 +189,7 @@ __all__ = [
     "Intervals", "Intervention", "Investment", "Invocation", "Journey", "Justice", "Karma",
     "Keeping", "Kinship", "Laws", "Leads", "Leg", "Legacies", "Legacy", "Lesson", "Letters",
     "LifeStage", "Link", "Listing", "Lives", "Loan", "Longevity", "Lot", "LotChange", "Lure",
-    "MASTERY", "Mandate", "Manifest", "Markets", "Marriage", "Martial", "Material", "Meeting",
+    "MASTERY", "Mandate", "Manifest", "Market", "Markets", "Marriage", "Martial", "Material", "Meeting",
     "Meetings", "Merit", "Mind", "Motion", "Movement", "OUTCOMES", "Objective", "Obligation",
     "Obstacle", "Occurrence", "Office", "Opening", "Openings", "Opportunity", "Ordeal",
     "OrdealStep", "Ordeals", "Origin", "POTENTIAL_DOMAINS", "POWER", "Pace", "Participation",

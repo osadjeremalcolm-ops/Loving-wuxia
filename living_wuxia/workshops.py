@@ -162,6 +162,8 @@ class Workshops:
         self._orders = {}
         self._deliveries = {}
         self._investments = {}
+        self._subscriptions = set()
+        self._idle_since = {}
 
     def _log(self, *event):
         self._session._journal.append(["workshop", *event])
@@ -187,11 +189,17 @@ class Workshops:
     def investments(self, shop: str) -> tuple[Investment, ...]:
         return tuple(self._investments[label(shop)])
 
+    def idle_since(self, shop: str) -> Fraction:
+        """Local time that this line last became available for improvements."""
+        shop = label(shop)
+        self._idle(shop)
+        return self._idle_since[shop]
+
     def open(self, shop: str, line: Workshop, *, reason: str):
         shop, reason = label(shop), label(reason)
         if shop in self._shops or not isinstance(line, Workshop):
             raise ValueError("supply a new workshop")
-        self._local(line.place)
+        self._idle_since[shop] = self._local(line.place)
         self._shops[shop] = line
         self._blanks[shop] = 0
         self._investments[shop] = []
@@ -241,6 +249,7 @@ class Workshops:
         self._idle(shop)
         revised = replace(line, stages=stages, means=means)
         self._shops[shop] = revised
+        self._idle_since[shop] = self._local(line.place)
         self._log("retool", shop, revised.stages, means, reason)
 
     def start(self, key: str, shop: str, quantity: int, *, reason: str) -> ProductionRun:
@@ -278,6 +287,7 @@ class Workshops:
         result = replace(run, finished=now, remaining=made, finding=finding,
                          losses=losses, effect=effect, expires=expiry)
         self._runs[key] = result
+        self._idle_since[run.shop] = now
         self._log("finish", key, finding, losses, effect, life)
         return result
 

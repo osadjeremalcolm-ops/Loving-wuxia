@@ -131,6 +131,9 @@ class Markets:
         self._custody: dict[str, Fraction] = {}
         self._listings: dict[str, Listing] = {}
         self._bids: dict[str, dict[str, Bid]] = {}
+        # Rebuilt by background consignments. An agreement can be used only once.
+        self._consignments: set[str] = set()
+        self._mandates: dict[str, str] = {}
 
     def _log(self, *event):
         self._session._journal.append(["market", *event])
@@ -279,6 +282,7 @@ class Markets:
                     raise ValueError("missing handover for this purchase")
             else:
                 c.harvest.allocate(stock, share, quantity, holder=buyer, reason=reason)
+            c.commerce._purchase(key, stock, share, payer, provider, quantity, total)
         self._post(payer, provider, total, reason)
         self._log("buy", key, buyer, seller, quantity, stock, share)
         return total
@@ -412,6 +416,7 @@ class Markets:
         for who in tuple(self._bids[key]):
             self._refund(key, who)
         del self._bids[key], self._listings[key]
+        self._mandates.pop(key, None)
 
     def unsold(self, key: str, body: str, reason: str) -> None:
         """Return the item. The agent bears costs until separately reimbursed."""

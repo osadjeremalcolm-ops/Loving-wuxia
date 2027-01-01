@@ -14,9 +14,16 @@ from .background_conflicts import ACTIONS as CONFLICTS, Petition, Provision, Tak
 from .background_cultivation import ACTIONS as CROSSINGS, Announce, Cross, Drill
 from .background_exploration import ACTIONS as SEARCHES, Search, Survey
 from .background_inheritance import ACTIONS as STUDIES, Interpret, Study
+from .background_finance import (ACTIONS as FINANCE, Consign, Hammer, OfferBid, Repay, RetractBid,
+                                 ReturnLot)
+from .background_commerce import (ACTIONS as COUNTERS, ReadBoard, Reprice, SeekGoods, Shop,
+                                  StockStall, WithdrawOrder)
+from .background_freight import ACTIONS as FREIGHT, Haul
 from .background_groups import ACTIONS as GROUPS, Gather, Join, Leave, Scout
 from .background_journey import ACTIONS as JOURNEYS, Traverse
 from .background_insight import ACTIONS as INSIGHT, Reflect
+from .background_production import (ACTIONS as PRODUCTION, Deliver, FinishBatch, InspectDelivery,
+                                    Invest, Retool, StartBatch)
 from .background_recovery import ACTIONS as RECOVERY, Recuperate, Mend
 from .background_refining import ACTIONS as REFINING, Refine, Distill
 from .background_news import ACTIONS as NEWS, Investigate, Relay
@@ -74,13 +81,18 @@ Action = (Purchase | Contribute | Disburse | Provision | TakeWatch | Petition | 
           | Disclose | Recount | Gather | Join | Leave | Scout | Launch | Sponsor
           | Challenge | Back | Resolve | Compact | Ratify | Seal
           | Reflect | Refine | Distill | Mend | Recuperate | Drill | Cross | Announce
-          | Search | Survey | Study | Interpret | Traverse | Approach | Undertake)
+          | Search | Survey | Study | Interpret | Traverse | Approach | Undertake
+          | ReadBoard | Reprice | SeekGoods | Shop | StockStall | WithdrawOrder
+          | Haul | Consign | Hammer | OfferBid | Repay | RetractBid | ReturnLot
+          | Deliver | FinishBatch | InspectDelivery | Invest | Retool | StartBatch)
+_COMMERCE = (*COUNTERS, *FREIGHT, *FINANCE, *PRODUCTION)
 _ADVENTURES = (*SEARCHES, *STUDIES, *JOURNEYS, *OUTINGS)
 _PRACTICE = (*INSIGHT, *REFINING, *RECOVERY, *CROSSINGS)
 _COLLECTIVE = (*GROUPS, *AIMS, *COUNCIL, *UNION)
 _ENCOUNTERS = (*SOCIAL, *TESTIMONY)
 _OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS,
-                                          *_ENCOUNTERS, *_COLLECTIVE, *_PRACTICE, *_ADVENTURES, Invite)}
+                                          *_ENCOUNTERS, *_COLLECTIVE, *_PRACTICE, *_ADVENTURES,
+                                          *_COMMERCE, Invite)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,7 +207,9 @@ class Background:
         family = "background"
         if details[0] in ("plan", "revise"):
             actions = self._plans[details[1]][-1].ambition.options
-            if any(type(a) in _ADVENTURES for a in actions):
+            if any(type(a) in _COMMERCE for a in actions):
+                family = "trade"
+            elif any(type(a) in _ADVENTURES for a in actions):
                 family = "excursion"
             elif any(type(a) in _PRACTICE for a in actions):
                 family = "practice"
@@ -354,7 +368,7 @@ class Background:
             # a supplier or spends from the same purse at this exact instant.
             if hasattr(action, "claims"):
                 claims.update(action.claims(c, a.body, a.place))
-            if isinstance(action, _ADVENTURES):
+            if isinstance(action, (_ADVENTURES + _COMMERCE)):
                 world = c.atlas.place(a.place).world
                 task = (c.adventures.method(action.lead, action.method)
                         if isinstance(action, Undertake) else action)
@@ -381,7 +395,7 @@ class Background:
             return bool(finding and finding.outcome == "success")
         if isinstance(action, Drill):
             return action.held
-        if isinstance(action, OUTINGS):
+        if isinstance(action, (*OUTINGS, Haul, FinishBatch)):
             return action.succeeds(self._session)
         return True
 
@@ -400,6 +414,9 @@ class Background:
         action = a.options[index]
         if hasattr(action, "reserved"):
             return action.reserved(c, protected)
+        if isinstance(action, Shop):
+            return bool(action._choice(c, a.body, a.place, frozenset())
+                        and not action._choice(c, a.body, a.place, protected))
         if isinstance(action, Scout):
             choice = action._select(c, a.body, a.place, frozenset())
             return bool(choice and c.people.owner(choice.guest) in protected)
@@ -418,7 +435,7 @@ class Background:
         c = self._session
         if review and review in c.intervals._turnings:
             raise ValueError("a turning already uses the review key")
-        if isinstance(action, Purchase):
+        if isinstance(action, (Purchase, Shop)):
             c.harvest._new(event)
         if isinstance(action, Rehearse):
             if f"background/lesson/{event}" in c.calendar._versions:
@@ -475,6 +492,10 @@ class Background:
         if choice.action is None:
             outcome = " ".join(choice.obstacles)
         else:
+            observed = choice.action
+            if isinstance(observed, Shop):
+                # Resolve the contact before the purchase consumes the offer.
+                _, observed = observed._choice(c, a.body, a.place, self.protected())
             outcome = choice.action.apply(c, a.body, a.place, event, reason)
             if isinstance(choice.action, Rehearse):
                 c.cultivation._worked(choice.action.course, a.body, a.place, earned)
@@ -482,7 +503,9 @@ class Background:
             self._last_present[row.owner] = c.now
             if contact := row.contacts[choice.index]:
                 self._last_present[contact] = c.now
-            memories = c.relationships._after(choice.action, a.body, event)
+            if isinstance(choice.action, Shop):
+                self._last_present[c.people.owner(observed.seller)] = c.now
+            memories = c.relationships._after(observed, a.body, event)
         c.intervals.resolve(key, outcome)
         if review:
             aim = reflection.aim if reflection and reflection.aim else a.aim
