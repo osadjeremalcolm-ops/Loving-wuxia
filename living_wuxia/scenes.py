@@ -85,6 +85,7 @@ class Scenes:
         self._past_words = {}
         self._outgoing = {}
         self._receipts = {}
+        self._speakers = {}
         self._opinions = {}
         self._stops = []
         self._viewpoint = None
@@ -177,6 +178,7 @@ class Scenes:
             raise ValueError("only an actual listener can recognise the speaker")
         row = Speech(c.now, place, body, subject, source, words, to, witnesses, about)
         self._lines[key] = row
+        self._speakers[key] = speaker
         self._heard[key] = set(owners)
         self._outgoing.setdefault(speaker, set()).add(len(c._accounts.get(speaker, ())))
         for owner in dict.fromkeys(owners):
@@ -185,6 +187,24 @@ class Scenes:
         for listener in dict.fromkeys(owners[1:1+len(to)]):
             self._past_words.setdefault((speaker, listener), []).append((topics, words))
         return row
+
+    def addressed(self):
+        """Find the actual speaker of the displayed line, if addressed to this body."""
+        c, observer, body = self._session, self.player(), self.body()
+        last = self.resume(observer).last
+        if last is None or c.people.owner(body) != observer:
+            raise ValueError("no current line for this player")
+        for key in reversed(self._lines):
+            if self._receipts.get((key, observer)) is not last:
+                continue
+            line = self._lines[key]
+            if (body not in line.to or line.when != c.now or observer == self._speakers[key]
+                    or c.people.owner(line.body) != self._speakers[key]
+                    or c.atlas.position(body) != line.place or c.atlas.position(line.body) != line.place):
+                break
+            self._listener(line.body, "hearing")
+            return line
+        raise ValueError("the original speaker must be here and addressing this player")
 
     def speech(self, key) -> Speech:
         """Keeper only. Use recall for any witness, even one behind a door."""

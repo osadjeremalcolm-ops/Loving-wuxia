@@ -12,6 +12,7 @@ from .census import Census, Change, Count
 from .channels import (Channel, ChannelChange, Channels, ChannelUse, Circulation, Current,
                        Openings, Restriction)
 from .chronicle import Account, Chronicle
+from .campaign import CharacterDraft, new_campaign
 from .requests import Pending, Reply, Requests
 from .simulation import After, Simulation
 from .world_recap import WorldRecap
@@ -142,6 +143,7 @@ from .turns import Buy, Practice as TurnPractice, Say, Step, Travel, Turns
 from .turn_checks import Attempt as TurnAttempt, Exposure as TurnExposure
 
 __all__ = [
+    "CharacterDraft", "new_campaign",
     "Buy", "Say", "Step", "Travel", "TurnAttempt", "TurnExposure", "TurnPractice", "Turns",
     "After", "Simulation", "WorldRecap", "Pending", "Reply", "Requests",
     "EPOCH_SCALES", "GENERATION_LENGTHS", "INNER_YEARS", "EpochScale", "GenerationWindow",
