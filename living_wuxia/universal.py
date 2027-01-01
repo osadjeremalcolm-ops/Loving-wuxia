@@ -137,7 +137,7 @@ class WorldDraft(CharacterDraft):
 
     def _enter(self, c, p, brief):
         from . import universal_map, universal_kin, universal_institutions
-        from .universal_life import arrive, prepare, contacts, belongings, opening
+        from .universal_life import arrive, prepare, contacts, belongings, opening, standing_orders
 
         b = normalise(self._fixed)
         loc, family, org = self.plan("location"), self.plan("family"), self.plan("institutions")
@@ -149,6 +149,7 @@ class WorldDraft(CharacterDraft):
         affiliations = universal_institutions.establish(c, p, org)
         cast = contacts(c, p, b)
         items = belongings(c, p, b)
+        standing_orders(c, b)
         from .living_world import bootstrap
         bootstrap(c, p, b, loc, family, org)
         if p["arrival"] == "transmigrated":

@@ -350,6 +350,8 @@ class Scenes:
                    (event[0] == "expression" and event[1] in ("bind", "attune", "anchor", "landmark", "measure")) or
                    (event[0] == "integrity" and event[1] in ("remedy", "replenishment")) or
                    (event[0] == "cultivated_fight" and event[1] == "cultivate") or
+                   (event[0] == "attrition" and event[1] == "enter") or
+                   event[0] == "protection" or
                    (event[0] == "enduring_fight" and event[1] == "endure") or
                    (event[0] == "energy" and event[1] in ("adapt", "method", "stance")) or
                    (event[0] == "engagement" and event[1] == "engage") or

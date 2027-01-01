@@ -62,6 +62,7 @@ class Side:
     qi_pace: Pace | None = None
     buffer: int = 0
     ward: int = 0
+    extra_output: tuple = ()
 
     @property
     def reach(self):
@@ -85,6 +86,8 @@ class Side:
             with c.expressions.committing(self.body, move.art, self.charge):
                 c.methods.commit(key, self.body, move.action, art=move.art, conditions=self.conditions,
                                  target=target, result=result)
+            if self.extra_output:
+                c.reserves.spend(self.body, dict(self.extra_output), reason="Extra output · " + move.art)
             if self.charge and self.charge.costs:
                 c.reserves.spend(self.body, dict(self.charge.costs), reason=move.intent)
         if move.weapon or move.pill or self.armour:
@@ -144,6 +147,21 @@ def readable_move(c, fight, entrant, other, move, distance):
             or fight.advanced and c.expressions.perception(entrant.body, distance) == "detail")
 
 
+def required_uses(move, hand):
+    uses = ["combat", move.action, *move.uses]
+    if move.commitment == 2 or move.intensity == "prolonged":
+        uses.append("exertion")
+    if move.weapon or (not move.art and not move.hunt and move.kind not in MYSTIC
+                       and move.action in ("strike", "parry", "counter", "grapple", "punch")
+                       and move.tactic in ("attack", "parry", "counter", "touch", "bind", "disarm")):
+        uses.extend(("grip", hand + " grip"))
+    if move.action == "kick" or move.advance_mm or move.tactic in ("evade", "withdraw", "retreat"):
+        uses.extend(("step", "balance"))
+    if move.art:
+        uses.extend(("invoke", "concentration", move.art))
+    return tuple(dict.fromkeys(uses))
+
+
 def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
     f = pos.entrant
     body = f.body
@@ -155,18 +173,7 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
     if pos.bound_by and move.tactic not in ("hold", "yield", "surrender", "escape"):
         raise ValueError("escape the binding before acting freely")
     if move.tactic not in PASSIVE:
-        uses = ["combat", move.action, *move.uses]
-        if move.commitment == 2 or move.intensity == "prolonged":
-            uses.append("exertion")
-        if move.weapon or (not move.art and not move.hunt and move.kind not in MYSTIC
-                           and move.action in ("strike", "parry", "counter", "grapple", "punch")
-                           and move.tactic in ("attack", "parry", "counter", "touch", "bind", "disarm")):
-            uses.extend(("grip", f.hand + " grip"))
-        if move.action == "kick" or move.advance_mm or move.tactic in ("evade", "withdraw", "retreat"):
-            uses.extend(("step", "balance"))
-        if move.art:
-            uses.extend(("invoke", "concentration", move.art))
-        c.endurance.require(body, *dict.fromkeys(uses))
+        c.regeneration.check_use(fight, body, required_uses(move, f.hand))
     profile = c.methods.profile(body, legacy=not fight.cultivated)
     if fight.enduring and move.tactic not in PASSIVE:
         profile = c.last_resort.enhance(fight, body, profile)
@@ -176,7 +183,9 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
         c.endurance._supply(qi_pace)
         if "reinforcement" in qi_pace.uses:
             profile = replace(profile, force=profile.force + 1, guard=profile.guard + 2)
-            if fight.enduring:
+            # A passive art replaces the stance's repeated impact buffer. The
+            # strength and guard from physically reinforcing the body remain.
+            if fight.enduring and not (fight.attrition and c.protection.replaces(body, incoming.kind)):
                 buffer = min(5, 1 + profile.rank // 5)
         if "movement" in qi_pace.uses:
             profile = replace(profile, speed=profile.speed * Fraction(3, 2))
@@ -208,9 +217,12 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
     charge = None
     if fight.advanced and move.art:
         method, charge = c.expressions.prepare(fight, body, move.art, profile, method)
+    extra_output = ()
+    if fight.attrition and move.art:
+        method, gear, extra_output = c.sustained.release(fight, body, move.art, method, gear, conditions)
     costs = {}
     extra = charge.costs if charge else ()
-    for pool, cost in (*gear.costs, *method.costs, *aid.costs, *extra):
+    for pool, cost in (*gear.costs, *method.costs, *aid.costs, *extra, *extra_output):
         costs[pool] = costs.get(pool, 0) + cost
     c.reserves.check(body, costs)
     pace = _pace(f, profile, move, embodied=fight.enduring)
@@ -223,7 +235,8 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
         delay += profile.reaction_us * (1 if responding else 2)
     return Side(body, profile, method, gear, aid, conditions, tuple(sorted(costs.items())),
                 pace, delay, f.armour, move.kind, charge, qi_pace, buffer,
-                c.defences._available(fight, body, incoming.kind) if fight.enduring else 0)
+                c.defences._available(fight, body, incoming.kind) if fight.enduring else 0,
+                extra_output)
 
 
 @dataclass(frozen=True)
@@ -243,6 +256,7 @@ class Forecast:
     exposed: tuple[str, ...]
     structure: int = 0
     counter_exposed: tuple[str, ...] = ()
+    maintained: tuple = ()
 
     @property
     def threshold(self):
@@ -254,7 +268,7 @@ class Forecast:
 
     @property
     def paces(self):
-        return tuple(p for s in (self.attack, self.defence) for p in (s.pace, s.qi_pace) if p)
+        return tuple(p for s in (self.attack, self.defence) for p in (s.pace, s.qi_pace) if p) + self.maintained
 
     def render(self):
         lines = [f"Distance {self.distance_mm} → {self.gap_mm} mm · time {self.duration} min",
@@ -381,6 +395,9 @@ def evaluate(c, fight, action, start, now, world):
         if action.elapsed_ms * 1000 < duration * US:
             raise ValueError("allow time for the actual commitments")
         duration = Fraction(action.elapsed_ms, MS)
+    maintained = ()
+    if fight.attrition:
+        atk, defence, maintained = c.sustained.exchange(fight, atk, defence, start, duration, now)
     # Supplying a longer narrative duration cannot put a late counter ahead of contact.
     for side in (atk, defence):
         if side.qi_pace:
@@ -461,4 +478,4 @@ def evaluate(c, fight, action, start, now, world):
                         if b in fight.positions and b not in (a, d)
                         and fight.positions[b].status == "engaged"))))
     return Forecast(world, atk, defence, duration, distance, gap, lead, terms, opposing,
-                    sure, why, counter, exposed, structure, counter_exposed)
+                    sure, why, counter, exposed, structure, counter_exposed, maintained)
