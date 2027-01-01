@@ -32,14 +32,14 @@ class CrossingExamples(unittest.TestCase):
                 self.assertEqual(json.loads(raw)["format"], "lw-7")
                 self.assertEqual(Chronicle.loads(raw).dumps(), raw)
 
-    def test_the_twenty_references_stop_at_transcendence(self):
+    def test_thirty_references_stop_at_origin_ancestor(self):
         for entry in REALMS:
             text = StringIO()
             with redirect_stdout(text):
                 show_realm(entry.rank)
             self.assertIn(entry.question, text.getvalue())
             self.assertIn(entry.name, text.getvalue())
-            self.assertEqual("Towards " in text.getvalue(), entry.rank < 20)
+            self.assertEqual("Towards " in text.getvalue(), entry.rank < 30)
 
     def test_find_old_gains_and_outstanding_attempts_after_a_long_absence(self):
         c = south_wall()
@@ -198,7 +198,7 @@ class CrossingExamples(unittest.TestCase):
             "The shelter endured the end of the last mirror", "A relation beyond reflection",
             "independent", "The shelter persists without a reflecting surface"),
             changes="The host remains available at the old table")
-        self.assertIsNone(p.get("host").next_realm)
+        self.assertEqual(p.get("host").next_realm.name, "Heaven Thread")
         self.assertEqual(c.training.blockers("escort"), ("exit",))
         self.assertEqual(c.atlas.position("guest"), "inn")
         self.assertFalse(c.known("guest"))

@@ -28,6 +28,9 @@ from .directions import Directions
 from .discoveries import Discoveries
 from .districts import Districts
 from .armaments import Armaments
+from .heavens import Heavens
+from .integrity import Integrity
+from .combat_expression import Expressions
 from .combat import Combat
 from .combat_methods import CombatMethods
 from .combat_world import Battlefields
@@ -120,7 +123,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 51)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 52)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -282,6 +285,9 @@ class Chronicle:
         self.armaments = Armaments(self)
         self.methods = CombatMethods(self)
         self.battlefields = Battlefields(self)
+        self.heavens = Heavens(self)
+        self.integrity = Integrity(self)
+        self.expressions = Expressions(self)
         self.combat = Combat(self)
         self.continuity = Continuity(self)
         self.panels = Panels(self)
@@ -434,6 +440,10 @@ class Chronicle:
             "battlefield": (50, self.battlefields),
             "combat": (50, self.combat),
             "fight": (50, self.turns),
+            "engagement": (51, self.combat),
+            "expression": (51, self.expressions),
+            "heavens": (51, self.heavens),
+            "integrity": (51, self.integrity),
             "answer_rule": (38, self.simulation),
         }
 
@@ -652,7 +662,8 @@ class Chronicle:
                         owner._replay(details)
                         if (owner in (self.background, self.personality, self.bouts,
                                       self.scenes, self.relationships, self.wilds, self.reserves,
-                                      self.simulation, self.lives, self.turns, self.souls, self.arts)
+                                      self.simulation, self.lives, self.turns, self.souls, self.arts,
+                                      self.combat, self.expressions, self.integrity, self.heavens)
                                 and self._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:

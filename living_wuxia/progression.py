@@ -17,7 +17,7 @@ def _names(items):
 
 
 def _rank(value):
-    # Zero is a person before their first lasting refinement, never a 21st realm.
+    # Zero denotes a person before their first lasting refinement.
     return 0 if type(value) is int and value == 0 else realm(value).rank
 
 
@@ -187,6 +187,15 @@ class Progression:
             raise ValueError("the influence already ended")
         self._influences[key] = replace(effect, ended=self._session.now, reason=reason)
         self._log("end", key, reason)
+
+    def sealed(self, person: str, *functions: str) -> bool:
+        """Check restrictions on a demonstrated use, including rank-based workings."""
+        person = label(person)
+        self.get(person)
+        uses = set(_names(functions))
+        return any(effect.person == person and effect.kind == "seal" and self._live(effect)
+                   and not uses.isdisjoint(effect.functions)
+                   for effect in self._influences.values())
 
     def available(self, person: str) -> frozenset[str]:
         """Functions with a source and no remaining seal. Other scene checks still apply."""

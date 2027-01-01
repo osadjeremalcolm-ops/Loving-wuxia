@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import NamedTuple
 
+from .cultivation_history import CultivationHistory, recorded_history
 from .era_scale import YEAR
 from .geography import label
 from .lifetime_scale import AttainmentAges, LIFE_SCALES, LifeReport, LifeScale, life_report
@@ -104,6 +105,7 @@ class CareerReview:
     life: LifeReport | None
     reference_per_year: Fraction
     path: tuple[PaceComparison, ...]
+    background: CultivationHistory | None = None
 
     @property
     def target(self) -> LifeScale | None:
@@ -117,6 +119,10 @@ class CareerReview:
             yield "Body age unrecorded. No personal age projection."
             return
         yield f"Body age · {_duration(life.age)} · 365-day years"
+        if self.state.rank:
+            ages = LIFE_SCALES[self.state.rank].attainment
+            yield (f"Examples at the current crossing · practitioner {ages.practitioner:,} · "
+                   f"genius {ages.genius:,} · prodigy {ages.prodigy:,} years")
         yield (f"Mind since entry · {_duration(life.mind_years)} lived · "
                f"{_duration(life.active_years)} active")
         yield f"At this location · {_duration(self.reference_per_year)} of reference time per body year"
@@ -153,6 +159,8 @@ class CareerReview:
         name = state.current.name if state.current else "Before Body Tempering"
         lines = [f"Keeper · {self.body} · {name} · rank {state.rank} · highest {state.highest}",
                  "Basis · " + state.basis]
+        if self.background:
+            lines.append(self.background.render())
         if self.reversals:
             last = self.reversals[-1]
             lines.append(f"Last {last.change} · rank {last.rank} · {last.reason}")
@@ -163,7 +171,7 @@ class CareerReview:
                           state.next_realm.question,
                           f"Illustrative work · {_work_span(target)}"))
         else:
-            lines.append("Summit · no further rank. Revisit the conditions of transcendence.")
+            lines.append("Summit · no further rank. What survives when the founding hand withdraws?")
         lines.extend(self._clocks())
         if self.aptitude:
             lines.append(f"Cultivation aptitude · {self.aptitude.aptitude} · {self.aptitude.outlook}")
@@ -204,6 +212,11 @@ class LifetimeBalance:
             life = life_report(c, body)
         return who, state, life, rate
 
+    def background(self, body):
+        """Keeper only. Body age here belongs to the recorded opening, even after a transfer."""
+        who, _, _, _ = self._context(body)
+        return recorded_history(self._session, who)
+
     def project(self, body, *, first=None):
         """Compare future intervals at the current clock rate and renewal assessment.
 
@@ -236,4 +249,4 @@ class LifetimeBalance:
         aptitude = appraisals[-1].potential if appraisals else None
         path = tuple(_project(state, life, rate, None)) if life else ()
         return CareerReview(body, state, reversals, work, attempts, c.progression.pending(who),
-                            aptitude, life, rate, path)
+                            aptitude, life, rate, path, recorded_history(c, who))

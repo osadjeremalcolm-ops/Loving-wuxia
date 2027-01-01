@@ -5,6 +5,7 @@ from secrets import token_hex
 
 from .campaign import CharacterDraft, PLAYER, _confirm
 from .chronicle import Chronicle, _unique_fields
+from .cultivation_history import player_history
 from .geography import label
 from .universal_rolls import FIELDS, bind, encode, normalise, settle
 
@@ -76,6 +77,13 @@ class WorldDraft(CharacterDraft):
         if field not in TABLES:
             raise ValueError("reroll a private aptitude or draft another linked life")
         return self._c.lives.draw(PLAYER, field, reroll=label(reason), ticket=ticket)
+
+    def career(self):
+        """Private review of a proposed history before the keeper accepts the draw."""
+        if not self._filled:
+            raise ValueError("fill the draft before reviewing a career")
+        p = self.facts()
+        return player_history(normalise(self._fixed), int(p["age"]), int(p["rank"]))
 
     def preview(self):
         self._open()

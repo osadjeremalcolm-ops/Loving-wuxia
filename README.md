@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Cultivate through thirty realms
+
+[**Package XXXI · Cultivation in combat**](docs/realm-combat.md) includes a playable three-pass sword lesson. Read [the thirty realms](docs/thirty-realms.md), [workings across the Many Shores](docs/beyond-transcendence.md), [ages and histories](docs/cultivation-history.md) and [wounds, reinforcement and recovery](docs/integrity.md). The original editions remain available in full. Use `python3 -m living_wuxia --rules R31` for the ten new crossings, or `--rules R31.30` for Origin Ancestor.
+
+Domain Formation at 600 is an ordinary example for someone who reaches that realm. The GM can establish any age and attainment together, including an Origin Ancestor aged ten. An opening history can explain what was inherited, what the character demonstrated and what remains unresolved.
+
 ## Resolve a fight
 
 [**Package XXX · Combat at the table**](docs/universal-combat.md) follows a free-form move from the player's words through timing, a reply and a lasting result. Try a [first-touch lesson with a willing teacher](docs/combat-world.md), inspect [techniques and capabilities](docs/combat-methods.md), or see how a [forged weapon, armour and active pill](docs/combat-gear.md) change the outcome. The GM chooses the stakes and narrates the result. The shared campaign clock handles effort and interruptions.

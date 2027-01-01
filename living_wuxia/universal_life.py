@@ -6,15 +6,21 @@ from . import other_life
 from .arts import Ability
 from .campaign import PLAYER, _LABELS
 from .channels import Channel
+from .cultivation_history import (establish_npc, opening_qi, opening_rank, opening_stamina,
+                                  player_history)
+from .combat_methods import CombatMethod
+from .combat_expression import Release
 from .geography import _labels, label
 from .gifts import Gift
 from .harvest import Crop, _count
 from .identity import Body, Person, Practice
 from .legacies import Legacy
+from .lifetime_scale import life_scale
 from .markets import SpiritStone, TradeNote, Ware
 from .origin_houses import _PROVISIONS
 from .origin_peoples import KIN, _lesson, body
 from .personality import Temperament
+from .realms import REALMS
 from .reed_harbour import DATE
 from .reserves import Reserve
 from .starting_arts import _aptitudes
@@ -81,6 +87,7 @@ def arrive(c, p, b, family):
 def prepare(c, p, b):
     rank, kin = int(p["rank"]), KIN[p["people"]]
     stage = p["training"]
+    story = player_history(b, int(p["age"]), rank)
     if stage == "meridians":
         defaults = ("tempered balance", "chime return")
         history = f"You can guide a pulse to your {kin.point} and bring it back unaided."
@@ -90,33 +97,42 @@ def prepare(c, p, b):
         if int(p["age"]) < 6 and stage == "untrained":
             goal = "Notice the rhythm of a familiar voice."
     else:
-        defaults, history = (), b["history"]
-        goal = "Test the limits of " + b["functions"][0] + " under unfamiliar conditions."
+        defaults = (story.function,) if story else ()
+        history = b.get("history")
+        goal = REALMS[rank - 1].question if story else (
+            "Test the limits of " + b["functions"][0] + " under unfamiliar conditions.")
+    if story:
+        history = story.proof
+        if rank and rank <= 3 and "functions" not in b:
+            defaults = (*defaults, story.function)
+        story.record(c, PLAYER)
     functions = tuple(b.get("functions", defaults))
-    if "functions" in b and ("history" not in b or (rank and not functions)):
+    if "functions" in b and (("history" not in b and not story) or (rank and not functions)):
         raise ValueError("supply evidence for the retained functions")
     history, goal = b.get("history", history), b.get("goal", goal)
     state = _aptitudes(c, PLAYER, p, rank, functions, history,
                        profession="Compare independent work as " + p["profession"])
-    capacity = b.get("stamina", min(18, 12 + 2 * rank + (stage == "initiate")))
+    rested = opening_stamina(rank, min(18, 12 + 2 * rank + (stage == "initiate")))
+    capacity = b.get("stamina", int(rested.capacity))
     amount = max(1, capacity - (2 if p["health"] == "Short of sleep" else 0))
-    outlet = b.get("stamina_outlet", min(2, capacity))
+    outlet = b.get("stamina_outlet", min(int(rested.outlet), capacity))
     if outlet > capacity:
         raise ValueError("the stamina outlet exceeds capacity")
     c.reserves.set(PLAYER, "stamina", Reserve(amount, capacity, outlet), reason=history)
     c.atlas.set_budget(PLAYER, "walk", amount * int(p["pace"]), reason="Opening travel allowance.")
-    c.training.begin("foundation", PLAYER, goal, target=rank + 1 if rank < 20 else None,
+    c.training.begin("foundation", PLAYER, goal, target=rank + 1 if rank < len(REALMS) else None,
                      steps=("settle", "shift", "recover"))
     public = {"Realm": state.current.name if rank else "Before Body Tempering",
               "Stamina": f"{amount}/{capacity}", "Cultivation Progress": history,
               "Opening exercise": goal}
-    qi = b.get("qi", min(2, b.get("qi_capacity", 2)) if rank >= 3 else 0)
+    centre = b.get("qi_centre", kin.centre)
+    default = opening_qi(rank, centre) if rank >= 3 else None
+    qi = b.get("qi", min(int(default.amount), b.get("qi_capacity", int(default.amount))) if default else 0)
     if rank < 3 and (qi or {"qi_capacity", "qi_outlet", "qi_centre"} & b.keys()):
         raise ValueError("a retained qi reserve needs demonstrated Qi Gathering")
-    centre = b.get("qi_centre", kin.centre)
-    if rank >= 3:
-        capacity = b.get("qi_capacity", max(3, qi))
-        outlet = b.get("qi_outlet", 1)
+    if default:
+        capacity = b.get("qi_capacity", max(int(default.capacity), qi))
+        outlet = b.get("qi_outlet", min(int(default.outlet), capacity))
         if outlet > capacity:
             raise ValueError("the qi outlet exceeds capacity")
         c.reserves.set(PLAYER, "qi", Reserve(qi, capacity, outlet, centre=centre), reason=history)
@@ -129,7 +145,8 @@ def prepare(c, p, b):
         if rank >= 2 and "functions" not in b:
             for key, start, end in (("chime-out", centre, kin.point),
                                     ("chime-return", kin.point, centre)):
-                c.channels.set(PLAYER, key, Channel(start, end, 1, method, "independent",
+                c.channels.set(PLAYER, key, Channel(start, end, max(1, outlet) if rank > 3 else 1,
+                               method, "independent",
                                supply="qi" if rank >= 3 else "stamina"), reason=history)
     if p["constitution"] != "No special constitution":
         gift = Gift("Listening Marrow", "constitution", p["constitution"], kin.centre,
@@ -140,11 +157,15 @@ def prepare(c, p, b):
     for i, gift in enumerate(b.get("gifts", [])):
         c.gifts.grant(f"origin/gift/{i}", PLAYER, Gift(**gift), reason="Keeper-established gift.")
     for i, record in enumerate(b.get("arts", [])):
-        object_fields(record, ("ability", "costs", "evidence"), "arts")
+        object_fields(record, ("ability", "costs", "evidence", "combat", "release"), "arts")
         key = f"origin/art/{i}"
         ability = Ability(**record["ability"])
         c.arts.define(key, ability, costs=record.get("costs"))
         c.arts.learn(PLAYER, key, evidence=record["evidence"])
+        if "combat" in record:
+            c.methods.define(key, CombatMethod(**record["combat"]), evidence=record["evidence"])
+        if "release" in record:
+            c.expressions.bind(key, Release(**record["release"]), evidence=record["evidence"])
         public[f"Known art {i + 1}"] = ability.name
     return public
 
@@ -198,7 +219,7 @@ def contacts(c, p, b):
     result = {}
     for i, contact in enumerate(b.get("contacts", [])):
         object_fields(contact, ("name", "people", "age", "site", "role", "view", "history",
-                                "priorities", "rank", "secret"), "contacts")
+                                "priorities", "rank", "secret", "career", "functions"), "contacts")
         key = f"contact/{i}"
         species = label(contact.get("people", "human"))
         if species not in KIN:
@@ -210,9 +231,18 @@ def contacts(c, p, b):
             raise ValueError("place a contact in this district")
         history = label(contact["history"])
         c.people.add_person(key, person, physical, place=site, reason=history)
-        c.longevity.register(key, contact.get("age", KIN[species].adult), reason=history)
+        age = contact.get("age", KIN[species].adult)
+        rank = life_scale(opening_rank(contact, age, 0)).rank
+        if "age" not in contact and rank:
+            age = max(age, life_scale(rank).attainment.practitioner)
+        c.longevity.register(key, age, reason=history)
         c.souls.trace(key, key, basis=history)
-        c.progression.establish(key, contact.get("rank", 0), basis=history)
+        story = establish_npc(c, key, contact, age, rank, history, contact.get("functions", ()))
+        if story:
+            c.reserves.set(key, "stamina", opening_stamina(rank, 12), reason="Rested on arrival.")
+            if rank >= 3:
+                c.reserves.set(key, "qi", opening_qi(rank, KIN[species].centre),
+                               reason="A retained current after the opening journey.")
         c.personality.set(key, Temperament(contact.get("priorities", ("livelihood", "safety"))),
                           reason=history)
         c.relationships.follow(key)

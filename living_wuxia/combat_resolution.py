@@ -5,6 +5,7 @@ from fractions import Fraction
 from math import isqrt
 
 from .armaments import ArmamentReadiness
+from .combat_expression import Charge
 from .combat_methods import CombatProfile, CombatUse, SPIRIT
 from .combat_world import Support
 from .combat_moves import CLOSE, MS, US, response
@@ -57,6 +58,7 @@ class Side:
     ready_us: Fraction
     armour: str
     kind: str
+    charge: Charge | None = None
 
     @property
     def reach(self):
@@ -77,8 +79,11 @@ class Side:
         c.battlefields.commit(key, self.body, target, **_support(move, site, self.conditions),
                               result=result)
         if move.art:
-            c.methods.commit(key, self.body, move.action, art=move.art, conditions=self.conditions,
-                             target=target, result=result)
+            with c.expressions.committing(self.body, move.art, self.charge):
+                c.methods.commit(key, self.body, move.action, art=move.art, conditions=self.conditions,
+                                 target=target, result=result)
+            if self.charge and self.charge.costs:
+                c.reserves.spend(self.body, dict(self.charge.costs), reason=move.intent)
         if move.weapon or move.pill or self.armour:
             c.armaments.commit(self.body, move.action, target=target, result=result,
                                weapon=move.weapon, pill=move.pill, armour=self.armour,
@@ -109,6 +114,13 @@ def _pace(fighter, profile, move):
                 uses=tuple(dict.fromkeys(("combat", move.action, *move.uses))))
 
 
+def readable_move(c, fight, entrant, other, move, distance):
+    if move.concealed or not entrant.alert or entrant.facing not in ("", other):
+        return False
+    return (distance <= fight.ground.visibility_mm
+            or fight.advanced and c.expressions.perception(entrant.body, distance) == "detail")
+
+
 def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
     f = pos.entrant
     body = f.body
@@ -133,6 +145,8 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
             uses.extend(("invoke", "concentration", move.art))
         c.endurance.require(body, *dict.fromkeys(uses))
     profile = c.methods.profile(body)
+    if fight.advanced and move.tactic not in PASSIVE and move.kind in ("dao", "causal", "spatial"):
+        c.endurance.require(body, "authority")
     if profile.rank > 16 and not fight.authority:
         raise ValueError("identify what law or connection makes this encounter possible")
     if (move.kind in MYSTIC or move.kind in ("poison", "elemental")) and (
@@ -141,8 +155,8 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
         raise ValueError("identify a source capable of delivering this effect")
     if any(v.startswith("against/") for v in (*move.conditions, *fight.ground.conditions)):
         raise ValueError("counters require a readable opposing method")
-    readable = not (incoming.concealed or not f.alert or f.facing not in ("", target)
-                    or separation(f, fight.positions[target].entrant) > fight.ground.visibility_mm)
+    distance = separation(f, fight.positions[target].entrant)
+    readable = readable_move(c, fight, f, target, incoming, distance)
     against = ("against/" + incoming.kind,) if readable else ()
     if incoming.art and readable:
         against += ("against/" + incoming.art,)
@@ -156,8 +170,12 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
             raise ValueError("name the law or connection carrying the attack")
     gear = c.armaments.ready(body, move.action, **_gear(f, move, incoming))
     aid = c.battlefields.support(body, target, **_support(move, fight.site, conditions))
+    charge = None
+    if fight.advanced and move.art:
+        method, charge = c.expressions.prepare(fight, body, move.art, profile, method)
     costs = {}
-    for pool, cost in (*gear.costs, *method.costs, *aid.costs):
+    extra = charge.costs if charge else ()
+    for pool, cost in (*gear.costs, *method.costs, *aid.costs, *extra):
         costs[pool] = costs.get(pool, 0) + cost
     c.reserves.check(body, costs)
     pace = _pace(f, profile, move)
@@ -169,7 +187,7 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
         delay += Fraction(1000 * move.advance_mm, profile.speed)
         delay += profile.reaction_us * (1 if responding else 2)
     return Side(body, profile, method, gear, aid, conditions, tuple(sorted(costs.items())),
-                pace, delay, f.armour, move.kind)
+                pace, delay, f.armour, move.kind, charge)
 
 
 @dataclass(frozen=True)
@@ -264,7 +282,8 @@ def evaluate(c, fight, action, start, now, world):
         if other and (other.status != "engaged" or other.bound_by):
             raise ValueError("a supporting participant is no longer free to act")
     distance = separation(left, right)
-    if m.tactic in CLOSE and distance > fight.ground.visibility_mm and not m.evidence:
+    if (m.tactic in CLOSE and distance > fight.ground.visibility_mm and not m.evidence
+            and not (fight.advanced and c.expressions.perception(a, distance) == "detail")):
         raise ValueError("identify how the target was located beyond visibility")
     if m.tactic in ("advance", "withdraw") and not m.advance_mm:
         raise ValueError("specify the distance to cover")
@@ -296,15 +315,28 @@ def evaluate(c, fight, action, start, now, world):
     if m.advance_mm > travel and direction > 0:
         raise ValueError("movement would pass the opponent. Establish a new line first")
     gap = _distance(travel - direction * m.advance_mm, right.altitude_mm - left.altitude_mm)
+    if fight.advanced:
+        if m.art and m.tactic in CLOSE:
+            c.expressions.geometry(a, m.art, gap, atk.method.area)
+        if r.art and r.tactic == "counter":
+            c.expressions.geometry(d, r.art, gap, defence.method.area)
+    if fight.advanced and (m.formation or r.formation):
+        atk, defence = (c.expressions.contest(atk, m, defence, r, gap),
+                        c.expressions.contest(defence, r, atk, m, gap))
     if m.tactic in CLOSE and gap > atk.reach:
         raise ValueError("the method cannot reach. Close distance or use another method")
     response_us = defence.ready_us
-    if not right.alert or (right.facing and right.facing != a) or distance > fight.ground.visibility_mm:
+    if (not right.alert or (right.facing and right.facing != a)
+            or distance > fight.ground.visibility_mm and not (
+                fight.advanced and c.expressions.perception(d, distance))):
         response_us += defence.profile.reaction_us
     if m.concealed:
         response_us += defence.profile.reaction_us
-    lead = atk.ready_us + action.warning_ms * 1000 - response_us
-    duration = max(Fraction(1), atk.ready_us, response_us) / US
+    contact_us = atk.ready_us + (atk.charge.flight(gap) if atk.charge else 0)
+    if defence.charge and r.tactic == "counter":
+        response_us += defence.charge.flight(gap)
+    lead = contact_us + action.warning_ms * 1000 - response_us
+    duration = max(Fraction(1), contact_us, response_us) / US
     if action.elapsed_ms:
         if action.elapsed_ms * 1000 < duration * US:
             raise ValueError("allow time for the actual commitments")
@@ -320,9 +352,13 @@ def evaluate(c, fight, action, start, now, world):
     atk_edge = timing + q.opening - p.opening + m.commitment - 1
     if m.advance_mm:
         atk_edge += fight.ground.footing
+        if fight.advanced:
+            atk_edge -= c.expressions.footing(fight, left)
     defence_edge = right.cover
     if r.tactic in ("evade", "retreat"):
         defence_edge += fight.ground.footing
+        if fight.advanced:
+            defence_edge -= c.expressions.footing(fight, right)
         if not m.advance_mm and distance + r.advance_mm > atk.reach:
             defence_edge += 1
     if r.tactic == "counter":
@@ -347,6 +383,10 @@ def evaluate(c, fight, action, start, now, world):
           and _distance(travel - m.advance_mm + r.advance_mm,
                         right.altitude_mm - left.altitude_mm) > atk.reach):
         sure, why = False, "The defender gets clear before the blow reaches them"
+    elif (fight.advanced and m.tactic in HARD and r.tactic in ("guard", "parry")
+          and atk.force - defence.defence(m.kind) - defence.equipment.protection >= 9
+          and not defence.method.technique and not defence.aid.guard):
+        sure, why = True, "This direct block cannot withstand the difference in force"
     elif r.tactic == "hold":
         sure, why = True, "No active resistance to contact"
     elif lead < 0 and r.tactic not in ("guard",):

@@ -129,8 +129,10 @@ class ContinentalTravel(unittest.TestCase):
                 self.assertEqual(c.population.path(key),
                                  (key, national, CONTINENT, "greater", "continental", root))
                 roll = c.practitioners.current(key)
-                self.assertEqual(len(roll.cumulative), 20)
-                self.assertEqual(roll.at(20).low, 0)
+                self.assertEqual(len(roll.cumulative), 30)
+                for rank in range(20, 31):
+                    self.assertEqual(roll.at(rank).low, 0)
+                    self.assertEqual(roll.at(rank).high, 0)
                 self.assertIn(r.prefix + "/court", {claim.holder for claim in c.atlas.claims(site).values()})
         last = states[-1]
         teacher = last.prefix + "/master"

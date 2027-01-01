@@ -40,7 +40,7 @@ class RealmMapTests(unittest.TestCase):
             600_000_000_000, 60_000_000_000, 6_000_000_000, 1_200_000_000,
             240_000_000, 24_000_000, 1_200_000, 240_000, 36_000, 3_600, 360,
             36, 9, 2, 1, 0, 0,
-        ))
+        ) + (0,) * 10)
         self.assertEqual(F(sum(REED_SKY[:2]), sum(REED_SKY)), F(95, 100))
         world = survey(WORLD_TOTAL, thresholds)
         self.assertEqual(rarity(world, "Dao Lord"), (F(1, WORLD_TOTAL),) * 2)

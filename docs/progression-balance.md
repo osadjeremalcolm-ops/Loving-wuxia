@@ -148,14 +148,14 @@ c = new_campaign(origin="crown", choices={"people": "eel", "training": "adept"},
 body = c.scenes.body()
 review = c.lifetime_balance.review(body, "foundation")
 assert review.path[0].rank == 4
-assert review.path[0].years == (45, 11, 4)
-assert review.path[-1].rank == 20 and review.path[-1].years is None
+assert review.path[0].years == (4, 3, 2)
+assert review.path[-1].rank == 30 and review.path[-1].years is not None
 print(review.render())
 ```
 
-The three figures are intervals between Qi Gathering and Foundation Establishment in the practitioner, genius and prodigy histories from Scale IX. The engine adds those intervals to the actual body's age and converts them to reference time at today's clock rate. The keeper can see whether the current renewal forecast would come due first. That calls for review. It neither ends a life nor extends one.
+The three figures are intervals between Qi Gathering and Foundation Establishment in the practitioner, genius and prodigy histories from Scale IX, recalibrated in [Package XXXI](cultivation-history.md). The engine adds those intervals to the actual body's age and converts them to reference time at today's clock rate. The keeper can see whether the current renewal forecast would come due first. That calls for review. It neither ends a life nor extends one.
 
-A rank-zero illustration starts with 180 days to Body Tempering. Pass `first=0` to `project(body, first=0)` to examine an immediate first crossing. There is no universal completion date for Transcendence. At the summit the projection is empty. Regression retains the highest past attainment.
+A rank-zero illustration starts with 180 days to Body Tempering. Pass `first=0` to `project(body, first=0)` to examine an immediate first crossing. There is no universal completion date for Transcendence. At Origin Ancestor the projection is empty. Regression retains the highest past attainment.
 
 ## Replaying earlier campaigns
 

@@ -22,7 +22,7 @@ class KineticsTests(unittest.TestCase):
         self.assertIn("World Lord", kinetics("Dao Lord").guidance)
         with self.assertRaises(FrozenInstanceError):
             kinetics(2).burst_kmh = 3
-        for invalid in (0, 21, "Sovereign", False, 1.0, F(1)):
+        for invalid in (0, 31, "Sovereign", False, 1.0, F(1)):
             with self.assertRaises(ValueError):
                 kinetics(invalid)
 

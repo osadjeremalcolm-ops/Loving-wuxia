@@ -28,9 +28,9 @@ def clerk(age=21, *, year_minutes=YEAR, rank=0):
 
 class ReferenceTests(unittest.TestCase):
     def test_life_tables_follow_established_realms(self):
-        self.assertEqual(len(LIFE_SCALES), 21)
+        self.assertEqual(len(LIFE_SCALES), 31)
         self.assertEqual(life_scale(0).lifespan, (70, 90))
-        for rank in range(1, 21):
+        for rank in range(1, 31):
             row = life_scale(rank)
             self.assertEqual(row.rank, rank)
             self.assertEqual(row, life_scale(realm(rank).name))
@@ -38,24 +38,23 @@ class ReferenceTests(unittest.TestCase):
                 self.assertEqual(row.lifespan, realm(rank).age_band)
             else:
                 self.assertIsInstance(row.lifespan, str)
-            if rank < 20:
-                a, b, d = row.attainment
-                self.assertGreater(a, b)
-                self.assertGreater(b, d)
+            a, b, d = row.attainment
+            self.assertGreater(a, b)
+            self.assertGreater(b, d)
             self.assertTrue(row.obstacle)
         self.assertIn("billions", life_scale(17).lifespan)
-        self.assertIsNone(life_scale(20).attainment)
+        self.assertEqual(life_scale(11).attainment, (600, 300, 120))
         self.assertIsNone(life_scale(0).progression)
-        self.assertIsNone(life_scale(20).differences(41))
-        for bad in (-1, True, False, 21, 1.5, None):
+        self.assertIsNone(life_scale(0).differences(41))
+        for bad in (-1, True, False, 31, 1.5, None):
             with self.assertRaises(ValueError):
                 life_scale(bad)
 
     def test_work_and_attainment_age_are_distinct(self):
         self.assertEqual(life_scale(1).progression, (Fraction(180, 365), 5))
-        self.assertEqual(life_scale(16).progression, (100_000, 600_000))
-        self.assertEqual(life_scale(19).attainment, (2_600_000_000, 300_000_000, 30_000_000))
-        self.assertEqual(life_scale(4).differences(32), (-53, 0, 16))
+        self.assertEqual(life_scale(16).progression, (3_000, 60_000))
+        self.assertEqual(life_scale(19).attainment, (30_000_000, 10_000_000, 2_000_000))
+        self.assertEqual(life_scale(4).differences(32), (16, 20, 25))
         with self.assertRaises(ValueError):
             life_scale(1).differences(-1)
 

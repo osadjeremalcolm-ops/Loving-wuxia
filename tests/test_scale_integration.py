@@ -97,7 +97,7 @@ class ScaleIntegrationTests(unittest.TestCase):
         for region in ("reed-sky", "long-loom"):
             roll = SECT_ROLLS[region]
             residents = c.practitioners.current(region)
-            for rank in range(1, 21):
+            for rank in range(1, 31):
                 demand = sum(n for n, band in zip(roll.counts, SECT_SCALES, strict=True)
                              if band.experts[0] >= rank)
                 self.assertLessEqual(demand, residents.at_least(rank).low, (region, rank))
@@ -113,18 +113,18 @@ class ScaleIntegrationTests(unittest.TestCase):
                           zip(KINGDOM_THRESHOLDS, local, strict=True))
         self.assertEqual(remaining, (288000, 2625, 525, 65, 15, 3))
 
-    def test_travel_pressure_and_lifetimes_across_all_twenty_realms(self):
+    def test_travel_pressure_and_lifetimes_across_all_thirty_realms(self):
         c = orchard_sail()
         distance = c.atlas.route("orchard-out").distance * 1000
         self.assertEqual(distance, 960_000)
         # Same distance, hypothetical uninterrupted movement. No grant of a sea route.
         times = []
-        for rank in range(1, 21):
+        for rank in range(1, 31):
             stage = life_scale(rank)
             earlier = life_scale(rank - 1)
             if isinstance(earlier.lifespan, tuple):
                 self.assertLess(max(stage.attainment), earlier.lifespan[0])
-            if 1 < rank < 20:
+            if rank > 1:
                 for younger, older in zip(earlier.attainment, stage.attainment, strict=True):
                     self.assertLess(younger, older)
             speed = kinetics(rank).sustained_kmh
@@ -135,7 +135,7 @@ class ScaleIntegrationTests(unittest.TestCase):
         self.assertEqual(times, sorted(set(times), reverse=True))
         self.assertEqual([times[i - 1] for i in (1, 4, 6, 8, 16)],
                          [4800, 720, 144, Fraction(144, 5), Fraction(36, 625)])
-        self.assertIsNone(life_scale(20).attainment)
+        self.assertEqual(life_scale(30).attainment.practitioner, 1_000_000_000_000)
 
     def test_golden_age_comparison_never_replaces_present_residents(self):
         c = returning_tide()

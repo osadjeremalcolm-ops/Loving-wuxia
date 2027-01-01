@@ -125,7 +125,11 @@ class Endurance:
         if past[-1].injury is None:
             raise ValueError("the condition was already cleared")
         row = Assessment(self._session.now, injury, label(evidence))
+        integrity = self._session.integrity
+        prior = integrity.assess(body).blocked if injury is None and integrity.tracked(body) else ()
         past.append(row)
+        if prior:
+            integrity._record_relief(body, prior)
         self._log("review", body, key, asdict(injury) if injury else None, row.evidence)
         return row
 
@@ -144,6 +148,8 @@ class Endurance:
         for key, injury in self.active(body).items():
             if set(injury.blocked).intersection(uses):
                 raise ValueError(f"{key} prevents this use. {injury.function}")
+        if self._session.integrity.tracked(body):
+            self._session.integrity.require(body, *uses)
 
     def usable_since(self, body, *uses):
         """Earliest uninterrupted use in this form, including clearance of old injuries."""
@@ -160,6 +166,8 @@ class Endurance:
                 if old.injury and set(old.injury.blocked).intersection(uses):
                     since = new.when
                     break
+        if c.integrity.tracked(body):
+            since = max(since, c.integrity._released_since(body, uses))
         return since
 
     def get(self, key) -> Effort:
@@ -177,6 +185,8 @@ class Endurance:
         pool = c.reserves.get(p.body, p.pool)
         if p.draw > pool.outlet:
             raise ValueError("gross draw per cycle exceeds the outlet")
+        if p.pool == "qi" and c.integrity.tracked(p.body):
+            c.integrity.check(p.body, {"qi": p.draw})
         if p.draw and pool.innate and p.consequence is None:
             raise ValueError("spending innate essence needs an actual consequence")
         return pool, world

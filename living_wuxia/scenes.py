@@ -347,6 +347,9 @@ class Scenes:
                    event[:2] == ["fight", "plan"] or
                    event[:2] == ["armament", "survey"] or
                    (event[0] == "combat_method" and event[1] in ("calibrate", "adapt", "define")) or
+                   (event[0] == "expression" and event[1] in ("bind", "attune", "anchor", "landmark", "measure")) or
+                   (event[0] == "integrity" and event[1] in ("remedy", "replenishment")) or
+                   (event[0] == "engagement" and event[1] == "engage") or
                    (event[0] == "combat" and event[1] in ("open", "position", "terrain", "close")) or
                    (event[0] in ("relationships", "recognition")
                     and event[1] in ("watch", "unwatch", "follow")) or

@@ -27,36 +27,35 @@ class LifetimeBalanceTests(TestCase):
         study = c.lifetime_balance
         self.assertEqual(study.project("yi")[0].years, (Fraction(180, 365),) * 3)
         path = study.project("yi", first=0)
-        self.assertEqual([p.rank for p in path], list(range(1, 21)))
+        self.assertEqual([p.rank for p in path], list(range(1, 31)))
         self.assertEqual(path[0].ages, (16, 16, 16))
-        self.assertEqual(path[3].years, (71, 22, 9))
-        self.assertEqual(path[18].ages, (2_600_000_002, 300_000_006, 30_000_009))
-        for row in path[:-1]:
+        self.assertEqual(path[3].years, (9, 7, 4))
+        self.assertEqual(path[18].ages, (30_000_009, 10_000_011, 2_000_013))
+        for row in path:
             self.assertIsNone(row.review_due)
             self.assertEqual(row.years, row.reference_years)
-        for field in ("ages", "years", "reference_years", "review_due"):
-            self.assertIsNone(getattr(path[-1], field))
+        self.assertEqual(path[-1].ages, (1_000_000_000_009, 300_000_000_011, 50_000_000_013))
         self.assertEqual(before, c.dumps())
 
     def test_actual_prognosis_accounts_for_loss_and_clock_rate(self):
         c = _tuner(3, age=304, year=YEAR // 2, rate=2)
-        assess_lifetime(c, "yi", 190, loss=20, reason="Persistent wound")
+        assess_lifetime(c, "yi", 190, loss=34, reason="Persistent wound")
         review = c.lifetime_balance.review("yi")
         row = review.path[0]
         self.assertEqual(review.life.age, 152)
-        self.assertEqual(row.years, (45, 11, 4))
-        self.assertEqual(row.ages, (197, 163, 156))
-        self.assertEqual(row.reference_years, (Fraction(45, 2), Fraction(11, 2), 2))
+        self.assertEqual(row.years, (4, 3, 2))
+        self.assertEqual(row.ages, (156, 155, 154))
+        self.assertEqual(row.reference_years, (2, Fraction(3, 2), 1))
         self.assertEqual(row.review_due, (True, False, False))
-        self.assertIn("18 y of body time · 9 y of reference time", review.render())
+        self.assertIn("4 y of body time · 2 y of reference time", review.render())
         loaded = Chronicle.loads(c.dumps())
         c.change_rate("bell", Fraction(1, 3), "The bell cracks")
-        self.assertEqual(c.lifetime_balance.project("yi")[0].reference_years, (135, 33, 12))
+        self.assertEqual(c.lifetime_balance.project("yi")[0].reference_years, (12, 9, 6))
         self.assertEqual(review, loaded.lifetime_balance.review("yi"))
 
     def test_decline_wins_over_an_illustrative_lifespan_and_does_not_end_a_life(self):
         c = _tuner(3)
-        assess_lifetime(c, "yi", 190, decline="Cracked return", horizon=4, reason="Review")
+        assess_lifetime(c, "yi", 190, decline="Cracked return", horizon=2, reason="Review")
         study = c.lifetime_balance
         self.assertEqual(study.project("yi")[0].review_due, (True, True, True))
         c.advance(5 * YEAR)
@@ -99,10 +98,10 @@ class LifetimeBalanceTests(TestCase):
         self.assertIn("An old oath", report.render())
 
     def test_upper_realms_keep_their_distinct_meanings(self):
-        for rank in range(21):
+        for rank in range(31):
             c = _tuner(rank)
             review = c.lifetime_balance.review("yi")
-            self.assertEqual(len(review.path), 20 - rank)
+            self.assertEqual(len(review.path), 30 - rank)
             self.assertTrue(review.render())
         self.assertIsNone(review.target)
         self.assertIn("Summit", review.render())
@@ -139,10 +138,10 @@ class LifetimeBalanceTests(TestCase):
         shell = c.lifetime_balance.review("shell")
         self.assertEqual(shell.life.age, 14)
         self.assertEqual(shell.life.mind_years, 6)
-        self.assertEqual(shell.path[0].ages, (59, 25, 18))
+        self.assertEqual(shell.path[0].ages, (18, 17, 16))
         original = c.lifetime_balance.review("yi")
         self.assertEqual(original.life.age, 42)
-        self.assertEqual(original.path[0].reference_years.practitioner, 15)
+        self.assertEqual(original.path[0].reference_years.practitioner, Fraction(4, 3))
         c.people.lose_body("shell", reason="The loan ended")
         with self.assertRaises(ValueError):
             c.lifetime_balance.project("shell")

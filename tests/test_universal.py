@@ -164,7 +164,7 @@ class UniversalCreation(TestCase):
         self.assertFalse(c.directions.scope("player").allows)
 
     def test_incompatible_presets_and_invalid_inputs_fail_before_entering(self):
-        for plan in ({"age": True}, {"unknown": "1"}, {"rank": 21}, {"rank": 4},
+        for plan in ({"age": True}, {"unknown": "1"}, {"rank": 31}, {"rank": -1},
                      {"birth": "cultivation-clan", "clan": {"kind": "none"}},
                      {"memories": ["A second life."]}, {"rank": 0, "qi": 5},
                      {"people": "fox", "weights": {"people": {"human": 1}}},

@@ -16,6 +16,11 @@ from .channels import (Channel, ChannelChange, Channels, ChannelUse, Circulation
                        Openings, Restriction)
 from .chronicle import Account, Chronicle
 from .combat import Combat, ExchangeReport
+from .combat_expression import Expressions, Release, Scar
+from .heavens import Heavens, Bond as HeavenBond
+from .integrity import Integrity, Reading as IntegrityReading
+from .cultivation_history import CultivationHistory, generate_history
+from .lifetime_scale import example_rank
 from .combat_moves import Move, Ground, Fighter, ExchangeAction
 from .combat_methods import CombatMethod, CombatProfile
 from .combat_world import Wing
@@ -164,6 +169,8 @@ from .turns import Buy, Practice as TurnPractice, Say, Step, Travel, Turns
 from .turn_checks import Attempt as TurnAttempt, Exposure as TurnExposure
 
 __all__ = [
+    "CultivationHistory", "Expressions", "HeavenBond", "Heavens", "Integrity", "IntegrityReading",
+    "Release", "Scar", "example_rank", "generate_history",
     "Combat", "Move", "Ground", "Fighter", "ExchangeAction", "ExchangeReport",
     "CombatMethod", "CombatProfile", "GearProfile", "Wing",
     "Brood", "Budget", "Cultivar", "Economy", "Estate", "Estates", "EstateReport", "Fabrication",
