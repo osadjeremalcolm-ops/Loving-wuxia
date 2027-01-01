@@ -280,10 +280,11 @@ class Scenes:
             # Private classification and tracking leave the scene, time, cast
             # and testimony intact. Actual crossings have progression events.
             if all(event[0] == "practitioners" or
-                   (event[0] == "relationships" and event[1] in ("watch", "unwatch", "follow")) or
-                   (event[0] == "groups" and event[1] == "prepare") or
+                   (event[0] in ("relationships", "recognition")
+                    and event[1] in ("watch", "unwatch", "follow")) or
+                   (event[0] in ("groups", "cultivation") and event[1] == "prepare") or
                    (event[0] in ("background", "news", "personality", "encounters", "intentions",
-                                 "associations", "collective")
+                                 "associations", "collective", "practice", "pursuit")
                     and event[1] in ("plan", "protect", "revise", "cancel", "set", "pursue")) or
                    (event[0] == "history" and event[1] in ("align", "record", "generation"))
                    for event in self._session._journal[end:]):

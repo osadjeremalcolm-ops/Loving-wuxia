@@ -19,6 +19,7 @@ from .cosmology import Cosmos
 from .continents import Regions
 from .courts import Courts
 from .creation import FreeCreation
+from .cultivation import Cultivation
 from .culture import Culture
 from .diplomacy import Diplomacy
 from .directions import Directions
@@ -92,7 +93,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 31)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 32)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -226,6 +227,7 @@ class Chronicle:
         self.personality = Personality(self)
         self.relationships = Relationships(self)
         self.groups = Groups(self)
+        self.cultivation = Cultivation(self)
         self.network = SocialNetwork(self)
         # First supporting format and owner of each journal event family.
         self._services = {
@@ -315,6 +317,10 @@ class Chronicle:
             "groups": (30, self.groups),
             "associations": (30, self.background),
             "collective": (30, self.personality),
+            "cultivation": (31, self.cultivation),
+            "practice": (31, self.background),
+            "pursuit": (31, self.personality),
+            "recognition": (31, self.relationships),
         }
 
     @property
@@ -511,8 +517,9 @@ class Chronicle:
                         if _VERSIONS[version] < minimum:
                             raise ValueError("event requires a later journal version")
                         owner._replay(details)
-                        if owner in (result.background, result.personality, result.bouts, result.scenes) and (
-                                result._journal[-1][0] != kind):
+                        if (owner in (result.background, result.personality, result.bouts,
+                                      result.scenes, result.relationships)
+                                and result._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:
                         raise ValueError("unknown event")

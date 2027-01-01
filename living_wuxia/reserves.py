@@ -73,6 +73,7 @@ class Reserves:
         self._session = session
         self._history: dict[tuple[str, str], list[ReserveChange]] = {}
         self._lots: dict[tuple[str, str], Intake] = {}
+        self._received: dict[tuple[str, str], Fraction] = {}
         self._claimed: dict[tuple[str, str], Fraction] = {}
 
     def _log(self, *event):
@@ -168,11 +169,16 @@ class Reserves:
     def remaining(self, body: str, lot: str) -> Fraction:
         return self.source(body, lot).remaining
 
+    def received(self, body: str, lot: str) -> Fraction:
+        """Reference minute of original intake, derived from the existing events."""
+        return self._received[label(body), label(lot)]
+
     def _receive(self, body, lot, amount, source):
         if (body, lot) in self._lots:
             raise ValueError("intake already recorded")
         entry = Intake(source, amount, amount)
         self._lots[body, lot] = entry
+        self._received[body, lot] = self._session.now
         return entry
 
     def intake(self, body: str, lot: str, amount: Number, *, source: str) -> Intake:

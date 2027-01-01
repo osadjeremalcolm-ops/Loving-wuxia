@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Let a rival cultivate while you are away
+
+In [**Paper Moons**](docs/cultivation-lives.md), Yao buys the last moon reed at Tallow Ferry. Her brother Bo has one evening left to qualify for the lantern race. Try `python3 -m living_wuxia --paper-moons boast` and `python3 -m living_wuxia --paper-moons quiet`. The only difference at the start is whether Yao thinks Bo likes being teased. You judge the race.
+
+The same engine lets named practitioners pursue all twenty realms. They can spend supplies, test a lesson, suffer a setback, find care and try another method. The guide shows how to settle a well-understood crossing in advance and how to leave an uncertain one for the game master.
+
 ## Follow a sword school through a contested election
 
 In [**The Cinder Bell**](docs/group-politics.md), five martial artists found a school while you tend a shrine across the pass. Two of them organise a faction to teach the children of the kiln. One voter receives a warning about the founder. Try `python3 -m living_wuxia --cinder-bell believe` and `python3 -m living_wuxia --cinder-bell doubt`. The same words can change who holds the school seal and what the visitors ask of you.

@@ -183,4 +183,36 @@ class Affiliation:
         return ""
 
 
-CONDITIONS = (Heard, View, Identity, Interest, Crossing, Affiliation)
+@dataclass(frozen=True, slots=True)
+class Pursuing:
+    """This NPC knows their own next step, a difficulty or a retained insight."""
+
+    course: str
+    _: KW_ONLY
+    step: str = ""
+    obstacle: str = ""
+    gain: str = ""
+
+    def __post_init__(self):
+        _text(self, "course", optional=("step", "obstacle", "gain"))
+
+    def validate(self, c, owner):
+        item = c.training.get(self.course)
+        c.people.person(owner)
+        if not item.target or item.person != owner or self.step and self.step not in item.steps:
+            raise ValueError("choose this person's own realm course and step")
+        c.progression.get(owner)
+
+    def evidence(self, c, owner):
+        item = c.training.get(self.course)
+        if (item.person != owner or c.progression.pending(owner)
+                or item.target != getattr(c.progression.get(owner).next_realm, "name", None)
+                or (self.step and self.step not in item.remaining)
+                or (self.obstacle and self.obstacle not in item.blockers)
+                or (self.gain and self.gain not in item.retained)):
+            return ""
+        detail = ", ".join(x for x in (self.step, self.obstacle, self.gain) if x)
+        return f"{owner} pursues {item.target} through {item.goal}." + (f" At issue — {detail}." if detail else "")
+
+
+CONDITIONS = (Heard, View, Identity, Interest, Crossing, Affiliation, Pursuing)

@@ -14,6 +14,7 @@ from .background_social import Overture, Respond, Support
 from .background_testimony import Disclose, Recount
 from .geography import _fields, label
 from .harvest import _count
+from .motives import Pursuing
 from .personality import Condition, _CHECKS, _checked, _decode, _encode, _evidence
 
 
@@ -66,6 +67,10 @@ class Response:
 
     def _record(self):
         return {**asdict(self), "when": _encode(self.when)}
+
+    @property
+    def _family(self):
+        return "recognition" if any(isinstance(t, Pursuing) for t in self.when) else "relationships"
 
     @classmethod
     def _read(cls, record):
@@ -143,7 +148,7 @@ class Relationships:
         if response in rules:
             raise ValueError("this response is already registered")
         rules.append(response)
-        c._journal.append(["relationships", "watch", who, response._record()])
+        c._journal.append([response._family, "watch", who, response._record()])
 
     def unwatch(self, who, response, *, reason):
         """Retire a tendency without deleting any memory or changing a present view."""
@@ -156,7 +161,7 @@ class Relationships:
         for key in tuple(self._pending):
             if key[0] == who and key[2] == response:
                 del self._pending[key]
-        self._session._journal.append(["relationships", "unwatch", who, response._record(), reason])
+        self._session._journal.append([response._family, "unwatch", who, response._record(), reason])
 
     def rules(self, who):
         return tuple(self._rules.get(label(who), ()))
@@ -346,5 +351,5 @@ class Relationships:
                 c.bouts._replay(["exchange", *args])
             case _:
                 raise ValueError("unknown relationship event")
-        if _wire(c._journal[-1]) != _wire(["relationships", *details]):
+        if _wire(c._journal[-1][1:]) != _wire(details):
             raise ValueError("the personal evidence or change of view does not match")

@@ -10,7 +10,11 @@ from fractions import Fraction
 
 from .background_careers import ACTIONS as CAREERS, Rehearse, SeekBreakthrough
 from .background_conflicts import ACTIONS as CONFLICTS, Petition, Provision, TakeWatch
+from .background_cultivation import ACTIONS as CROSSINGS, Announce, Cross, Drill
 from .background_groups import ACTIONS as GROUPS, Gather, Join, Leave, Scout
+from .background_insight import ACTIONS as INSIGHT, Reflect
+from .background_recovery import ACTIONS as RECOVERY, Recuperate, Mend
+from .background_refining import ACTIONS as REFINING, Refine, Distill
 from .background_news import ACTIONS as NEWS, Investigate, Relay
 from .background_social import ACTIONS as SOCIAL, Overture, Respond, Support
 from .background_testimony import ACTIONS as TESTIMONY, Disclose, Recount
@@ -64,11 +68,13 @@ class Invite:
 Action = (Purchase | Contribute | Disburse | Provision | TakeWatch | Petition | Rehearse
           | SeekBreakthrough | Invite | Relay | Investigate | Overture | Respond | Support
           | Disclose | Recount | Gather | Join | Leave | Scout | Launch | Sponsor
-          | Challenge | Back | Resolve | Compact | Ratify | Seal)
+          | Challenge | Back | Resolve | Compact | Ratify | Seal
+          | Reflect | Refine | Distill | Mend | Recuperate | Drill | Cross | Announce)
+_PRACTICE = (*INSIGHT, *REFINING, *RECOVERY, *CROSSINGS)
 _COLLECTIVE = (*GROUPS, *AIMS, *COUNCIL, *UNION)
 _ENCOUNTERS = (*SOCIAL, *TESTIMONY)
 _OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS,
-                                          *_ENCOUNTERS, *_COLLECTIVE, Invite)}
+                                          *_ENCOUNTERS, *_COLLECTIVE, *_PRACTICE, Invite)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -182,7 +188,9 @@ class Background:
         family = "background"
         if details[0] in ("plan", "revise"):
             actions = self._plans[details[1]][-1].ambition.options
-            if any(type(a) in _COLLECTIVE for a in actions):
+            if any(type(a) in _PRACTICE for a in actions):
+                family = "practice"
+            elif any(type(a) in _COLLECTIVE for a in actions):
                 family = "associations"
             elif any(type(a) in _ENCOUNTERS for a in actions):
                 family = "encounters"
@@ -350,7 +358,18 @@ class Background:
             successes, stalled = decisions[-1].successes, decisions[-1].stalled
         return successes + primary, stalled + 1 if stalled_now else 0
 
+    def _credit(self, action):
+        """A failed crossing or missed repetition cannot fulfil an attainment goal."""
+        if isinstance(action, Cross):
+            finding = action.finding(self._session)
+            return bool(finding and finding.outcome == "success")
+        if isinstance(action, Drill):
+            return action.held
+        return True
+
     def _needs_answer(self, action):
+        if isinstance(action, Cross):
+            return action.finding(self._session) is None
         if isinstance(action, Relay):
             return self._session.people.owner(action.guest) in self.protected()
         return getattr(action, "review", False)
@@ -364,7 +383,7 @@ class Background:
         if isinstance(action, Scout):
             choice = action._select(c, a.body, a.place, frozenset())
             return bool(choice and c.people.owner(choice.guest) in protected)
-        if isinstance(action, (Purchase, Rehearse, *_ENCOUNTERS, *_COLLECTIVE)):
+        if isinstance(action, (Purchase, Rehearse, Mend, Announce, *_ENCOUNTERS, *_COLLECTIVE)):
             return row.contacts[index] in protected
         if isinstance(action, Contribute):
             return action.fund in protected
@@ -384,11 +403,13 @@ class Background:
         if isinstance(action, Rehearse):
             if f"background/lesson/{event}" in c.calendar._versions:
                 raise ValueError("a routine already uses the lesson key")
-        if isinstance(action, (Invite, Relay, Overture, Respond, Recount, Gather, Join, Scout)):
+        if isinstance(action, Reflect) and f"background/reflection/{event}" in c.calendar._versions:
+            raise ValueError("a routine already uses the reflection key")
+        if isinstance(action, (Invite, Relay, Overture, Respond, Recount, Gather, Join, Scout, Announce)):
             c.scenes.unused(event)
         if isinstance(action, (Invite, Overture, Gather, Scout, Compact)) and event in c.social._proposals:
             raise ValueError("the invitation already exists")
-        if isinstance(action, SeekBreakthrough):
+        if isinstance(action, (SeekBreakthrough, Cross)):
             if event in c.progression._attempts or f"crossing/{event}" in c.social._proposals:
                 raise ValueError("the crossing key is taken")
         if isinstance(action, Petition) and event in c.courts._motions:
@@ -417,11 +438,13 @@ class Background:
         event = f"activity/{key}/{number}"
         # A personal goal has its own first choice, independent of its position
         # among the other goals. Ordinary ordered plans retain their old format.
-        primary = reflection.primary if reflection else choice.index == 0
-        blocked = choice.action is None and (not reflection or bool(reflection.setbacks))
+        earned = self._credit(choice.action)
+        needs_answer = self._needs_answer(choice.action)
+        primary = reflection.primary if reflection else choice.index == 0 and earned
+        blocked = ((choice.action is None and (not reflection or bool(reflection.setbacks)))
+                   or (not earned and not needs_answer))
         successes, stalled = self._progress(key, primary=primary, stalled_now=blocked)
         completed = reflection.finished if reflection else successes == a.target
-        needs_answer = self._needs_answer(choice.action)
         review = None
         if needs_answer or (stalled and a.review_after and stalled % a.review_after == 0):
             review = f"review/{key}/{number}"
@@ -433,6 +456,8 @@ class Background:
             outcome = " ".join(choice.obstacles)
         else:
             outcome = choice.action.apply(c, a.body, a.place, event, reason)
+            if isinstance(choice.action, Rehearse):
+                c.cultivation._worked(choice.action.course, a.body, a.place, earned)
             memories = c.relationships._after(choice.action, a.body, event)
         c.intervals.resolve(key, outcome)
         if review:
