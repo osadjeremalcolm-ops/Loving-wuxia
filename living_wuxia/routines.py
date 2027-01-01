@@ -173,8 +173,9 @@ class Routines:
                 start += period
         return None
 
-    def busy(self, person: str, world: str, start: Number, end: Number) -> bool:
-        """Scheduled overlap on this clock. A slot ending at the start is clear."""
+    def busy(self, person: str, world: str, start: Number, end: Number, *, serving=()) -> bool:
+        """Check other commitments, allowing service within its own named open hours."""
+        serving = frozenset(_labels(serving))
         person, world = label(person), label(world)
         self._session.people.person(person)
         self._session.reading(world)
@@ -185,6 +186,8 @@ class Routines:
             if self.routine(key).world == world:
                 event = self.next(key, start, participant=person)
                 if event is not None and event.start < end:
+                    if key in serving and event.start <= start:
+                        continue
                     return True
         return False
 

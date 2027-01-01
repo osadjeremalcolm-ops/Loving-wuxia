@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Run a living world between scenes
+
+[**Moth Rice at the North Ferry**](docs/living-world.md) begins with two measures of rice and three hungry crews. Run `python3 -m living_wuxia --living-world --save ferry.json` to reach the miller's decision. Return to the unanswered offer with `python3 -m living_wuxia --resume ferry.json`.
+
+Use `c.background` in your own chronicle to give a person an aim, local dates and a choice of actions. A vendor can sell out, an official can lose authority, a pupil can request a crossing and a guard can be unavailable after a watch. Each decision uses the current campaign records. The [keeper's guide](docs/living-world.md) includes a separate cultivation example, both sides of the ferry decision and instructions for resolving competing plans.
+
 ## Play 240 years later at Warm Ford
 
 [The ninth measure](docs/warm-ford.md) follows nine stewards, a potter, a small sect and two outside levies from 51 to 291 OF. Start at Lan Zhi's first disputed delivery with `python3 -m living_wuxia --centuries`. The engine resolves the earlier years in a fresh chronicle and stops before Zhi acts.
