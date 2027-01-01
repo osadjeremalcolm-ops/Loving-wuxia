@@ -99,6 +99,7 @@ class Diplomacy:
     def __init__(self, session):
         self._session = session
         self._drafts: dict[str, Treaty] = {}
+        self._drafted_at: dict[str, Fraction] = {}
         self._motions: dict[str, str] = {}
         self._seals: dict[str, dict[str, Signature]] = {}
         self._inspections: dict[str, list[Inspection]] = {}
@@ -132,7 +133,7 @@ class Diplomacy:
     def briefings(self, who) -> tuple[Briefing, ...]:
         return tuple(self._briefings.get(label(who), ()))
 
-    def draft(self, key, text: Compact, seats, *, opens=None, closes=None) -> Treaty:
+    def _terms(self, key, text: Compact, seats, *, opens=None, closes=None) -> Treaty:
         key, seats = label(key), tuple(seats)
         if key in self._drafts or not isinstance(text, Compact) or not text.places or not text.covers:
             raise ValueError("use a fresh key and specify where and to whom the terms apply")
@@ -157,8 +158,14 @@ class Diplomacy:
         end = None if closes is None else minutes(closes)
         if end is not None and end <= max(c.now, start):
             raise ValueError("allow some time to perform the agreement")
-        treaty = Treaty(text, seats, start, end)
+        return Treaty(text, seats, start, end)
+
+    def draft(self, key, text: Compact, seats, *, opens=None, closes=None) -> Treaty:
+        key = label(key)
+        treaty = self._terms(key, text, seats, opens=opens, closes=closes)
         self._drafts[key] = treaty
+        self._drafted_at[key] = self._session.now
+        seats, start, end = treaty.seats, treaty.opens, treaty.closes
         for s in seats:
             if s.motion:
                 self._motions[s.motion] = key
@@ -194,8 +201,7 @@ class Diplomacy:
                 return seat
         raise ValueError("this party has no seat")
 
-    def sign(self, key, party, *, by, basis) -> Signature:
-        key, party, by, basis = map(label, (key, party, by, basis))
+    def _signatory(self, key, party, by):
         if self.state(key) != "unsigned" or party not in self.pending(key):
             raise ValueError("no signature outstanding here")
         c, seat = self._session, self._seat(key, party)
@@ -204,7 +210,11 @@ class Diplomacy:
             motion = c.courts.motion(seat.motion)
             if not motion.passed or self._motions[seat.motion] != key:
                 raise ValueError("this wording still needs the party's approval")
-        sig = Signature(c.now, party, by, basis)
+
+    def sign(self, key, party, *, by, basis) -> Signature:
+        key, party, by, basis = map(label, (key, party, by, basis))
+        self._signatory(key, party, by)
+        sig = Signature(self._session.now, party, by, basis)
         self._seals[key][party] = sig
         self._log("sign", key, party, by, basis)
         return sig

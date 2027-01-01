@@ -4,6 +4,7 @@ from dataclasses import asdict, dataclass, replace
 from fractions import Fraction
 
 from .channels import _number
+from .era_scale import DAY
 from .geography import earliest, label
 from .harvest import _count
 from .identity import _Record
@@ -118,6 +119,12 @@ class Forces:
         self._objectives = {}
         self._turns = {}
         self._duties = {}
+        # Derived on replay of actual issues, musters and field decisions.
+        self._ration_windows = {}
+        self._field_supplied = set()
+        self._enlistments = {}
+        self._asked_at = {}
+        self._operations = {}
 
     def _log(self, *event):
         self._session._journal.append(["force", *event])
@@ -209,8 +216,19 @@ class Forces:
         if _count(days) > available:
             raise ValueError("not enough accessible portions here")
         lot = self._session.harvest._use(stock, days * mouths, reason)
+        world = self._session.atlas.place(lot.place).world
+        start = self._session.reading(world)
+        for mark in self.present(key, lot.place):
+            self._ration_windows[key, mark, world] = (start, start + days * DAY)
+            self._field_supplied.discard((key, mark, world))
         self._log("issue", key, stock, days, others, unit, reason)
         return lot
+
+    def field_supplied(self, key, mark, world):
+        """Has an assignment already provided for this person on this clock?"""
+        index = label(key), label(mark), label(world)
+        return (index in self._field_supplied
+                and self._session.reading(world) < self._ration_windows[index][1])
 
     def ask(self, key, objective: Objective):
         key = label(key)
@@ -221,6 +239,7 @@ class Forces:
             self.command(command)
         self._objectives[key] = objective
         self._turns[key] = []
+        self._asked_at[key] = self._session.now
         self._log("ask", key, asdict(objective))
 
     def objective(self, key):

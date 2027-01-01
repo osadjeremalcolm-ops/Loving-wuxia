@@ -11,6 +11,13 @@ from fractions import Fraction
 from .background_adventures import ACTIONS as OUTINGS, Approach, Undertake
 from .background_careers import ACTIONS as CAREERS, Rehearse, SeekBreakthrough
 from .background_conflicts import ACTIONS as CONFLICTS, Petition, Provision, TakeWatch
+from .background_court import (ACTIONS as COURT, Ballot, BeginWarrant, CountVotes, Recognise,
+                               ReviewWarrant, ShowLetter, TableMotion, TakeSide, WriteWarrant)
+from .background_diplomacy import (ACTIONS as DIPLOMACY, CommitAim, EndTreaty, InspectTreaty,
+                                   Negotiate, SignTreaty, WeighReports, WithdrawAim)
+from .background_military import ACTIONS as MILITARY, FieldAction, March, Muster, StandDown
+from .background_works import (ACTIONS as WORKS, AwardWorks, BeginWorks, InspectWorks, PayCrew,
+                               TendWorks)
 from .background_cultivation import ACTIONS as CROSSINGS, Announce, Cross, Drill
 from .background_exploration import ACTIONS as SEARCHES, Search, Survey
 from .background_inheritance import ACTIONS as STUDIES, Interpret, Study
@@ -30,6 +37,7 @@ from .background_news import ACTIONS as NEWS, Investigate, Relay
 from .background_social import ACTIONS as SOCIAL, Overture, Respond, Support
 from .background_testimony import ACTIONS as TESTIMONY, Disclose, Recount
 from .background_trade import ACTIONS as TRADE, Contribute, Disburse, Purchase
+from .frontiers import ACTIONS as FRONTIERS, HoldPost, OpenPost
 from .geography import _fields, label
 from .group_aims import ACTIONS as AIMS, Launch, Sponsor
 from .group_council import ACTIONS as COUNCIL, Challenge, Back, Resolve
@@ -84,7 +92,13 @@ Action = (Purchase | Contribute | Disburse | Provision | TakeWatch | Petition | 
           | Search | Survey | Study | Interpret | Traverse | Approach | Undertake
           | ReadBoard | Reprice | SeekGoods | Shop | StockStall | WithdrawOrder
           | Haul | Consign | Hammer | OfferBid | Repay | RetractBid | ReturnLot
-          | Deliver | FinishBatch | InspectDelivery | Invest | Retool | StartBatch)
+          | Deliver | FinishBatch | InspectDelivery | Invest | Retool | StartBatch
+          | Ballot | BeginWarrant | CountVotes | Recognise | ReviewWarrant | ShowLetter
+          | TableMotion | TakeSide | WriteWarrant | CommitAim | EndTreaty | InspectTreaty
+          | Negotiate | SignTreaty | WeighReports | WithdrawAim | FieldAction | March
+          | Muster | StandDown | AwardWorks | BeginWorks | InspectWorks | PayCrew | TendWorks
+          | HoldPost | OpenPost)
+_POLITICS = (*COURT, *DIPLOMACY, *MILITARY, *WORKS, *FRONTIERS)
 _COMMERCE = (*COUNTERS, *FREIGHT, *FINANCE, *PRODUCTION)
 _ADVENTURES = (*SEARCHES, *STUDIES, *JOURNEYS, *OUTINGS)
 _PRACTICE = (*INSIGHT, *REFINING, *RECOVERY, *CROSSINGS)
@@ -92,7 +106,7 @@ _COLLECTIVE = (*GROUPS, *AIMS, *COUNCIL, *UNION)
 _ENCOUNTERS = (*SOCIAL, *TESTIMONY)
 _OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS,
                                           *_ENCOUNTERS, *_COLLECTIVE, *_PRACTICE, *_ADVENTURES,
-                                          *_COMMERCE, Invite)}
+                                          *_COMMERCE, *_POLITICS, Invite)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -207,7 +221,9 @@ class Background:
         family = "background"
         if details[0] in ("plan", "revise"):
             actions = self._plans[details[1]][-1].ambition.options
-            if any(type(a) in _COMMERCE for a in actions):
+            if any(type(a) in _POLITICS for a in actions):
+                family = "statecraft"
+            elif any(type(a) in _COMMERCE for a in actions):
                 family = "trade"
             elif any(type(a) in _ADVENTURES for a in actions):
                 family = "excursion"
@@ -368,7 +384,7 @@ class Background:
             # a supplier or spends from the same purse at this exact instant.
             if hasattr(action, "claims"):
                 claims.update(action.claims(c, a.body, a.place))
-            if isinstance(action, (_ADVENTURES + _COMMERCE)):
+            if isinstance(action, (_ADVENTURES + _COMMERCE + _POLITICS)):
                 world = c.atlas.place(a.place).world
                 task = (c.adventures.method(action.lead, action.method)
                         if isinstance(action, Undertake) else action)
@@ -395,7 +411,7 @@ class Background:
             return bool(finding and finding.outcome == "success")
         if isinstance(action, Drill):
             return action.held
-        if isinstance(action, (*OUTINGS, Haul, FinishBatch)):
+        if isinstance(action, (*OUTINGS, Haul, FinishBatch, FieldAction)):
             return action.succeeds(self._session)
         return True
 
@@ -442,7 +458,8 @@ class Background:
                 raise ValueError("a routine already uses the lesson key")
         if isinstance(action, Reflect) and f"background/reflection/{event}" in c.calendar._versions:
             raise ValueError("a routine already uses the reflection key")
-        if isinstance(action, (Invite, Relay, Overture, Respond, Recount, Gather, Join, Scout, Announce)):
+        if isinstance(action, (Invite, Relay, Overture, Respond, Recount, Gather, Join, Scout, Announce,
+                               Negotiate)):
             c.scenes.unused(event)
         if isinstance(action, (Invite, Overture, Gather, Scout, Compact)) and event in c.social._proposals:
             raise ValueError("the invitation already exists")
@@ -543,11 +560,18 @@ class Background:
         if len(due) < 2 or self._cleared == (len(self._session._journal), due):
             return ()
         seen, shared = set(), set()
+        journeys, barriers = set(), set()
         for key in due:
-            claims = self.preview(key).claims
-            shared.update(seen.intersection(claims))
-            seen.update(claims)
-        return tuple(sorted(shared))
+            choice = self.preview(key)
+            shared.update(seen.intersection(choice.claims))
+            seen.update(choice.claims)
+            # An arriving traveller and a change to the road need ordering.
+            # Two independent walkers still share an unlimited road freely.
+            if isinstance(choice.action, Traverse):
+                journeys.add(f"route/{choice.action.route}")
+            if isinstance(choice.action, FRONTIERS):
+                barriers.update(k for k in choice.claims if k.startswith("route/"))
+        return tuple(sorted(shared | (journeys & barriers)))
 
     def run(self, *, watch=(), limit=256):
         """Process authorised time up to the first question, conflict, forecast or cap."""

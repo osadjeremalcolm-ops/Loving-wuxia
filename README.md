@@ -37,6 +37,12 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Get the treaty to the last ferry
+
+In [**Ash Pass**](docs/living-statecraft.md), two councils agree to lift a chain across the river. Captain Wen still has orders to secure it. You keep a shrine hearth beside the landing. Run `python3 -m living_wuxia --ash-pass early` and `python3 -m living_wuxia --ash-pass late`. The envoy leaves ten minutes later in the second run. The votes, treaty and boat schedule stay the same.
+
+The guide follows a decision from the two chambers to the people at the landing. It also shows how to run a disputed succession, split a coalition, staff a post and turn a public appropriation into a working service.
+
 ## Trade silk before the festival
 
 In [**The silk tide**](docs/living-commerce.md), you keep a loom that weaves the names of the dead. While you thread it, Lin borrows Aunt Qiu’s winter savings and goes upriver for silk. Run `python3 -m living_wuxia --silk-tide dry` and `python3 -m living_wuxia --silk-tide rain`. Only the number of bolts lost on the way back changes. See what Lin asks of you at the loom.
