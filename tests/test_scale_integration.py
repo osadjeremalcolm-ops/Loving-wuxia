@@ -128,13 +128,10 @@ class ScaleIntegrationTests(unittest.TestCase):
                 for younger, older in zip(earlier.attainment, stage.attainment, strict=True):
                     self.assertLess(younger, older)
             speed = kinetics(rank).sustained_kmh
-            if rank <= 16:
-                times.append(transit_minutes(distance, speed))
-            else:
-                self.assertIsNone(speed)
+            times.append(transit_minutes(distance, speed))
         self.assertEqual(times, sorted(set(times), reverse=True))
         self.assertEqual([times[i - 1] for i in (1, 4, 6, 8, 16)],
-                         [4800, 720, 144, Fraction(144, 5), Fraction(36, 625)])
+                         [4800, 720, 96, Fraction(288, 25), Fraction(9, 6250)])
         self.assertEqual(life_scale(30).attainment.practitioner, 1_000_000_000_000)
 
     def test_golden_age_comparison_never_replaces_present_residents(self):

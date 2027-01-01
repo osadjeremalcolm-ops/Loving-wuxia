@@ -120,6 +120,7 @@ from .quiet_hills import quiet_hills
 from .rain_letter import rain_letter
 from .rain_wages import rain_wages
 from .kinetics import kinetics
+from .energy_scale import energy_scale
 from .power import benchmark
 from .reach import reach
 from .reed_race import reed_race
@@ -855,23 +856,30 @@ def show_power(kind):
 def show_power_row(rank, view, *, combined=False):
     motion, area, pace = kinetics(rank), reach(rank), tempo(rank)
     if view == "scale":
-        if motion.lift_kg:
-            print("  Lift", _measure(rank, "lift", "kg"), "· reinforced",
-                  _measure(rank, "reinforced", "kg"))
-            print("  Sustained", _measure(rank, "sustained", "km/h"), "· burst",
-                  _measure(rank, "burst", "km/h"), "· response", _measure(rank, "reaction", "µs"))
-        else:
-            print(" ", motion.guidance)
+        print("  Lift", _measure(rank, "lift", "kg"), "· reinforced",
+              _measure(rank, "reinforced", "kg"))
+        print("  Sustained", _measure(rank, "sustained", "km/h"), "· burst",
+              _measure(rank, "burst", "km/h"), "· response", _measure(rank, "reaction", "µs"))
+        if motion.guidance:
+            print("  Local embodiment ·", motion.guidance)
         print(" ", motion.flight)
     elif view == "reach":
         print("  Directed", _measure(rank, "attack", "m"), "· detail",
               _measure(rank, "detail", "m"), "· disturbance", _measure(rank, "detection", "m"))
         if area.guidance:
             print(" ", area.guidance)
+        print("  Broad physical impact radius", _measure(rank, "impact", "m"))
         print("  Technique ·", area.strike)
         print("  Exceptional effort ·", area.exceptional)
     elif view == "endurance":
         print("  Intense ·", pace.intense, "· prolonged ·", pace.prolonged)
+        qi = energy_scale(rank)
+        if qi.capacity:
+            print(f"  Qi capacity {qi.capacity:,} · outlet {qi.outlet:,} · ordinary {qi.ordinary:,}")
+            print(f"  Per second · intense {qi.intense_per_second} · regeneration "
+                  f"{qi.regeneration_per_second} · absorption {qi.absorption_per_second}")
+        else:
+            print("  Vital energy · no independent qi reserve")
         print("  Defence ·", area.defence)
         print("  Recovery ·", pace.recovery)
     else:

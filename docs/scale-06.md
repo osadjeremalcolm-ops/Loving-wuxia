@@ -15,7 +15,7 @@ python3 -m living_wuxia --power authority
 python3 -m living_wuxia --rules S6.3 S6.10 S6.12
 ```
 
-The first command opens Fei's perspective. Use a fresh name to save a private journal. A rank from 1 to 20 or a table name is a read-only keeper view. The Python examples below each start independently.
+The first command opens Fei's perspective. Use a fresh name to save a private journal. A rank from 1 to 30 or a table name is a read-only keeper view. [Package XXXII](physical-scale.md) sets the current body, movement, impact and renewal comparisons. The original Scale VI chapter remains available for historical reference. The Python examples below each start independently.
 
 ## Resolve a beat in the yard
 
@@ -68,6 +68,7 @@ A calibration names the body, sustained attainment, method, evidence and optiona
 | `burst` | km/h | Maximum demonstrated short course in `burst_m` |
 | `reaction` | microseconds | Initial response to a cue that was perceived |
 | `attack`, `detail`, `detection` | metres | Directed reach, focused examination or disturbance detection |
+| `impact` | metres | Demonstrated radius of physical disruption, a function and its active price |
 | `domain`, `prepared` | metres | Concentrated radius or prepared influence |
 
 The same body can have several methods. Reassess after an attainment revision or change of form. An injury can block the kind, travel mode, named function or another required use. Temporary aid must last through the required movement. For prolonged work use the continuous expenditure rules below. A discrete exertion records only its immediate cost and private result.

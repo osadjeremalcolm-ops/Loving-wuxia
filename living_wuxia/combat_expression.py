@@ -211,7 +211,8 @@ class Expressions:
             notes.append(f"Measured · {m.basis}")
         elif rule.ranged and not distance:
             row = self._live(body)
-            band = reach(profile.rank).attack_m if profile.rank else None
+            grade = self._session.energy.grade(art, profile.rank)
+            band = reach(grade).attack_m if grade else None
             distance = self._limit(band, row[1] if row else "early")
             if not distance:
                 raise ValueError("measure the actual reach of this law or technique")

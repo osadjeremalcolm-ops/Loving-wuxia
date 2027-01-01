@@ -11,7 +11,7 @@ from .geography import _labels, label
 from .lifetime_scale import AttainmentAges, LIFE_SCALES, example_rank, life_scale
 from .standards import _count
 from .reserves import Reserve
-from .tempo import STYLES
+from .energy_scale import energy_scale
 
 
 # Each example is a single reproducible result, with a concrete way to test it.
@@ -208,14 +208,14 @@ def opening_stamina(rank, ordinary):
     return Reserve(capacity, capacity, max(2, capacity // 10))
 
 
-def opening_qi(rank, centre):
-    """Keep the entry pool. At XI the control practitioner's store is the reference."""
-    if rank <= 3:
-        return Reserve(2, 3, 1, centre=centre)
-    style = STYLES["control"]
-    capacity = 3 + (style.capacity - 3) * (rank - 3) ** 2 // 64
-    outlet = max(2, capacity * style.output // style.capacity)
-    return Reserve(capacity, capacity, outlet, centre=centre)
+def opening_qi(rank, centre, constitution=None):
+    """Gross refined-equivalent units held at the present attainment."""
+    s = energy_scale(rank)
+    capacity, outlet = s.capacity, s.outlet
+    if constitution:
+        capacity *= constitution.dantian * constitution.density
+        outlet *= constitution.output
+    return Reserve(capacity, capacity, min(capacity, outlet), centre=centre)
 
 
 def establish_npc(c, who, profile, age, rank, basis, functions=()):

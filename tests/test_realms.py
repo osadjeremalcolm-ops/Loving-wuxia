@@ -33,7 +33,7 @@ class RealmTests(unittest.TestCase):
         self.assertEqual([(r.rank, r.name, r.family) for r in REALMS[:20]], expected)
         self.assertEqual([r.rank for r in REALMS], list(range(1, 31)))
 
-    def test_each_heading_and_population_band_matches_its_own_chapter_section(self):
+    def test_original_chapter_and_live_renewal_bands_are_distinct(self):
         headings = re.findall(r"^(VII\.\d+) +\w+ realm — (.+)$", self.chapter, re.M)
         self.assertEqual([(r.section, r.name) for r in REALMS[:20]], headings)
 
@@ -45,14 +45,19 @@ class RealmTests(unittest.TestCase):
                 passage = self.chapter.split("\n" + entry.section + " ", 1)[1].split("\nVII.", 1)[0]
                 match = re.search(r"([\d,]+) to ([\d,]+|a million) years", passage)
                 band = (years(match[1]), years(match[2])) if match else None
-                self.assertEqual(entry.age_band, band)
+                if entry.rank == 11:
+                    self.assertEqual(band, (12_000, 25_000))
                 if band:
-                    self.assertIn(f"{band[0]:,} to {band[1]:,} years", entry.longevity)
+                    self.assertLessEqual(entry.age_band[1], band[1])
+                if entry.age_band:
+                    lo, hi = entry.age_band
+                    self.assertIn(f"{lo:,} to {hi:,} years", entry.longevity)
                 else:
                     self.assertFalse(any(ch.isdigit() for ch in entry.longevity))
-        self.assertEqual(sum(r.age_band is not None for r in REALMS), 15)
+        self.assertEqual(sum(r.age_band is not None for r in REALMS), 18)
         self.assertEqual(realm(1).age_band, (90, 110))
-        self.assertEqual(realm(15).age_band, (300_000, 1_000_000))
+        self.assertEqual(realm(11).age_band, (2_000, 3_000))
+        self.assertEqual(realm(15).age_band, (50_000, 75_000))
 
     def test_further_realms_have_live_sections_distinct_from_the_reviewed_edition(self):
         supplement = rule_text("r31")

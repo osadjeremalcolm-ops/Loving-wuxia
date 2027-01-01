@@ -34,7 +34,7 @@ class ReferenceTests(unittest.TestCase):
             row = life_scale(rank)
             self.assertEqual(row.rank, rank)
             self.assertEqual(row, life_scale(realm(rank).name))
-            if rank <= 15:
+            if rank <= 18:
                 self.assertEqual(row.lifespan, realm(rank).age_band)
             else:
                 self.assertIsInstance(row.lifespan, str)
@@ -42,7 +42,9 @@ class ReferenceTests(unittest.TestCase):
             self.assertGreater(a, b)
             self.assertGreater(b, d)
             self.assertTrue(row.obstacle)
-        self.assertIn("billions", life_scale(17).lifespan)
+        self.assertEqual(life_scale(11).lifespan, (2_000, 3_000))
+        self.assertEqual(life_scale(17).lifespan, (2_200_000, 3_600_000))
+        self.assertIn("ageing", life_scale(19).lifespan)
         self.assertEqual(life_scale(11).attainment, (600, 300, 120))
         self.assertIsNone(life_scale(0).progression)
         self.assertIsNone(life_scale(0).differences(41))
@@ -74,8 +76,8 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual([w.years_ago for w in WITNESSES],
                          [50, 61, 234, 1466, 2190, 3040, 42000, 180000, 740000,
                           3_800_000, 210_000_000])
-        self.assertEqual([w.rank for w in WITNESSES], [0, 0, 4, 7, 8, 9, 12, 14, 15, 16, 17])
-        self.assertEqual(WITNESSES[4].name, "World Core Formation")
+        self.assertEqual([w.rank for w in WITNESSES], [0, 0, 5, 10, 11, 12, 15, 16, 17, 18, 19])
+        self.assertEqual(WITNESSES[4].name, "Domain Formation")
 
 
 class LifeTests(unittest.TestCase):

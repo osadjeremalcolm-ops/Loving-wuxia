@@ -54,7 +54,7 @@ def benchmark(rank, kind):
         return row.lift_kg
     if kind == "reinforced":
         return row.reinforced_kg
-    if kind in _RANGES:
+    if kind in _RANGES or kind == "impact":
         return reach(rank).band(kind)
     fields = {"burst": row.burst_kmh, "sustained": row.sustained_kmh, "reaction": row.reaction_us}
     if kind not in fields:
@@ -156,6 +156,8 @@ class Power:
         costs, uses = _costs(costs), _distinct(uses)
         if kind == "reaction" and costs:
             raise ValueError("charge the response move for deliberate expenditure")
+        if kind == "impact" and (not any(costs.values()) or function is None):
+            raise ValueError("a broad release needs a demonstrated function and active cost")
         if kind == "reinforced" and (not any(costs.values()) or function is None):
             raise ValueError("a reinforced lift needs a working method and its active cost")
         if support_world is not None:
@@ -217,6 +219,9 @@ class Power:
         if m.kind in ("lift", "reinforced"):
             if radius_m or not demand or demand > m.value:
                 raise ValueError("supply a supported positive load in kg")
+        elif m.kind == "impact":
+            if radius_m or not demand or demand > m.value:
+                raise ValueError("establish a positive physical impact radius within the demonstrated limit")
         elif m.kind in _RANGES:
             if self.footprint(key, demand, radius_m=radius_m).at_high != "full":
                 raise ValueError("the established reach cannot cover the whole request")

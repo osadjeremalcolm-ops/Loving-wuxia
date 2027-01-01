@@ -60,8 +60,8 @@ REALMS: tuple[Realm, ...] = (
         advancement="Gather, refine and retain an independent supply through a change of activity.",
         question="When the teacher stops supplying the current, where does the pupil's own "
                  "current go after the useful stroke?",
-        longevity="Renewal commonly supports 110 to 140 years.",
-        age_band=(110, 140),
+        longevity="Renewal commonly supports 105 to 130 years.",
+        age_band=(105, 130),
     ),
     Realm(
         3, "Qi Gathering", _MORTAL,
@@ -74,8 +74,8 @@ REALMS: tuple[Realm, ...] = (
                     "the chosen arts.",
         question="Once the lamp maker sets down the carrying yoke, which reserve can she "
                  "still draw on and who refined its contents?",
-        longevity="The attainable span may reach 140 to 190 years.",
-        age_band=(140, 190),
+        longevity="The attainable span may reach 120 to 155 years.",
+        age_band=(120, 155),
     ),
     Realm(
         4, "Foundation Establishment", _MORTAL,
@@ -89,9 +89,9 @@ REALMS: tuple[Realm, ...] = (
                     "relationships of its own.",
         question="When the travelling knot of currents is disturbed, what brings it back "
                  "into order while the practitioner sleeps?",
-        longevity="A sound foundation may support 200 to 300 years, spanning several "
+        longevity="A sound foundation may support 145 to 190 years, spanning several "
                   "generations of disciples.",
-        age_band=(200, 300),
+        age_band=(145, 190),
     ),
     Realm(
         5, "Inner Seed", _INNER,
@@ -104,8 +104,8 @@ REALMS: tuple[Realm, ...] = (
                     "attention is withdrawn.",
         question="Did the seed preserve the relation between pressure and a fracture, or "
                  "can the dreamer return to the cracked stone in an enduring garden?",
-        longevity="A span of 300 to 500 years is plausible.",
-        age_band=(300, 500),
+        longevity="A span of 180 to 240 years is plausible.",
+        age_band=(180, 240),
     ),
     Realm(
         6, "Inner World Formation", _INNER,
@@ -119,8 +119,8 @@ REALMS: tuple[Realm, ...] = (
                     "remain distinct and intact.",
         question="When the scroll leaves town, whose world still holds the garden and "
                  "what maintains its boundary?",
-        longevity="Life may reach 500 to 850 years.",
-        age_band=(500, 850),
+        longevity="Life may reach 230 to 310 years.",
+        age_band=(230, 310),
     ),
     Realm(
         7, "Inner World Expansion", _INNER,
@@ -134,8 +134,8 @@ REALMS: tuple[Realm, ...] = (
                     "including the loss of a favoured source.",
         question="Where does the flow from the new territory return, and what suffers "
                  "when that outlet closes?",
-        longevity="Several supporting cycles can sustain 850 to 1,500 years.",
-        age_band=(850, 1500),
+        longevity="Several supporting cycles can sustain 300 to 440 years.",
+        age_band=(300, 440),
     ),
     Realm(
         8, "World Core Formation", _INNER,
@@ -149,8 +149,8 @@ REALMS: tuple[Realm, ...] = (
                     "within its nature.",
         question="With one regulating island lost, do the other two still coordinate "
                  "the whole or can the regions only exchange locally?",
-        longevity="A well-supported core may sustain 1,500 to 3,000 years.",
-        age_band=(1500, 3000),
+        longevity="A well-supported core may sustain 420 to 600 years.",
+        age_band=(420, 600),
     ),
     Realm(
         9, "World Spirit Awakening", _INNER,
@@ -164,8 +164,8 @@ REALMS: tuple[Realm, ...] = (
                     "it holds across different circumstances.",
         question="What did the valley perceive, and does the new river course show a "
                  "tendency, several local wills or someone who can refuse?",
-        longevity="A span of 3,000 to 6,000 years can encompass changes on the scale of kingdoms.",
-        age_band=(3000, 6000),
+        longevity="A span of 600 to 900 years can encompass changes on the scale of kingdoms.",
+        age_band=(600, 900),
     ),
     Realm(
         10, "Law Formation", _INNER,
@@ -179,8 +179,8 @@ REALMS: tuple[Realm, ...] = (
                     "the existing order of a place.",
         question="If the road under both moons returns a walker to the last shelter freely "
                  "offered, where does it lead when the tent has moved?",
-        longevity="Life may reach 6,000 to 12,000 years.",
-        age_band=(6000, 12000),
+        longevity="Life may reach 950 to 1,500 years.",
+        age_band=(950, 1_500),
     ),
     Realm(
         11, "Domain Formation", _INNER,
@@ -194,8 +194,8 @@ REALMS: tuple[Realm, ...] = (
                     "relationship while preserving both sides.",
         question="After the hired builders leave, what sustains the sanctuary in the "
                  "bronze posts, the keeper's domain and the bond between them?",
-        longevity="A span of 12,000 to 25,000 years is conceivable.",
-        age_band=(12000, 25000),
+        longevity="A span of 2,000 to 3,000 years is conceivable.",
+        age_band=(2_000, 3_000),
     ),
     Realm(
         12, "World Manifestation", _INNER,
@@ -209,8 +209,8 @@ REALMS: tuple[Realm, ...] = (
                     "their operation through changes of condition.",
         question="When the orchard withdraws, which fruit remains in town and what "
                  "has changed in the orchard inside?",
-        longevity="Sustained integration can support 25,000 to 50,000 years.",
-        age_band=(25000, 50000),
+        longevity="Sustained integration can support 3,500 to 5,000 years.",
+        age_band=(3_500, 5_000),
     ),
     Realm(
         13, "Heavenly Domain", _HIGHER,
@@ -224,9 +224,9 @@ REALMS: tuple[Realm, ...] = (
                     "from the practitioner's routine circulation.",
         question="While the sovereign is away, what renews the clouds and which anchor "
                  "still ties that cycle to its maker?",
-        longevity="A lifespan of 50,000 to 100,000 years can span changes of language, "
+        longevity="A lifespan of 8,000 to 12,500 years can span changes of language, "
                   "coastline and species.",
-        age_band=(50000, 100000),
+        age_band=(8_000, 12_500),
     ),
     Realm(
         14, "Lesser World", _HIGHER,
@@ -240,8 +240,8 @@ REALMS: tuple[Realm, ...] = (
                     "can keep transforming without one disruption deciding everything.",
         question="During a safe interruption of routine support, which cycles continue "
                  "and which deeper bonds remain?",
-        longevity="The bond can extend a life to 100,000 to 300,000 years.",
-        age_band=(100000, 300000),
+        longevity="The bond can extend a life to 20,000 to 30,000 years.",
+        age_band=(20_000, 30_000),
     ),
     Realm(
         15, "Greater World", _HIGHER,
@@ -255,8 +255,8 @@ REALMS: tuple[Realm, ...] = (
                     "for changes and their consequences to reach the centre.",
         question="Which local compact lets a migration road remain usable where the "
                  "centre's own laws have become unintelligible?",
-        longevity="Life may reach 300,000 to 1,000,000 years.",
-        age_band=(300000, 1000000),
+        longevity="Life may reach 50,000 to 75,000 years.",
+        age_band=(50_000, 75_000),
     ),
     Realm(
         16, "World Lord", _HIGHER,
@@ -270,8 +270,9 @@ REALMS: tuple[Realm, ...] = (
                     "of the familiar world.",
         question="When a shift of seasons saves the coast, how soon does the lord hear "
                  "that the sea's spawning season has been lost?",
-        longevity="Renewal tied to the world may last millions of years. Losing the "
-                  "governing bond can change that prospect abruptly.",
+        longevity="With a living world bond, 200,000 to 300,000 years are plausible. "
+                  "A severed bond can change that prospect abruptly.",
+        age_band=(200_000, 300_000),
     ),
     Realm(
         17, "Dao Lord", _HIGHER,
@@ -284,8 +285,9 @@ REALMS: tuple[Realm, ...] = (
         advancement="Establish or transform a governing relation where familiar applications "
                     "of the attained Dao fall short.",
         question="What happens to people who have lived as both dream and host for generations?",
-        longevity="Renewal through the Dao may span ages of inhabited worlds. Isolation "
-                  "from the principle or a fracture in understanding threatens that bond.",
+        longevity="A Dao sustained across worlds may support 2,200,000 to 3,600,000 years. "
+                  "A fracture in understanding threatens the bond.",
+        age_band=(2_200_000, 3_600_000),
     ),
     Realm(
         18, "Dao Sovereign", _HIGHER,
@@ -298,8 +300,9 @@ REALMS: tuple[Realm, ...] = (
         advancement="Maintain a coherent self capable of renewal through loss of ordinary "
                     "supports of age and embodiment.",
         question="Who can read the inherited memories, and can a later world refuse them?",
-        longevity="A surviving relation can carry a life through the formation and "
-                  "dissolution of successive worlds.",
+        longevity="An enduring relation between laws may sustain 32,000,000 to 50,000,000 years "
+                  "through the dissolution of successive worlds.",
+        age_band=(32_000_000, 50_000_000),
     ),
     Realm(
         19, "Immortal Realm", _HIGHER,

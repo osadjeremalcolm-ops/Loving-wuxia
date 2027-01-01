@@ -18,6 +18,10 @@ from .chronicle import Account, Chronicle
 from .combat import Combat, ExchangeReport
 from .combat_expression import Expressions, Release, Scar
 from .heavens import Heavens, Bond as HeavenBond
+from .energy import Energy, Constitution, EnergyProfile
+from .energy_scale import EnergyScale, energy_scale
+from .spiritual_resources import SpiritualResources
+from .renewal_flow import RenewalFlow
 from .integrity import Integrity, Reading as IntegrityReading
 from .cultivation_history import CultivationHistory, generate_history
 from .lifetime_scale import example_rank
@@ -169,6 +173,8 @@ from .turns import Buy, Practice as TurnPractice, Say, Step, Travel, Turns
 from .turn_checks import Attempt as TurnAttempt, Exposure as TurnExposure
 
 __all__ = [
+    "Energy", "Constitution", "EnergyScale", "EnergyProfile", "energy_scale", "RenewalFlow",
+    "SpiritualResources",
     "CultivationHistory", "Expressions", "HeavenBond", "Heavens", "Integrity", "IntegrityReading",
     "Release", "Scar", "example_rank", "generate_history",
     "Combat", "Move", "Ground", "Fighter", "ExchangeAction", "ExchangeReport",

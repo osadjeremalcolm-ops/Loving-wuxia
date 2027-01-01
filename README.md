@@ -37,6 +37,15 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Follow qi through a campaign
+
+[**Package XXXII · Qi, physical power and lifespan**](docs/energy.md) follows a Domain Formation ferryman from character creation to a paid release. Check the [body and lifespan comparisons](docs/physical-scale.md), [recovery and inner worlds](docs/renewal-flow.md), [stones, veins, pills and artefacts](docs/spiritual-resources.md) and [the cost of higher workings](docs/beyond-transcendence.md). For any of the thirty realms, substitute its number in these commands.
+
+```sh
+python3 -m living_wuxia --power 11
+python3 -m living_wuxia --history 11
+```
+
 ## Cultivate through thirty realms
 
 [**Package XXXI · Cultivation in combat**](docs/realm-combat.md) includes a playable three-pass sword lesson. Read [the thirty realms](docs/thirty-realms.md), [workings across the Many Shores](docs/beyond-transcendence.md), [ages and histories](docs/cultivation-history.md) and [wounds, reinforcement and recovery](docs/integrity.md). The original editions remain available in full. Use `python3 -m living_wuxia --rules R31` for the ten new crossings, or `--rules R31.30` for Origin Ancestor.

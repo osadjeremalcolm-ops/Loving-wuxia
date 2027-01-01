@@ -154,6 +154,7 @@ class Progression:
         updates = self._session.practitioners._crossing(person, old, after)
         self._session.practitioners._apply(updates)
         self._history[person].append(after)
+        self._session.energy._crossing(person, old, after)
         self._log("change", person, kind, basis, reason, retained,
                   rank if surviving is not None else None)
         return after
@@ -359,6 +360,8 @@ class Progression:
             raise ValueError("use success, partial, failure or interrupted")
         if costs is None:
             costs = {}
+            if c.energy.tracked(body) and old.rank >= 2:
+                costs["qi"] = c.energy.breakthrough(body)
         if not isinstance(costs, Mapping):
             raise TypeError("expected a mapping of reserve costs")
         paid = {label(k): minutes(v, "cost") for k, v in costs.items()}
@@ -375,6 +378,7 @@ class Progression:
         self._results[key] = result
         if after is not old:
             self._history[person].append(after)
+            c.energy._crossing(person, old, after)
         self._log("resolve", key, outcome, asdict(evidence), changes, functions,
                   witnesses, body, paid, consequence)
         return result

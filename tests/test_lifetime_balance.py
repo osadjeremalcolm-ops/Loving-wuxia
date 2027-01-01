@@ -97,6 +97,59 @@ class LifetimeBalanceTests(TestCase):
         self.assertIsNone(report.path[0].review_due)
         self.assertIn("An old oath", report.render())
 
+    def test_reviewed_xi_lifespan_stops_even_a_different_local_calendar(self):
+        c = _tuner(11, age=1_200, year=YEAR // 2, rate=2)
+        review = c.lifetime_balance.review("yi")
+        self.assertEqual(review.life.age, 600)
+        self.assertEqual(review.life.review_in, (1_400, 2_400))
+        self.assertIn("2,000–3,000 years from birth", review.render())
+        self.assertIsNone(c.longevity.forecast("yi"))
+        c.lifetime_balance.adopt("yi", reason="A healthy covenant on both banks.")
+        self.assertEqual(c.longevity.forecast("yi").renewal.total, 5_000)
+        self.assertEqual(c.lifetime_balance.review("yi").life.reference_remaining, 950)
+        c.history.begin_years("wait", "yi", 2_500, activity="Maintain the bell",
+                              limits="Remain in the workshop", interrupt_for="A crack")
+        plan = c.history.review(watch=("yi",), proceed=True)
+        self.assertEqual(plan.reassess, ("yi",))
+        self.assertEqual(c.now, 950 * YEAR)
+        self.assertEqual(c.lifetime_balance.review("yi").life.age, 2_500)
+        self.assertEqual(c.people.experience("yi").state, "active")
+        r = Chronicle.loads(c.dumps())
+        self.assertEqual(r.lifetime_balance.review("yi"), c.lifetime_balance.review("yi"))
+
+    def test_regression_prompts_review_and_existing_harm_is_retained(self):
+        c = _tuner(11, age=1_700)
+        assess_lifetime(c, "yi", 2_500, loss=140, reason="An old injury")
+        c.progression.change("yi", "regression", surviving=10, functions=(),
+                             basis="Severed boundary", reason="Storm")
+        report = c.lifetime_balance.review("yi")
+        self.assertEqual(report.life.review_in, (0, 0))
+        self.assertIn("Past the comparison", report.render())
+        self.assertEqual(report.life.reference_remaining, 660)
+        c.lifetime_balance.adopt("yi", point="high", reason="The bond no longer renews him")
+        estimate = c.longevity.forecast("yi")
+        self.assertEqual((estimate.renewal.loss, estimate.overrun), (140, 340))
+        self.assertEqual(c.people.experience("yi").state, "active")
+
+    def test_open_renewal_requires_a_basis_at_every_immortal_rank(self):
+        for rank in range(19, 31):
+            c = _tuner(rank, age=10)
+            before = c.dumps()
+            for bad in ({}, {"depends_on": "   "}, {"point": "high", "depends_on": "seal"}):
+                with self.assertRaises(ValueError):
+                    c.lifetime_balance.adopt("yi", reason="At the sanctuary", **bad)
+            self.assertEqual(before, c.dumps())
+            c.lifetime_balance.adopt("yi", reason="Inspected at dawn", depends_on="Ferry seal")
+            review = c.lifetime_balance.review("yi")
+            self.assertIn("Continuity review", review.render())
+            self.assertIn("Ferry seal", review.render())
+            self.assertIsNone(review.life.reference_remaining)
+            _, high = review.life.review_in
+            c.advance(high * YEAR)
+            self.assertEqual(c.lifetime_balance.review("yi").life.review_in, (0, 0))
+            self.assertIsNone(c.longevity.forecast("yi").remaining)
+            self.assertEqual(c.people.experience("yi").state, "active")
+
     def test_upper_realms_keep_their_distinct_meanings(self):
         for rank in range(31):
             c = _tuner(rank)

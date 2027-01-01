@@ -4,7 +4,7 @@ from random import Random
 import re
 
 from .background import Rehearse
-from .cultivation_history import (establish_npc, opening_history, opening_qi, opening_rank,
+from .cultivation_history import (establish_npc, opening_history, opening_rank,
                                   opening_stamina)
 from .geography import label
 from .identity import Community, Person, Practice
@@ -272,8 +272,8 @@ def _register(c, p, family, member, index):
         c.people.set_practice(key, member["profession"], Practice(True, available=True),
                               reason="Practises this trade for the household.")
     c.reserves.set(key, "stamina", opening_stamina(member["rank"], 12), reason="Rested at the start of the day.")
-    if story and member["rank"] >= 3:
-        c.reserves.set(key, "qi", opening_qi(member["rank"], kin.centre), reason=story.proof)
+    if member["rank"]:
+        c.energy.adopt(key, centre=kin.centre, evidence=story.proof if story else evidence)
     priorities = (member["motive"], "safety")
     c.personality.set(key, Temperament(priorities), reason=member["ambition"])
     if member["age"] >= 5 and member["exercise"]:

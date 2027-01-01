@@ -65,8 +65,10 @@ through `R31.30` comes from the same profiles as the engine. Historical rules,
 The supplement number identifies Package XXXI.
 
 Each profile distinguishes movement, defence, directed force, exceptional effort,
-perception, authority, combat duration, recovery and inner geography. Above rank 16
-the scale leaves the numerical limits of an individual ability open. A practitioner
+perception, authority, combat duration, recovery and inner geography. The
+[live physical scale](physical-scale.md) measures a local embodiment at all thirty
+ranks. Above rank 16 the scale leaves the reach of a law or a particular
+connection open. A practitioner
 who can hear a bell across two universes might still need to touch the person they
 wish to heal. Use `c.power.calibrate` with the observed value, basis, function and cost
 for a measured capability. A later change in form or attainment calls for a new

@@ -1,6 +1,6 @@
 """Private comparison of two live methods. No mutation or random draws here."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from math import isqrt
 
@@ -59,6 +59,7 @@ class Side:
     armour: str
     kind: str
     charge: Charge | None = None
+    qi_pace: Pace | None = None
 
     @property
     def reach(self):
@@ -144,7 +145,14 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
         if move.art:
             uses.extend(("invoke", "concentration", move.art))
         c.endurance.require(body, *dict.fromkeys(uses))
-    profile = c.methods.profile(body)
+    profile = c.methods.profile(body, legacy=not fight.cultivated)
+    qi_pace = c.energy.battle(fight, body, move) if move.tactic not in PASSIVE else None
+    if qi_pace:
+        c.endurance._supply(qi_pace)
+        if "reinforcement" in qi_pace.uses:
+            profile = replace(profile, force=profile.force + 1, guard=profile.guard + 2)
+        if "movement" in qi_pace.uses:
+            profile = replace(profile, speed=profile.speed * Fraction(3, 2))
     if fight.advanced and move.tactic not in PASSIVE and move.kind in ("dao", "causal", "spatial"):
         c.endurance.require(body, "authority")
     if profile.rank > 16 and not fight.authority:
@@ -187,7 +195,7 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
         delay += Fraction(1000 * move.advance_mm, profile.speed)
         delay += profile.reaction_us * (1 if responding else 2)
     return Side(body, profile, method, gear, aid, conditions, tuple(sorted(costs.items())),
-                pace, delay, f.armour, move.kind, charge)
+                pace, delay, f.armour, move.kind, charge, qi_pace)
 
 
 @dataclass(frozen=True)
@@ -218,13 +226,15 @@ class Forecast:
 
     @property
     def paces(self):
-        return tuple(s.pace for s in (self.attack, self.defence) if s.pace)
+        return tuple(p for s in (self.attack, self.defence) for p in (s.pace, s.qi_pace) if p)
 
     def render(self):
         lines = [f"Distance {self.distance_mm} → {self.gap_mm} mm · time {self.duration} min",
                  f"Response margin {self.lead_us} µs · {self.reason}"]
         for s, terms in ((self.attack, self.terms), (self.defence, self.resistance)):
             lines.append(f"{s.body} · reach {s.reach} mm · release {dict(s.costs)}")
+            if s.qi_pace:
+                lines.append(f"Qi per second · {s.qi_pace.draw} · interval {s.qi_pace.draw * self.duration * 60}")
             lines.extend((*s.method.notes, *s.equipment.notes, *s.aid.notes))
             lines.extend(f"{term.term} {term.amount:+d} · {term.reason}" for term in terms)
         if self.chances:
@@ -336,13 +346,19 @@ def evaluate(c, fight, action, start, now, world):
     if defence.charge and r.tactic == "counter":
         response_us += defence.charge.flight(gap)
     lead = contact_us + action.warning_ms * 1000 - response_us
-    duration = max(Fraction(1), contact_us, response_us) / US
+    duration = max(Fraction(0 if fight.cultivated else 1), contact_us, response_us) / US
     if action.elapsed_ms:
         if action.elapsed_ms * 1000 < duration * US:
             raise ValueError("allow time for the actual commitments")
         duration = Fraction(action.elapsed_ms, MS)
     # Supplying a longer narrative duration cannot put a late counter ahead of contact.
     for side in (atk, defence):
+        if side.qi_pace:
+            seconds = max(Fraction(), start + duration - now) * 60
+            draw = seconds * side.qi_pace.draw
+            restoration = c.renewal_flow.recovery(side.body, seconds, drawn=draw)
+            if c.reserves.get(side.body, "qi").amount + restoration < draw + dict(side.costs).get("qi", 0):
+                raise ValueError("insufficient qi for both the interval and the release")
         if side.pace:
             available = side.profile.stamina - dict(side.costs).get("stamina", 0)
             required = max(0, start + duration - now) * side.pace.draw / side.pace.per

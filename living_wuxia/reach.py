@@ -36,11 +36,21 @@ class Reach:
     authority: str
     guidance: str
 
+    @property
+    def impact_m(self) -> tuple[int, int]:
+        """Radius of physical disruption for a broad release on unprotected terrain."""
+        if self.rank > len(_IMPACT):
+            low = _IMPACT[-1][0] * 10 ** (self.rank - len(_IMPACT))
+            return low, 10 * low
+        return _IMPACT[self.rank - 1]
+
     def band(self, kind: str) -> tuple[int, int] | None:
         """Return ordinary limits in metres, or None where a limit needs evidence."""
         match kind:
             case "attack":
                 return self.attack_m
+            case "impact":
+                return self.impact_m
             case "detail":
                 return self.detail_m
             case "detection":
@@ -50,7 +60,7 @@ class Reach:
             case "prepared":
                 return self.prepared_m
             case _:
-                raise ValueError("choose attack, detail, detection, domain or prepared")
+                raise ValueError("choose attack, impact, detail, detection, domain or prepared")
 
     def assess(self, kind, distance_m, *, radius_m=0, limit_m=None) -> ReachCheck:
         """Compare a point or disk with the reference band or a specific art's reach.
@@ -79,6 +89,16 @@ class Reach:
 
 def _km(low, high):
     return low * 1_000, high * 1_000
+
+
+# Physical footprint of one broad release, in metres. A directed strike can
+# concentrate the same work at a point. This band neither creates an area
+# attack nor establishes that the attacker can reach or destroy a given place.
+_IMPACT = (
+    (1, 2), (1, 5), (5, 15), (15, 50), (50, 200), (200, 500), (500, 2_000),
+    _km(2, 10), _km(10, 50), _km(50, 200), _km(200, 500), _km(500, 2_000),
+    _km(2_000, 10_000), _km(10_000, 50_000), _km(50_000, 200_000), _km(200_000, 2_000_000),
+)
 
 
 # A single detection figure covers an exceptional disturbance. Examining a

@@ -254,7 +254,8 @@ class Husbandry:
         matched = (source.affinity != "neutral" and c.roots.history(body)
                    and source.affinity in c.roots.root(body).affinities)
         per = 1 if matched or quality >= 4 else 2
-        gain = min(duration * (quality + 2) // 45, pool.capacity - pool.amount,
+        rate_limit = c.spiritual_resources.chamber_limit(estate, body, start, duration, quality)
+        gain = min(rate_limit, pool.capacity - pool.amount,
                    self.available(estate, "chamber", since=start) // per)
         if gain <= 0:
             raise ValueError("insufficient delivered qi or practice time")

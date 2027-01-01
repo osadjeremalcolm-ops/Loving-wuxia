@@ -127,6 +127,12 @@ A contact's shared history explains how the two people met. Their private cultiv
 
 A new player's body, a relative, a branch instructor and a contact can all draw on the same opening comparison. Age and the route through the past give no extra release. The body at its present attainment determines the default. A previous incarnation keeps its own record.
 
+In Package XXXII, [refined qi](energy.md) follows the same measure in a cultivator, their school and the market. Meridian Opening begins with a small circulating charge. A typical rested Domain Formation cultivator holds one trillion qi, can release fifty billion and has 120 stamina. The GM can supply individual measurements and evidence. A normal breakthrough spends qi and opens empty capacity. An existing personal prognosis takes precedence over the current human lifespan comparison.
+
+### Reading a Package XXXI save
+
+The following convention describes the earlier personal units. Earlier journals retain those balances and costs when loaded.
+
 Through Qi Gathering the original small pools remain available. Above it, use `n = rank − 3`. Starting stamina is `18 + floor(102 n / 8)` and qi capacity is `3 + floor(1197 n² / 64)`. The default outlet is one tenth of each capacity rounded down, with a minimum of two. This places Domain Formation at the existing control practitioner's 1,200 qi and 120 qi outlet. A fully rested practitioner has 120 stamina and a 12 stamina outlet there. Short sleep still reduces the player's starting amount.
 
 These are personal working units. A full pool does not specify damage, skill, range or permission to exercise a foreign law. Set `qi`, `qi_capacity`, `qi_outlet`, `stamina` and `stamina_outlet` explicitly on the player blueprint for an individual comparison. The GM can record a different measured reserve and reason for any body through `c.reserves.set`. Later advancement preserves the actual balances unless further changes are established. [Combat examples](realm-combat.md) show how those amounts interact with simultaneous channel draws, extra release costs and recovery time.

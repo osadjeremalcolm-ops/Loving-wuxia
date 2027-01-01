@@ -66,7 +66,8 @@ class Effort:
     def depleted(self):
         """All limiting stores at once. An exactly supported stream can run at zero."""
         return tuple((f.pace.body, f.pace.pool) for f in self.flows
-                     if not f.after and f.pace.draw > f.pace.restore)
+                     if not f.after and f.pace.draw > f.pace.restore
+                     and (not f.elapsed or f.drawn > f.restored))
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,6 +188,12 @@ class Endurance:
             raise ValueError("gross draw per cycle exceeds the outlet")
         if p.pool == "qi" and c.integrity.tracked(p.body):
             c.integrity.check(p.body, {"qi": p.draw})
+        if p.pool == "qi" and c.energy.tracked(p.body):
+            c.energy.check(p.body, {"qi": p.draw})
+            if p.draw / (p.per * 60) > c.energy.profile(p.body).circulation:
+                raise ValueError("the sustained draw exceeds qi circulation per second")
+            if p.restore and c.renewal_flow.connected(p.body):
+                raise ValueError("use either a measured recovery or the connected source")
         if p.draw and pool.innate and p.consequence is None:
             raise ValueError("spending innate essence needs an actual consequence")
         return pool, world
@@ -205,7 +212,11 @@ class Endurance:
         sources = []
         for p in paces:
             pool, world = self._supply(p)
-            if p.draw > p.restore:
+            if p.pool == "qi" and c.renewal_flow.connected(p.body):
+                supply = c.renewal_flow.status(p.body)
+                seconds = 60 * rates[world]
+                delay = supply.cover(pool.amount, p.draw / (60 * p.per), delay * seconds) / seconds
+            elif p.draw > p.restore:
                 cover = pool.amount * p.per / (p.draw - p.restore)
                 delay = min(delay, cover / rates[world])
             sources.append((p, pool, rates[world]))
@@ -218,6 +229,8 @@ class Endurance:
             elapsed = rate * delay
             drawn = p.draw * elapsed / p.per
             restored = p.restore * elapsed / p.per
+            if p.pool == "qi" and c.renewal_flow.connected(p.body):
+                restored = c.renewal_flow.recovery(p.body, elapsed * 60, drawn=drawn)
             after = min(pool.capacity, pool.amount + restored - drawn)
             flows.append(Flow(p, elapsed, pool.amount, drawn, restored, after))
         return Effort(point, tuple(flows))
@@ -233,7 +246,8 @@ class Endurance:
         point = result.boundary
         if not point.duration:
             raise ValueError("settle the present or change the means before proceeding")
-        c.intervals._step(point)
+        with c.renewal_flow._sustaining(result.flows):
+            c.intervals._step(point)
         for flow in result.flows:
             p = flow.pace
             c.reserves._sustain(p.body, p.pool, flow.drawn, flow.restored, reason, p.consequence)
