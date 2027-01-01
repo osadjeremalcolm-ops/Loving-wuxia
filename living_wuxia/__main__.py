@@ -1096,6 +1096,8 @@ def main() -> None:
     routes.add_argument("--world-seed", help="choose a repeatable world on the first road")
     routes.add_argument("--carry", nargs=2, action="append", type=int, metavar=("CARGO", "UNITS"),
                         help="carry this many units of a numbered item from --paths")
+    routes.add_argument("--line", type=int, help="number of the district relay for --way local")
+    routes.add_argument("--order", default="", help="numbered slips in sequence for --way trial")
     routes.add_argument("--within", type=int, help="maximum authorised travel time in minutes")
     examples.add_argument("--turn", type=Path, metavar="FILE",
                           help="run a new GM-authored turn for the saved viewpoint")
@@ -1133,7 +1135,8 @@ def main() -> None:
         parser.error("use --paths with --resume FILE")
     if args.journey and not args.way:
         parser.error("give a --way for the journey")
-    if not args.journey and (args.way or args.world_seed is not None or args.carry or args.within is not None):
+    if not args.journey and (args.way or args.world_seed is not None or args.carry
+                             or args.within is not None or args.order or args.line is not None):
         parser.error("use --journey FILE for travel choices")
     if bool(args.turn) != bool(args.plan):
         parser.error("use --turn FILE together with --plan JSON")
@@ -1186,7 +1189,8 @@ def main() -> None:
                         if not 1 <= index <= len(pack) or not 1 <= units <= pack[index - 1][2]:
                             raise ValueError("choose units from the cargo available here")
                         cargo.append((pack[index - 1][0], units))
-                    c.exploration.go(args.way, seed=args.world_seed, carry=cargo, limit=args.within)
+                    c.exploration.go(args.way, seed=args.world_seed, carry=cargo, limit=args.within,
+                                     line=args.line, order=args.order)
                 elif args.turn:
                     try:
                         plan = json.loads(args.plan.read_text(encoding="utf-8"),

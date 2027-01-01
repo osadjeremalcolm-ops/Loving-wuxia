@@ -37,6 +37,24 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Travel the Long Meridian
+
+[**Package XVIII · Procedural civilisations and large-scale world generation**](docs/large-civilisations.md) connects the towns you explore to provincial cities, capitals and cultivation metropolises. Carry a sealed audit before the regent votes, earn a place in a sect, or follow a consignment across a border. Each crossing takes time. Workshops and courts keep working while you travel.
+
+```sh
+python3 -m living_wuxia --new --origin crown --form eel --standing merchant --choose training adept --seed 4 --save home.json
+python3 -m living_wuxia --journey home.json --way low --world-seed kelp --save coast.json
+python3 -m living_wuxia --journey coast.json --way city --save city.json
+python3 -m living_wuxia --resume city.json --paths
+python3 -m living_wuxia --journey city.json --way audit --save packet.json
+python3 -m living_wuxia --journey packet.json --way capital --save capital.json
+python3 -m living_wuxia --journey capital.json --way deliver --save receipt.json
+python3 -m living_wuxia --journey receipt.json --way east --save dynasty.json
+python3 -m living_wuxia --resume dynasty.json --paths
+```
+
+If you already have a save in a [settlement beyond home](docs/persistent-exploration.md), start at `--way city`. Use `--way local` at the first provincial city for the return relay. Several districts can share a city. Choose the numbered `--line` shown on the board when there is more than one.
+
 ## Follow a road beyond home
 
 [**Package XVII · Procedural world generation and persistent exploration**](docs/persistent-exploration.md) opens two roads from each starting district. Discover a settlement, follow a trail to its gathering ground, inspect old markers and decide what to carry home. The next visit uses the same people, claims, prices and remaining stock, including whatever changed in your absence.
