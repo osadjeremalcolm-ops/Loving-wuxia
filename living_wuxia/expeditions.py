@@ -282,6 +282,7 @@ class Expeditions:
         _distinct(p for m in manifests for p in m.packs)
         _distinct(m.route for m in manifests)
         _distinct(self._routes[m.route] for m in manifests if m.route in self._routes)
+        c.intervals.require_clear(max(r.arrival for r in records) - c.now)
         # Time advances only once for coincident legs. Earlier arrivals wait in place.
         for record in sorted(records, key=lambda r: r.arrival):
             m, leg = record.manifest, record.leg

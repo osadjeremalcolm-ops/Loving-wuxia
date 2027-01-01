@@ -52,8 +52,7 @@ def _ready(c, duration):
     c.scenes.resume("pilot")
     if c.atlas.position("pilot") != "loom-pier":
         raise ValueError("return to the departure pier first")
-    if c.intervals.intersections(duration)[0] < duration:
-        raise ValueError("resolve the intervening event before continuing")
+    c.intervals.require_clear(duration)
 
 
 def wait_for_company(c):

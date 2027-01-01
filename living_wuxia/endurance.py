@@ -25,6 +25,7 @@ class Pace:
     restore: Number = 0
     uses: tuple[str, ...] = ()
     consequence: str | None = None
+    support_world: str | None = None
 
     def __post_init__(self):
         _fields(self, required=("body", "pool"))
@@ -34,6 +35,8 @@ class Pace:
             object.__setattr__(self, name, value)
         if not self.draw and not self.restore:
             raise ValueError("supply a draw, recovery or both")
+        if self.support_world is not None:
+            object.__setattr__(self, "support_world", label(self.support_world))
         if self.consequence is not None:
             if not self.draw:
                 raise ValueError("a spending consequence requires a draw")
@@ -162,6 +165,8 @@ class Endurance:
             world = c.atlas.place(c.atlas.position(p.body)).world
             if not c.interiors.active(world):
                 raise ValueError("the place has been lost")
+            if p.support_world is not None and not c.cosmos.supported(p.support_world):
+                raise ValueError("the effort has lost its supporting world")
             pool = c.reserves.get(p.body, p.pool)
             if p.draw > pool.outlet:
                 raise ValueError("gross draw per cycle exceeds the outlet")
@@ -200,7 +205,12 @@ class Endurance:
             p = flow.pace
             c.reserves._sustain(p.body, p.pool, flow.drawn, flow.restored, reason, p.consequence)
         self._efforts[key] = result
-        self._log("step", key, [asdict(p) for p in paces], reason, until, point.when, point.due)
+        # Preserve the exact event shape for efforts without an external source.
+        records = [asdict(p) for p in paces]
+        for row in records:
+            if row["support_world"] is None:
+                del row["support_world"]
+        self._log("step", key, records, reason, until, point.when, point.due)
         return result
 
     def _replay(self, event):

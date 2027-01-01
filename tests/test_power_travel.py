@@ -1,6 +1,7 @@
 """Measured travel, timed access and the actual bodies at the starting line."""
 
 from fractions import Fraction as F
+import json
 import unittest
 
 from living_wuxia import Body, Chronicle, Injury, Person, Place, Reserve, Terms, Turning
@@ -51,6 +52,58 @@ class PowerTravelTests(unittest.TestCase):
         self.assertEqual((clone.now, clone.reading("sky")), (F(31, 4), F(31, 2)))
         self.assertEqual(clone.atlas.budgets("yu")["flight"], F(1, 2))
         self.assertEqual(clone.reserves.get("yu", "qi").amount, 2)
+
+    def test_a_measured_leg_rechecks_speed_cost_and_real_elapsed_time_on_replay(self):
+        c = pilot()
+        leg = c.power.plan("blade", "flight").legs[0]
+        c.power.travel("blade", leg)
+        saved = c.dumps()
+        data = json.loads(saved)
+        self.assertEqual(data["events"][-1][:2], ["power", "travel"])
+        self.assertEqual(Chronicle.loads(saved).dumps(), saved)
+        for index, changed in ((6, "1"), (8, {"qi": "4"})):
+            data = json.loads(saved)
+            method = next(e for e in data["events"] if e[:2] == ["power", "calibrate"])
+            method[index] = changed
+            with self.assertRaises(ValueError):
+                Chronicle.loads(json.dumps(data))
+        data = json.loads(saved)
+        data["events"][-1][-1] = "15"
+        with self.assertRaises(ValueError):
+            Chronicle.loads(json.dumps(data))
+
+    def test_legacy_travel_records_still_restore_the_measured_trip(self):
+        c = pilot()
+        leg = c.power.plan("blade", "flight").legs[0]
+        c.atlas.travel("yu", leg, speeds={"flight": 80})
+        c.reserves.spend("yu", {"qi": 3}, reason="blade via flight")
+        saved = c.dumps()
+        self.assertEqual([e[0] for e in json.loads(saved)["events"][-4:]],
+                         ["advance", "atlas", "atlas", "reserve"])
+        restored = Chronicle.loads(saved)
+        self.assertEqual(restored.dumps(), saved)
+        self.assertEqual(restored.now, F(15, 2))
+        self.assertEqual(restored.atlas.position("yu"), "quay")
+        self.assertEqual(restored.atlas.budgets("yu")["flight"], 1)
+        self.assertEqual(restored.reserves.get("yu", "qi").amount, 2)
+
+    def test_a_normal_leg_honours_pending_questions_and_active_orders(self):
+        for interruption in ("order", "before", "arrival"):
+            c = pilot()
+            leg = c.power.plan("blade", "flight").legs[0]
+            if interruption == "order":
+                c.intervals.begin("study", "yu", 100, activity="Read", limits="Stay at the pier",
+                                  interrupt_for="Flood")
+            else:
+                at = 14 if interruption == "before" else 15
+                c.intervals.schedule("call", Turning("sky", at, "Flood", "Who steers?"))
+            if interruption != "arrival":
+                self.rejected(c, c.atlas.travel, "yu", leg, speeds={"flight": 80})
+                self.rejected(c, c.power.travel, "blade", leg)
+                self.assertEqual(c.atlas.position("yu"), "willowwake")
+            else:
+                c.atlas.travel("yu", leg, speeds={"flight": 80})
+                self.assertEqual(c.intervals.due(), ("call",))
 
     def test_short_budget_and_short_burst_cannot_supply_the_route(self):
         c = pilot()

@@ -299,24 +299,6 @@ class Organisations:
     def provisions(self, opening):
         return tuple(self._provision.get(label(opening), ()))
 
-    def _staffed(self, name):
-        c = self._session
-        booking = c.rosters.get(name)
-        shift = booking.allocation.shift
-        world = c.atlas.place(shift.place).world
-        if booking.released is not None or c.reading(world) >= shift.end or not c.cosmos.supported(world):
-            return False
-        for person in booking.allocation.workers:
-            skill = c.people.practice(person, shift.skill)
-            if not (skill.qualified and skill.available
-                    and c.institutions.has(booking.institution, person, shift.power)):
-                return False
-            if not any(c.atlas.position(b) == shift.place and
-                       set(skill.required_traits).issubset(c.people.body(b).traits)
-                       for b in c.people.mind(person).focus):
-                return False
-        return True
-
     def intake(self, opening):
         """A shortfall raises a problem for the school. It never dismisses a pupil."""
         opening = label(opening)
@@ -329,7 +311,7 @@ class Organisations:
             plan = self._provision[opening][-1]
             teaching = plan.teaching
             for name, places in plan.bookings:
-                if self._staffed(name):
+                if c.rosters.staffed(name):
                     teaching += places
                 else:
                     unavailable.append(name)

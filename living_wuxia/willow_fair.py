@@ -84,8 +84,7 @@ def _prepare(c, *, share, expected):
     if not share and gap > c.harvest.available("blue"):
         raise ValueError("the blue bundle will not cover the shortfall")
     duration = c.reference_duration("sky", 8 if share else 5)
-    if c.intervals.intersections(duration)[0] < duration:
-        raise ValueError("resolve the interruption before distributing any leaves")
+    c.intervals.require_clear(duration)
 
     if people > gap:
         c.harvest.use("green", people - gap, reason="Lay out the noon wish leaves")

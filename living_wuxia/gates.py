@@ -181,6 +181,7 @@ class Gates:
         trip = self.preview(key, mode, units, unit=unit)
         if trip is None or trip.entry != c.now:
             raise ValueError("no suitable opening for this crossing now")
+        c.intervals.require_clear(trip.arrival - c.now)
         route = c.passage(key)
         start, used = self._used_at(key, trip.entry)
         departed = c.reading(route.origin)

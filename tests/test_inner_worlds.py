@@ -6,7 +6,7 @@ import json
 import unittest
 
 from living_wuxia import (Body, Chronicle, Count, Demonstration, Injury, Interior, LOCAL_CLUSTER,
-                          Person, Place, Reserve, WorldProfile)
+                          Pace, Person, Place, Reserve, WorldProfile)
 from living_wuxia.inner_trade import forecast, pick
 from living_wuxia.six_harvests import FARM, SEASON, garden
 
@@ -186,6 +186,32 @@ class InnerWorldTests(unittest.TestCase):
         c.interiors.destroy("pool", survivors=(), losses=("Well",), effects=("Dry",), reason="Dust")
         self.reject(w.survey, "pool", 1, evidence="Ruins")
         self.assertFalse(self.replay().inner_worlds.report("pool", exterior="sky").supported)
+
+    def test_only_dependent_lifting_and_continuous_effort_need_their_support(self):
+        c = self.c
+        self.found("pool", "mei", parent="lake")
+        self.keeper("yun", 8, "pool")
+        c.power.calibrate("lift", "yun", "reinforced", function="wind",
+                          costs={"qi": 1}, basis="The wheel lifted a cart", support_world="pool")
+        c.power.calibrate("hands", "yun", "lift", basis="Yun can carry a bucket unaided")
+        c.interiors.destroy("lake", survivors=(), losses=("Wheel",),
+                            effects=("No more rain",), reason="Breach")
+        self.assertTrue(c.interiors.active("pool"))
+        self.assertFalse(c.cosmos.supported("pool"))
+        self.reject(c.power.exert, "cart", "lift", 5, result="Moved")
+        c.power.exert("bucket", "hands", 2, result="Carried water to the shelter")
+        c.intervals.begin("work", "mei", 1, activity="Wind", limits="One turn",
+                          interrupt_for="A break in the wheel")
+        pace = Pace("yun", "qi", per=1, draw=1, uses=("wind",), support_world="pool")
+        self.reject(c.endurance.step, "turn", pace, reason="Wind")
+        self.assertTrue(c.endurance.preview(Pace("yun", "qi", 1, draw=1)).boundary.duration)
+        self.assertEqual(c.reserves.get("yun", "qi").amount, 8)
+        self.assertEqual(c.now, 0)
+        c.cosmos.revise("pool", c.cosmos.get("pool").profile, parent="sky", reason="New rain")
+        c.endurance.step("turn", pace, reason="Wind")
+        c.intervals.end("The cart moves.")
+        c.power.exert("cart", "lift", 5, result="Moved")
+        self.assertEqual(self.replay().reserves.get("yun", "qi").amount, 6)
 
     def test_keeper_stranded_inside_a_different_unsupported_world(self):
         c, w = self.c, self.worlds

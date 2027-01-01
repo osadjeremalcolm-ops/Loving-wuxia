@@ -209,6 +209,28 @@ class Intervals:
             delay = min(delay, waits[key])
         return delay, tuple(sorted(k for k, wait in waits.items() if wait == delay))
 
+    def require_clear(self, duration: Number) -> None:
+        """Check an uninterrupted action before committing any of its effects.
+
+        A zero-time response can resolve a turning. Arrival on the very instant
+        of a turning leaves it due for adjudication. Only the span itself can
+        claim time while it is in progress.
+        """
+        delay = minutes(duration)
+        if not delay:
+            return
+        rates = self._session._rates() if self._pending else {}
+        self._require_clear_elapsed({world: delay * rate for world, rate in rates.items()})
+
+    def _require_clear_elapsed(self, elapsed: dict[str, Fraction]) -> None:
+        """Check a positive action by its total elapsed minutes on each local clock."""
+        if self.current() is not None:
+            raise ValueError("settle the current interval before a separate timed action")
+        for key, at in self._pending.items():
+            world = self.get(key).world
+            if at < self._session.reading(world) + elapsed[world]:
+                raise ValueError("settle the intervening event first")
+
     def preview(self, *, until=None) -> Boundary:
         """Project under the current rates. A shorter request cannot extend permission."""
         c, row = self._session, self._active()

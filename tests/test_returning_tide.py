@@ -1,6 +1,7 @@
 """A named choice must agree with the same 15,000-person roll after replay."""
 
 from contextlib import redirect_stderr, redirect_stdout
+from dataclasses import replace
 from fractions import Fraction
 from io import StringIO
 import json
@@ -9,7 +10,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from living_wuxia import (Chronicle, Count, Opening, Practice, military_roll, sect_estimate)
+from living_wuxia import (Allocation, Chronicle, Count, Facility, Injury, Opening, Practice, Routine,
+                          military_roll, sect_estimate)
 from living_wuxia.__main__ import main
 from living_wuxia.organisation_scale import KINGDOM_AFFILIATIONS, KINGDOM_THRESHOLDS
 from living_wuxia.organisation_views import VIEWS
@@ -97,6 +99,73 @@ class ReturningTideTests(unittest.TestCase):
         c.rosters.release("night", by="zhu", reason="Mast lost")
         self.assertEqual(c.organisations.intake("inner").shortfall, 1)
         self.assertIn("lin", c.institutions.members("tide", "inner disciple"))
+
+    def test_injury_blocks_the_named_task_on_new_and_existing_lessons(self):
+        c = returning_tide()
+        shift = c.rosters.get("night").allocation.shift
+        second = replace(shift, name="later", start=shift.end)
+        wound = Injury("Arm", "Blood", "Fall", "Lost grip", "Shock", "Bind", "Dawn",
+                       blocked=("night crossing",))
+        c.endurance.injure("dai", "arm", wound, evidence="Fell on the jetty")
+        self.assertEqual(c.rosters.options("tide", second)[0], ())
+        self.assertEqual(c.admissions.vacancies("inner"), 0)
+        saved = c.dumps()
+        with self.assertRaises(ValueError):
+            c.admissions.decide("an", "appoint", by="zhu", reason="The bed is still free")
+        self.assertEqual(c.dumps(), saved)
+        restored = Chronicle.loads(saved)
+        self.assertEqual(restored.organisations.intake("inner").unavailable, ("night",))
+        restored.endurance.reassess("dai", "arm", replace(wound, blocked=("archery",)),
+                                    evidence="Can row again")
+        self.assertEqual(restored.rosters.options("tide", second)[0], ("dai",))
+        self.assertEqual(restored.admissions.vacancies("inner"), 1)
+
+    def test_change_of_clock_can_collide_with_service_or_recovery(self):
+        c = returning_tide()
+        c.forces.engage("dai", "guard the quay", authority="Captain", until=c.now + 15,
+                        recovery=5, willing=True)
+        self.assertEqual(c.admissions.vacancies("inner"), 1)
+        c.change_rate("sky", 2, reason="The river rushes ahead")
+        self.assertEqual(c.admissions.vacancies("inner"), 0)
+        c.advance(15)
+        self.assertIsNone(c.forces.attending("dai"))
+        self.assertFalse(Chronicle.loads(c.dumps()).rosters.staffed("night"))
+        c.advance(5)
+        self.assertTrue(c.rosters.staffed("night"))
+        self.assertEqual(c.admissions.vacancies("inner"), 1)
+        c.advance(40)
+        self.assertFalse(c.rosters.staffed("night"))
+
+    def test_volunteer_withdrawal_or_cancelled_facility_removes_only_support(self):
+        for loss in ("offer", "hours", "duty"):
+            with self.subTest(loss=loss):
+                c = returning_tide()
+                take_watch(c)
+                shift = c.rosters.get("night").allocation.shift
+                c.rosters.release("night", by="zhu", reason="Need a fresh skiff")
+                c.calendar.add("tide", Routine("sky", "High tide", shift.start, shift.duration))
+                c.rosters.provide("boat", "tide", Facility("jetty", "New boat", shift.needs, "tide"),
+                                  by="zhu", reason="Spare vessel at high tide")
+                c.social.propose("offer", "dai", ("dai", "zhu"), "Take the new boat")
+                for actor in ("dai", "zhu"):
+                    c.social.answer("offer", actor, "accept")
+                replacement = replace(shift, name="tutor", willing=(), offers=("offer",))
+                c.rosters.book("tide", Allocation(replacement, ("dai",), "boat"), by="zhu",
+                               reason="Confirmed")
+                c.organisations.support("inner", beds=1801, meals=1810, teaching=1800,
+                                        bookings={"tutor": 1}, evidence="Spare skiff")
+                self.assertEqual(c.organisations.intake("inner").shortfall, 0)
+                if loss == "offer":
+                    c.social.answer("offer", "dai", "withdraw")
+                elif loss == "hours":
+                    c.calendar.cancel("tide", shift.start, reason="Storm")
+                else:
+                    c.calendar.add("escort", Routine("sky", "Escort", shift.start, 10,
+                                                     participants=("dai",)))
+                restored = Chronicle.loads(c.dumps())
+                intake = restored.organisations.intake("inner")
+                self.assertEqual((intake.shortfall, intake.unavailable), (1, ("tutor",)))
+                self.assertIn("lin", restored.institutions.members("tide", "inner disciple"))
 
     def test_same_lesson_cannot_back_two_openings(self):
         c = returning_tide()

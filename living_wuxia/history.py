@@ -257,10 +257,11 @@ class History:
         world = c.atlas.place(site).world
         now = c.reading(world)
         at = now if at is None else minutes(at)
-        if at > now or not c.cosmos.supported(world):
+        if not c.cosmos.supported(world):
             raise ValueError("choose an observed cohort on a supported clock")
+        areas = c.atlas.areas_at(site, at)
         return tuple(k for k, row in self._generations.items()
-                     if row.start <= at < row.end and c.atlas.contains(row.place, site))
+                     if row.start <= at < row.end and row.place in areas)
 
     def anniversary(self, key, subject, *, years, question, repeat=False):
         """Ask at the next strictly future multiple of the local interval."""

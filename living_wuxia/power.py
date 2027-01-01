@@ -4,12 +4,12 @@ The reference supplies comparisons. The keeper chooses the demonstrated
 method, its source and costs. Time to reach a mark never settles a contest.
 """
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from fractions import Fraction
 from types import MappingProxyType
 
 from .channels import _costs
-from .geography import label
+from .geography import Leg, label
 from .kinetics import kinetics, transit_minutes
 from .reach import reach
 from .realms import realm
@@ -79,6 +79,7 @@ class Measure:
     mode: str | None
     attainment: int
     form: int
+    support_world: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,11 +119,13 @@ class Power:
         self._session._journal.append(["power", *fields])
 
     def calibrate(self, key, body, kind, *, basis, value=None, function=None,
-                  costs=None, uses=(), burst_m=None, stage="middle", mode=None):
+                  costs=None, uses=(), burst_m=None, stage="middle", mode=None,
+                  support_world=None):
         """Adopt a demonstrated value, or explicitly accept the lower reference.
 
         A key records one method. The stage is descriptive. Faster specialists
         and weaker practitioners can use their own evidence at every rank.
+        Name a support world only when this method needs that living source.
         """
         key, body, kind, basis, stage = map(label, (key, body, kind, basis, stage))
         if key in self._measures or stage not in STAGES:
@@ -155,12 +158,17 @@ class Power:
             raise ValueError("charge the response move for deliberate expenditure")
         if kind == "reinforced" and (not any(costs.values()) or function is None):
             raise ValueError("a reinforced lift needs a working method and its active cost")
+        if support_world is not None:
+            support_world = label(support_world)
+            if not c.cosmos.supported(support_world):
+                raise ValueError("this method needs a working source")
         entry = Measure(body, owner, rank, stage, kind, value, basis, function, tuple(costs.items()),
                         uses, burst_m, mode, len(c.progression.history(owner)),
-                        len(c.people.body_history(body)))
+                        len(c.people.body_history(body)), support_world)
         self._measures[key] = entry
+        source = () if support_world is None else (support_world,)
         self._log("calibrate", key, body, kind, basis, value, function, costs, uses,
-                  burst_m, stage, mode)
+                  burst_m, stage, mode, *source)
         return entry
 
     def get(self, key):
@@ -175,6 +183,8 @@ class Power:
         c.endurance.require(m.body, *dict.fromkeys(uses))
         if not c.interiors.active(c.atlas.place(c.atlas.position(m.body)).world):
             raise ValueError("the world is no longer accessible")
+        if m.support_world is not None and not c.cosmos.supported(m.support_world):
+            raise ValueError("the method has lost its supporting world")
         if m.function:
             until = c.progression.available_until(m.owner, m.function)
             if until is not None and until < c.now + duration:
@@ -186,10 +196,7 @@ class Power:
         c = self._session
         world = c.atlas.place(c.atlas.position(body)).world
         duration = c.reference_duration(world, local)
-        if c.intervals.current() is not None:
-            raise ValueError("settle the current interval before a separate timed move")
-        if c.intervals.intersections(duration)[0] < duration:
-            raise ValueError("settle the earlier interruption first")
+        c.intervals.require_clear(duration)
         return duration
 
     def footprint(self, key, distance_m, *, radius_m=0):
@@ -316,26 +323,42 @@ class Power:
         return trip
 
     def travel(self, key, leg, *, tags=(), load=1):
-        """Atlas records the leg and time. Costs are per uninterrupted leg."""
-        tags = _distinct(tags)
+        """Recheck the measured method, route, time and cost together on replay."""
+        if not isinstance(leg, Leg):
+            raise TypeError("expected one travel leg")
+        key, tags, load = label(key), _distinct(tags), minutes(load, "load", positive=True)
         trip = self.plan(key, leg.route, tags=tags, load=load)
         if trip is None or trip.legs != (leg,):
             raise ValueError("route or clock changed, replan")
         m, c = self.get(key), self._session
-        c.atlas.travel(m.body, leg, speeds={m.mode: m.value}, tags=tags, load=load)
+        c.people._check_travel(m.body)
+        elapsed = c.atlas._commit_leg(trip, record=False)
         if m.costs:
-            c.reserves.spend(m.body, dict(m.costs), reason=f"{key} via {leg.route}")
+            c.reserves._spend(m.body, dict(m.costs), reason=f"{key} via {leg.route}")
+        self._log("travel", key, m.body, asdict(leg), tags, load, dict(m.costs), elapsed)
 
     def _replay(self, event):
         match event:
             case ["calibrate", key, body, kind, basis, value, function, dict() as costs,
-                  list() as uses, burst, stage, mode]:
+                  list() as uses, burst, stage, mode, *source] if len(source) <= 1:
                 self.calibrate(key, body, kind, basis=basis, value=_exact(value), function=function,
                                costs={k: _exact(v) for k, v in costs.items()}, uses=uses,
-                               burst_m=None if burst is None else _exact(burst), stage=stage, mode=mode)
+                               burst_m=None if burst is None else _exact(burst), stage=stage, mode=mode,
+                               support_world=label(source[0]) if source else None)
             case ["exert", use, key, demand, radius, result, consequence]:
                 self.exert(use, key, _exact(demand), radius_m=_exact(radius), result=result,
                            consequence=consequence)
+            case ["travel", key, body, dict() as fields, list() as tags, load, dict() as costs, elapsed]:
+                m = self.get(key)
+                if body != m.body or dict(m.costs) != {k: _exact(v) for k, v in costs.items()}:
+                    raise ValueError("different traveller or cost on replay")
+                data = fields.copy()
+                for field in ("departure", "arrival"):
+                    data[field] = _exact(data[field])
+                start = self._session.now
+                self.travel(key, Leg(**data), tags=tags, load=_exact(load))
+                if self._session.now - start != _exact(elapsed):
+                    raise ValueError("different travel time on replay")
             case ["race", key, first, response, reaction, a, b, warning, evidence, bout, margin, elapsed]:
                 race = self.race(key, first, response, reaction, first_m=_exact(a), response_m=_exact(b),
                                  warning_us=_exact(warning), evidence=evidence, bout=bout)
