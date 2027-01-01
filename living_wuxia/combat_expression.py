@@ -292,7 +292,7 @@ class Expressions:
         del c._journal[first:]
         self._log("sever", working, anchor, evidence)
 
-    def contest(self, side, move, other, reply, gap):
+    def contest(self, side, move, other, reply, gap, *, enduring=False):
         def strength(acting, option):
             if not option.formation:
                 return None
@@ -302,7 +302,8 @@ class Expressions:
                 count, radius = field
                 if gap > radius * 1000:
                     raise ValueError("the target is outside the surviving domain")
-                return acting.profile.spirit + min(4, count)
+                strain = self._session.battlefield_damage.strain(data["working"]) if enduring else 0
+                return acting.profile.spirit + min(4, count) - strain
         a, b = strength(side, move), strength(other, reply)
         if a is None or b is None or a >= b:
             return side
@@ -317,18 +318,26 @@ class Expressions:
         self._landmarks[estate, facility] = c.estates.get(estate).place, at_mm
         self._log("landmark", estate, facility, at_mm, evidence)
 
-    def scar(self, fight, event, side, target, move):
+    def footprint(self, fight, event, side, target, move, *, advance_mm=0):
         if fight.sparring or not side.method.area or move.tactic not in ("attack", "counter", "break"):
             return
-        c, p = self._session, fight.positions[target].entrant
-        scar = Scar(fight.site, p.at_mm, p.altitude_mm, side.method.area, side.force, move.kind, event)
         if side.force <= 0 or move.kind in ("mental", "spiritual", "causal", "meridian", "internal"):
             return
+        p = fight.positions[target].entrant
+        direction = 1 if p.at_mm <= fight.positions[side.body].entrant.at_mm else -1
+        return Scar(fight.site, p.at_mm + direction * advance_mm, p.altitude_mm,
+                    side.method.area, side.force, move.kind, event)
+
+    def scar(self, fight, event, side, target, move, *, advance_mm=0):
+        scar = self.footprint(fight, event, side, target, move, advance_mm=advance_mm)
+        if scar is None:
+            return
+        c = self._session
         self._scars[event] = scar
         for (estate, facility), (place, at_mm) in self._landmarks.items():
             if (place != fight.site or (estate, facility) == (move.estate, move.facility)
                     or not c.estates.capacity(estate, facility)
-                    or (at_mm - p.at_mm)**2 + p.altitude_mm**2 > (1000 * scar.radius_m)**2):
+                    or (at_mm - scar.centre_mm)**2 + scar.altitude_mm**2 > (1000 * scar.radius_m)**2):
                 continue
             resistance = 3 * (c.estates.grade(estate, facility) - 1) + c.estates.quality(estate, facility)
             if side.force > resistance:
@@ -342,6 +351,7 @@ class Expressions:
         if event in self._repairs:
             raise ValueError("the ground was already restored")
         self._repairs[scar.event] = label(evidence)
+        self._session.battlefield_damage._restore(event, evidence)
         self._log("repair", event, evidence)
 
     def footing(self, fight, entrant):
@@ -353,6 +363,8 @@ class Expressions:
                 for name, n in values.items():
                     if n:
                         yield f"Prepared · {name} × {n}"
+        if fight.enduring:
+            yield from self._session.battlefield_damage.brief(fight, body)
         if self.footing(fight, fight.positions[body].entrant):
             yield "Damaged ground · movement at a disadvantage"
 

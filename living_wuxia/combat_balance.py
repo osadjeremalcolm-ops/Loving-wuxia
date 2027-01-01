@@ -67,6 +67,14 @@ class CombatBalance:
             constraints = {}
             if p.draw > p.restore:
                 constraints["reserve"] = pool.amount * p.per / (p.draw - p.restore)
+            if p.pool == "qi" and c.renewal_flow.connected(p.body):
+                supply = c.renewal_flow.status(p.body)
+                draw = p.draw / (60 * p.per)
+                limit = supply.exhaustion(pool.amount, draw)
+                if limit is not None:
+                    constraints["reserve"] = limit / 60
+                else:
+                    constraints.pop("reserve", None)
             if expiry is not None:
                 constraints["support"] = (expiry - c.now) * rate
             for cause, local in constraints.items():

@@ -253,10 +253,30 @@ class Armaments:
         return ArmamentReadiness(equipment, circumstance, force, penetration, protection,
                                  reach, delay, tuple(sorted(costs.items())), tuple(notes), armoured)
 
+    @staticmethod
+    def strain(g, load):
+        """Condition loss on one actual collision. Historical uses have no measured load."""
+        if load is None:
+            return 6 - g.toughness
+        # Material grades span successively wider cultivation bands. Toughness absorbs
+        # shock, hardness resists scoring and existing cracks reduce effective quality.
+        rated = 3 * (3, 4, 5, 7, 9, 11, 14, 17, 21, 25, 30)[g.grade - 1]
+        excess = load - rated - 2 * (g.hardness - 3) - (g.effective - 3)
+        wear = 6 - g.toughness + (3 - g.effective) // 2
+        if excess > 0:
+            wear += (excess + g.toughness - 1) // g.toughness
+        elif excess <= -9:
+            wear -= 1
+        return min(g.condition, max(1, wear))
+
     def commit(self, body, action, *, weapon="", pill="", armour="", zone="torso", kind="blunt",
-               target, contact, result, armour_contact=None):
+               target, contact, result, armour_contact=None, loads=None):
         """Pay for attempted use. Only physical contact wears a surface."""
         body, action, zone, target, result = map(label, (body, action, zone, target, result))
+        if loads is not None:
+            if not isinstance(loads, (tuple, list)) or len(loads) != 2:
+                raise ValueError("give a weapon and an armour load")
+            loads = tuple(_count(v, zero=True) for v in loads)
         if armour_contact is None:
             armour_contact = contact
         if type(contact) is not bool or type(armour_contact) is not bool:
@@ -276,13 +296,15 @@ class Armaments:
             else:
                 self._spent[key] = self._spent.get(key, 0) + 1
             if touched:
-                self._wear[key] = self._wear.get(key, 0) + 6 - g.toughness
+                load = None if loads is None else loads[int(g.kind == "armour")]
+                self._wear[key] = self._wear.get(key, 0) + self.strain(g, load)
             changes.append([key, self.charges(key), self.profile(key).condition])
         if view.costs:
             c.reserves.spend(body, dict(view.costs), reason=result)
         del c._journal[first:]
         self._log("commit", body, action, weapon, pill, armour, zone, kind, target, contact,
-                  armour_contact, result, changes, dict(view.costs))
+                  armour_contact, result, *(() if loads is None else (list(loads),)),
+                  changes, dict(view.costs))
         return view
 
     def brief(self, body):
@@ -328,10 +350,12 @@ class Armaments:
             case ["damage", key, amount, reason]:
                 self.damage(key, amount, reason=reason)
             case ["commit", body, action, weapon, pill, armour, zone, kind, target, contact,
-                  bool() as armour_contact, result, list() as changes, dict() as costs]:
+                  bool() as armour_contact, result, *measured, list() as changes, dict() as costs]:
+                if measured and (len(measured) != 1 or not isinstance(measured[0], list)):
+                    raise ValueError("invalid equipment loads")
                 self.commit(body, action, weapon=weapon, pill=pill, armour=armour, zone=zone,
                             kind=kind, target=target, contact=contact, result=result,
-                            armour_contact=armour_contact)
+                            armour_contact=armour_contact, loads=measured[0] if measured else None)
                 if self._session._journal[-1][-2:] != [changes, costs]:
                     raise ValueError("changed equipment costs or wear")
             case _:

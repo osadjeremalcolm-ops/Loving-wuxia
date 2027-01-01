@@ -16,6 +16,11 @@ from .channels import (Channel, ChannelChange, Channels, ChannelUse, Circulation
                        Openings, Restriction)
 from .chronicle import Account, Chronicle
 from .combat import Combat, ExchangeReport
+from .combat_duration import Stretch
+from .defences import Defences, Ward
+from .regeneration import Regeneration, Pulse
+from .last_resort import LastResort, Offering, Refuge
+from .battlefield_damage import BattlefieldDamage, Clash, Damage
 from .combat_expression import Expressions, Release, Scar
 from .heavens import Heavens, Bond as HeavenBond
 from .energy import Energy, Constitution, EnergyProfile
@@ -174,7 +179,8 @@ from .turn_checks import Attempt as TurnAttempt, Exposure as TurnExposure
 
 __all__ = [
     "Energy", "Constitution", "EnergyScale", "EnergyProfile", "energy_scale", "RenewalFlow",
-    "SpiritualResources",
+    "SpiritualResources", "Stretch", "Defences", "Ward", "Regeneration", "Pulse",
+    "LastResort", "Offering", "Refuge", "BattlefieldDamage", "Clash", "Damage",
     "CultivationHistory", "Expressions", "HeavenBond", "Heavens", "Integrity", "IntegrityReading",
     "Release", "Scar", "example_rank", "generate_history",
     "Combat", "Move", "Ground", "Fighter", "ExchangeAction", "ExchangeReport",

@@ -85,6 +85,7 @@ class Energy:
         self._gathered = {}
         self._last = {}
         self._ages = {}
+        self._burned = {}
 
     def _log(self, first, *args):
         self._session._journal[first:] = [["energy", *args]]
@@ -141,7 +142,14 @@ class Energy:
         scale = life_scale(rank)
         span = scale.lifespan
         total = Fraction(sum(span), 2) if isinstance(span, tuple) else None
-        assess_lifetime(c, body, total, depends_on="" if total else span,
+        # Sacrificed years stay lost across finite crossings. While ordinary ageing
+        # is suspended, retain that debt for a possible return to a mortal body.
+        loss = None
+        if body in self._burned:
+            from .lifetime_scale import YEAR
+            years = self._burned[body] * c.longevity.exposure(body).year_minutes / YEAR
+            loss = min(total, years) if total is not None else 0
+        assess_lifetime(c, body, total, loss=loss, depends_on="" if total else span,
                         reason="Healthy human comparison at " + scale.name)
         self._ages[body] = len(c.longevity.history(body))
 
@@ -494,12 +502,7 @@ class Energy:
         if pace.pool != "qi" or not recovery or not c.renewal_flow.connected(body):
             return pool.amount / pace.draw
         supply = c.renewal_flow.status(body)
-        limits = []
-        if pace.draw > supply.rate:
-            limits.append(pool.amount / (pace.draw - supply.rate))
-        if supply.stock is not None and pace.draw > supply.production:
-            limits.append((pool.amount + supply.stock) / (pace.draw - supply.production))
-        return min(limits) if limits else None
+        return supply.exhaustion(pool.amount, pace.draw)
 
     def _replay(self, event):
         match event:

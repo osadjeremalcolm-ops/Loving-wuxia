@@ -289,6 +289,7 @@ class Integrity:
         for incident in self._session.endurance.active(body):
             if needed := self._requirements.get((body, incident)):
                 yield f"{incident} · repair requires {needed}"
+        yield from self._session.regeneration.brief(body)
         for key, t in self._care.items():
             if t.patient == body and self._session.arts.active(key):
                 yield f"{t.incident or t.lot} · {key} · review at local minute {t.due}"
@@ -422,6 +423,8 @@ class Integrity:
             if c.arts.active(past) and (c.arts.get(past).body == healer
                                        or (t.patient, t.incident) == (patient, incident)):
                 raise ValueError("finish or interrupt the current treatment")
+        if c.regeneration.busy(patient, incident) or c.regeneration.busy(healer):
+            raise ValueError("finish or interrupt the current regeneration")
         first = len(c._journal)
         w = c.arts.invoke(key, art, healer, target=patient, result=evidence,
                           conditions=conditions, consequence=consequence)
@@ -470,11 +473,20 @@ class Integrity:
         if len(history) != t.revision or history[-1].injury is None:
             raise ValueError("the injury changed during treatment")
         repairs, _ = self._remedies[w.ability]
+        first = len(c._journal)
+        c.arts.end(key, reason=evidence)
+        self._restore(patient, incident, repairs, evidence)
+        self._log(first, "finish", key, evidence)
+        return self.assess(patient)
+
+    def _restore(self, patient, incident, repairs, evidence):
+        """A paid treatment or recovery pulse revises this one existing injury."""
+        c = self._session
         prior = self.losses(patient, incident)
         remaining = {k: n - repairs.get(k, 0) for k, n in prior.items() if n > repairs.get(k, 0)}
         wound = None
         if remaining:
-            old = history[-1].injury
+            old = c.endurance.history(patient, incident)[-1].injury
             cleared = prior.keys() - remaining.keys()
             restored = set()
             if "physical" in cleared:
@@ -486,15 +498,11 @@ class Integrity:
             blocked = tuple(u for u in old.blocked if u not in restored)
             function = "Still impaired · " + ", ".join(blocked or tuple(remaining))
             wound = replace(old, blocked=blocked, function=function, sign=evidence)
-        first = len(c._journal)
         old_uses = self.assess(patient).blocked if remaining else ()
-        c.arts.end(key, reason=evidence)
         c.endurance.reassess(patient, incident, wound, evidence=evidence)
         self._losses[patient][incident] = remaining
         if old_uses:
             self._record_relief(patient, old_uses)
-        self._log(first, "finish", key, evidence)
-        return self.assess(patient)
 
     def _replay(self, event):
         match event:
