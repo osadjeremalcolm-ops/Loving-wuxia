@@ -49,6 +49,7 @@ class Encounter:
     history: tuple[ExchangeReport, ...] = ()
     closed: str = ""
     advanced: bool = True
+    cultivated: bool = True
 
     def recognition(self, watcher, actor, move):
         if move.concealed:
@@ -69,7 +70,7 @@ class Combat:
         self._fights = {}
 
     def _log(self, *values):
-        family = "engagement" if values[0] == "engage" else "combat"
+        family = {"engage": "engagement", "cultivate": "cultivated_fight"}.get(values[0], "combat")
         self._session._journal.append([family, *values])
 
     def get(self, key):
@@ -92,7 +93,7 @@ class Combat:
         return f
 
     def open(self, key, fighters, *, purpose, ground=None, sparring=False,
-             first_touch=False, bout="", authority="", _legacy=False):
+             first_touch=False, bout="", authority="", _legacy=False, _prior=False):
         c, key, purpose = self._session, label(key), label(purpose)
         if key in self._fights:
             raise ValueError("use a fresh encounter key")
@@ -120,13 +121,15 @@ class Combat:
         bout = label(bout) if bout != "" else ""
         authority = label(authority) if authority != "" else ""
         self._fights[key] = Encounter(key, site, purpose, ground, positions, owners,
-                                      sparring, first_touch, bout, authority, advanced=not _legacy)
+                                      sparring, first_touch, bout, authority, advanced=not _legacy,
+                                      cultivated=not (_legacy or _prior))
         try:
             row = self._live(key)
         except (ValueError, KeyError):
             del self._fights[key]
             raise
-        self._log("open" if _legacy else "engage", key, [asdict(p) for p in people], purpose, asdict(ground),
+        code = "open" if _legacy else "engage" if _prior else "cultivate"
+        self._log(code, key, [asdict(p) for p in people], purpose, asdict(ground),
                   sparring, first_touch, bout, authority)
         return row
 
@@ -281,7 +284,7 @@ class Combat:
             try:
                 c.harvest._present(b, f.site)
                 c.endurance.require(b, "combat")
-                delay = c.methods.profile(b).reaction_us * (1 if p.entrant.alert else 2)
+                delay = c.methods.profile(b, legacy=not f.cultivated).reaction_us * (1 if p.entrant.alert else 2)
             except (ValueError, KeyError):
                 continue
             moments.append((b, max(now, p.ready_at) + delay / 60_000_000))
@@ -535,6 +538,8 @@ class Combat:
     def brief(self, body):
         """Private facts for the GM. Player views receive only settled, visible consequences."""
         c = self._session
+        if c.energy.tracked(body):
+            yield from c.energy.brief(body)
         if not any(not f.closed and body in f.positions for f in self._fights.values()):
             for name, injury in c.endurance.active(body).items():
                 yield f"{name} · {injury.site} · {injury.function}"
@@ -565,6 +570,8 @@ class Combat:
                     if f.advanced:
                         yield from c.integrity.brief(b)
                         yield from c.expressions.brief(f, b)
+                    if b != body and c.energy.tracked(b):
+                        yield from c.energy.brief(b)
                     yield from c.armaments.brief(b)
                 except (ValueError, KeyError):
                     yield f"Review {b} before resuming."
@@ -578,10 +585,10 @@ class Combat:
 
     def _replay(self, event):
         match event:
-            case ["open" | "engage", key, people, purpose, ground, practice, touch, bout, authority]:
+            case ["open" | "engage" | "cultivate", key, people, purpose, ground, practice, touch, bout, authority]:
                 self.open(key, tuple(Fighter.read(p) for p in people), purpose=purpose,
                           ground=Ground(**ground), sparring=practice, first_touch=touch,
-                          bout=bout, authority=authority, _legacy=event[0] == "open")
+                          bout=bout, authority=authority, _legacy=event[0] == "open", _prior=event[0] == "engage")
             case ["position", key, body, evidence, recover, changes]:
                 self.position(key, body, evidence=evidence, recover=recover, **changes)
             case ["terrain", key, ground, evidence]:

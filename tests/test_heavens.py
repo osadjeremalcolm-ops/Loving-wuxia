@@ -7,11 +7,12 @@ import unittest
 
 from living_wuxia import Ability, Body, Chronicle, Person, Place, Reserve
 from living_wuxia.cosmology import LOCAL_CLUSTER, WorldProfile
+from living_wuxia.energy import Constitution
 from living_wuxia.heavens import WORKINGS
 from living_wuxia.interiors import Habitat
 
 
-def skies(rank=30):
+def skies(rank=30, *, tracked=False, full=True):
     c = Chronicle()
     for key, address in (
         ("home", LOCAL_CLUSTER), ("port", LOCAL_CLUSTER), ("isle", LOCAL_CLUSTER),
@@ -29,7 +30,10 @@ def skies(rank=30):
     for who, place in (("lin", "home"), ("mei", "port"), ("yu", "reef"), ("xu", "sun")):
         c.people.add_person(who, Person(who), Body("Human"), place=place)
         c.progression.establish(who, rank if who == "lin" else 30, basis="An inherited world")
-        c.reserves.set(who, "qi", Reserve(30 if who == "lin" else 2, 30, 5), reason="Dawn")
+        if who == "lin" and tracked:
+            c.energy.adopt(who, evidence="The ancestor measures the reservoir", full=full)
+        else:
+            c.reserves.set(who, "qi", Reserve(30 if who == "lin" else 2, 30, 5), reason="Dawn")
     return c
 
 
@@ -46,9 +50,9 @@ SEED = WorldProfile("Cinder", "One surviving coal", "Flame renews at dusk", laws
 
 
 class HeavensTests(unittest.TestCase):
-    def replay(self, c):
+    def replay(self, c, version="lw-51"):
         text = c.dumps()
-        self.assertEqual(json.loads(text)["format"], "lw-51")
+        self.assertEqual(json.loads(text)["format"], version)
         clone = Chronicle.loads(text)
         self.assertEqual(clone.dumps(), text)
         return clone
@@ -60,6 +64,70 @@ class HeavensTests(unittest.TestCase):
             fn(*args, **kwargs)
         self.assertEqual(c.dumps(), before)
         self.assertEqual(c.reserves.history("lin", "qi"), reserve)
+
+    def test_assessed_thread_prepays_destination_seconds_and_replays_once(self):
+        c = skies(21, tracked=True)
+        before = c.dumps()
+        price = c.heavens.price("lin", "thread", duration=10)
+        self.assertEqual(price, 19 * 10**33)
+        self.assertEqual(before, c.dumps())
+        self.reject(c, send, c, "thread", "port", qi=price - 1)
+        self.reject(c, send, c, "thread", "port", qi=None, duration=60)  # exceeds outlet
+        self.reject(c, c.heavens.price, "lin", "weave", duration=10, anchors=("isle",))
+        c.heavens.project("rain", "lin", "thread", "port", "rain", duration=10,
+                          evidence="The ferry bell answered")
+        c = self.replay(c, "lw-52")
+        self.assertEqual(c.reserves.get("lin", "qi").amount, 10**36 - price)
+        data = json.loads(c.dumps())
+        data["events"][-1][7] = "1"
+        with self.assertRaises(ValueError):
+            Chronicle.loads(json.dumps(data))
+        self.assertTrue(c.heavens.active("rain"))
+        c.advance(5)
+        self.assertFalse(c.heavens.active("rain"))
+
+    def test_assessed_weave_charges_its_vessel_and_keeps_original_owner(self):
+        c = skies(22, tracked=True)
+        c.people.attach("lin", "echo", Body("Human"), place="home", reason="A second body")
+        c.people.attend("lin", ("echo",))
+        c.energy.adopt("echo", evidence="Double control", constitution=Constitution(control=2))
+        options = dict(anchors=("isle",), duration=10)
+        price = c.heavens.price("echo", "weave", **options)
+        self.assertEqual(price, 19 * 10**36 * F(5, 4) / 2)
+        self.reject(c, send, c, "weave", "port", body="echo", qi=price * F(4, 5), **options)
+        send(c, "weave", "port", body="echo", qi=price + 1, **options)
+        self.assertTrue(c.heavens.active("weave"))
+        c.people.separate("echo", Person("Dew"), share_memories=False, reason="Freedom")
+        c.progression.establish("echo", 22, basis="A second anchor")
+        c = self.replay(c, "lw-52")
+        self.assertEqual(c.reserves.get("lin", "qi").amount, 10**39)
+        self.assertEqual(c.reserves.get("echo", "qi").amount, 10**39 - price - 1)
+        self.assertFalse(c.heavens.active("weave"))
+
+    def test_assessed_creation_prices_the_working_and_preserves_raw_currents(self):
+        c = skies(30, tracked=True)
+        self.assertEqual(c.heavens.price("lin", "thread", duration=10), 19 * 10**33)
+        seed, birth = (c.heavens.price("lin", op) for op in ("seed", "birth"))
+        self.assertEqual((seed, birth), (5 * 10**58, 5 * 10**61))
+        self.reject(c, c.heavens.create, "root", "lin", "child", SEED, cluster=LOCAL_CLUSTER,
+                    qi=seed, evidence="An insufficient offering")
+        c.heavens.create("egg", "lin", "ember", SEED, evidence="First spark")
+        c.heavens.create("root", "lin", "child", SEED, cluster=LOCAL_CLUSTER,
+                         evidence="Its own fire")
+        c.heavens.current("gift", "lin", "yu", qi=F(2, 3), evidence="The last two drops")
+        c = self.replay(c, "lw-52")
+        self.assertEqual(c.cosmos.ancestors("ember"), ("home",))
+        self.assertEqual(c.cosmos.ancestors("child"), ())
+        self.assertEqual(c.reserves.get("lin", "qi").amount, 10**63 - seed - birth - F(2, 3))
+        self.assertEqual(c.reserves.get("yu", "qi").amount, F(8, 3))
+
+    def test_assessed_creation_requires_funds_and_legacy_offerings_remain_explicit(self):
+        for c in (skies(30, tracked=True, full=False), skies()):
+            self.reject(c, c.heavens.create, "root", "lin", "child", SEED,
+                        cluster=LOCAL_CLUSTER, evidence="Ashes")
+            with self.assertRaises(KeyError):
+                c.reading("child")
+            self.reject(c, send, c, "thread", "port", qi=None)
 
     def test_each_working_opens_at_its_own_crossing_and_replays_at_cost(self):
         cases = {

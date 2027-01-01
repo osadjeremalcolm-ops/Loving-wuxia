@@ -10,6 +10,7 @@ from .cultivation_history import (establish_npc, opening_qi, opening_rank, openi
                                   player_history)
 from .combat_methods import CombatMethod
 from .combat_expression import Release
+from .energy import Constitution
 from .geography import _labels, label
 from .gifts import Gift
 from .harvest import Crop, _count
@@ -126,17 +127,19 @@ def prepare(c, p, b):
               "Stamina": f"{amount}/{capacity}", "Cultivation Progress": history,
               "Opening exercise": goal}
     centre = b.get("qi_centre", kin.centre)
-    default = opening_qi(rank, centre) if rank >= 3 else None
-    qi = b.get("qi", min(int(default.amount), b.get("qi_capacity", int(default.amount))) if default else 0)
-    if rank < 3 and (qi or {"qi_capacity", "qi_outlet", "qi_centre"} & b.keys()):
-        raise ValueError("a retained qi reserve needs demonstrated Qi Gathering")
+    constitution = Constitution(**b.get("energy", {}))
+    default = opening_qi(rank, centre, constitution) if rank >= 2 else None
+    qi = b.get("qi", min(default.amount, b.get("qi_capacity", default.amount)) if default else 0)
+    if rank < 2 and (qi or {"qi_capacity", "qi_outlet", "qi_centre"} & b.keys()):
+        raise ValueError("circulating qi needs demonstrated Meridian Opening")
     if default:
-        capacity = b.get("qi_capacity", max(int(default.capacity), qi))
-        outlet = b.get("qi_outlet", min(int(default.outlet), capacity))
+        capacity = b.get("qi_capacity", max(default.capacity, qi))
+        outlet = b.get("qi_outlet", min(default.outlet, capacity))
         if outlet > capacity:
             raise ValueError("the qi outlet exceeds capacity")
         c.reserves.set(PLAYER, "qi", Reserve(qi, capacity, outlet, centre=centre), reason=history)
         public["Qi"] = f"{qi}/{capacity}"
+    c.energy.adopt(PLAYER, constitution=constitution, centre=centre, evidence=history)
     if stage != "untrained" or "method" in b:
         method = b.get("method", "Second Chime" if rank <= 3 else functions[0])
         c.people.set_practice(PLAYER, method, Practice(rank > 0, teaching=stage == "teacher",
@@ -145,9 +148,9 @@ def prepare(c, p, b):
         if rank >= 2 and "functions" not in b:
             for key, start, end in (("chime-out", centre, kin.point),
                                     ("chime-return", kin.point, centre)):
-                c.channels.set(PLAYER, key, Channel(start, end, max(1, outlet) if rank > 3 else 1,
+                c.channels.set(PLAYER, key, Channel(start, end, max(1, outlet),
                                method, "independent",
-                               supply="qi" if rank >= 3 else "stamina"), reason=history)
+                               supply="qi"), reason=history)
     if p["constitution"] != "No special constitution":
         gift = Gift("Listening Marrow", "constitution", p["constitution"], kin.centre,
                     "A second rhythm trails exertion.", "Separate a false beat from the pulse.",
@@ -157,7 +160,7 @@ def prepare(c, p, b):
     for i, gift in enumerate(b.get("gifts", [])):
         c.gifts.grant(f"origin/gift/{i}", PLAYER, Gift(**gift), reason="Keeper-established gift.")
     for i, record in enumerate(b.get("arts", [])):
-        object_fields(record, ("ability", "costs", "evidence", "combat", "release"), "arts")
+        object_fields(record, ("ability", "costs", "evidence", "combat", "release", "energy"), "arts")
         key = f"origin/art/{i}"
         ability = Ability(**record["ability"])
         c.arts.define(key, ability, costs=record.get("costs"))
@@ -166,6 +169,8 @@ def prepare(c, p, b):
             c.methods.define(key, CombatMethod(**record["combat"]), evidence=record["evidence"])
         if "release" in record:
             c.expressions.bind(key, Release(**record["release"]), evidence=record["evidence"])
+        if "energy" in record:
+            c.energy.method(key, evidence=record["evidence"], **record["energy"])
         public[f"Known art {i + 1}"] = ability.name
     return public
 
@@ -219,7 +224,7 @@ def contacts(c, p, b):
     result = {}
     for i, contact in enumerate(b.get("contacts", [])):
         object_fields(contact, ("name", "people", "age", "site", "role", "view", "history",
-                                "priorities", "rank", "secret", "career", "functions"), "contacts")
+                                "priorities", "rank", "secret", "career", "functions", "energy"), "contacts")
         key = f"contact/{i}"
         species = label(contact.get("people", "human"))
         if species not in KIN:
@@ -238,11 +243,10 @@ def contacts(c, p, b):
         c.longevity.register(key, age, reason=history)
         c.souls.trace(key, key, basis=history)
         story = establish_npc(c, key, contact, age, rank, history, contact.get("functions", ()))
-        if story:
+        if story or rank:
             c.reserves.set(key, "stamina", opening_stamina(rank, 12), reason="Rested on arrival.")
-            if rank >= 3:
-                c.reserves.set(key, "qi", opening_qi(rank, KIN[species].centre),
-                               reason="A retained current after the opening journey.")
+            c.energy.adopt(key, constitution=Constitution(**contact.get("energy", {})),
+                           centre=KIN[species].centre, evidence=story.proof if story else history)
         c.personality.set(key, Temperament(contact.get("priorities", ("livelihood", "safety"))),
                           reason=history)
         c.relationships.follow(key)

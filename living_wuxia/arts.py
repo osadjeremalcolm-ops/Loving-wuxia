@@ -253,7 +253,14 @@ class Arts:
         occupied = tuple(slot for slot in a.occupies if slot in busy)
         charges = {**self._charges[key], **_costs(costs)}
         shortage = ""
-        if any(charges[name] < floor for name, floor in self._charges[key].items()):
+        scaled = c.energy.scaled(body, key)
+        if scaled:
+            try:
+                charges["qi"] = c.energy.charge(body, key, costs, context)
+            except (KeyError, ValueError) as exc:
+                shortage = str(exc)
+        if any(charges[name] < floor for name, floor in self._charges[key].items()
+               if name != "qi" or not scaled):
             shortage = "less than the established cost"
         else:
             try:
@@ -274,6 +281,7 @@ class Arts:
             duration = minutes(duration)
         if consequence is not None:
             consequence = label(consequence)
+        duration = self._session.energy.duration(key, duration)
         context = _labels(conditions)
         check = self.assess(key, body, conditions=context, costs=costs, consequence=consequence)
         if not check.possible:
@@ -295,6 +303,7 @@ class Arts:
         paid = dict(check.costs)
         if paid:
             c.reserves._spend(body, paid, reason=result, consequence=consequence)
+        c.energy.consume(body, key)
         self._works[use] = item
         if duration != 0:
             self._standing.add(use)

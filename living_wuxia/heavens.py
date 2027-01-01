@@ -68,7 +68,29 @@ class Heavens:
             raise ValueError("the required function is sealed")
         return owner
 
-    def _prepare(self, key, body, operation, qi, evidence):
+    def price(self, body, operation, *, duration=None, anchors=()):
+        """Quote the minimum in refined qi. A quote never reserves or spends it."""
+        c = self._session
+        body, operation = label(body), label(operation)
+        if operation not in WORKINGS or operation == "current" or not c.energy.tracked(body):
+            raise ValueError("quote a projection or creation for an assessed body")
+        self._authority(body, operation, opening=True)
+        rank = WORKINGS[operation][0]
+        anchors = _distinct(anchors)
+        if operation in ("seed", "birth"):
+            if duration is not None or anchors:
+                raise ValueError("set duration and anchors on projections only")
+            return c.energy.cost(body, "creation", rank=rank)
+        if (operation in ("weave", "axis")) != bool(anchors) or c.atlas.position(body) in anchors:
+            raise ValueError("weave and axis require distinct additional source sites")
+        seconds = 60 * minutes(duration, "destination duration", positive=True)
+        # Prepay in destination seconds. Extra sites each tie up a quarter
+        # more of the pattern, even if a redundant branch later goes dark.
+        opening = c.energy.cost(body, "projection", rank=rank)
+        upkeep = seconds * c.energy.cost(body, "upkeep", rank=rank)
+        return (opening + upkeep) * Fraction(4 + len(anchors), 4)
+
+    def _prepare(self, key, body, operation, qi, evidence, *, duration=None, anchors=()):
         c = self._session
         key, body, evidence = map(label, (key, body, evidence))
         if key in self._used or operation not in WORKINGS:
@@ -76,7 +98,16 @@ class Heavens:
         owner = self._authority(body, operation, opening=True)
         home = c.atlas.position(body)
         self._world(home)
-        qi = minutes(qi, "release", positive=True)
+        if qi is not None:
+            qi = minutes(qi, "release", positive=True)
+        if operation != "current" and c.energy.tracked(body):
+            minimum = self.price(body, operation, duration=duration, anchors=anchors)
+            if qi is None:
+                qi = minimum
+            elif qi < minimum:
+                raise ValueError("the offering falls below the cost of this working")
+        if qi is None:
+            raise ValueError("supply a positive release in the body's measured units")
         c.reserves.check(body, {"qi": qi})
         return key, body, owner, home, qi, evidence
 
@@ -92,16 +123,19 @@ class Heavens:
         return local.difference(self._bonds[k].law for k in self._targets.get(site, ())
                                 if self._bonds[k].operation == "exception" and self.active(k))
 
-    def project(self, key, body, operation, destination, law, *, qi, duration, evidence,
+    def project(self, key, body, operation, destination, law, *, qi=None, duration, evidence,
                 anchors=(), result=""):
         """Project a local law for duration in destination minutes. No ambient propagation."""
         c = self._session
         operation = label(operation)
-        key, body, owner, home, qi, evidence = self._prepare(key, body, operation, qi, evidence)
         if operation in ("current", "seed", "birth"):
             raise ValueError("use the current or creation operation")
         destination, law = label(destination), label(law)
-        sources = _distinct((home, *_distinct(anchors)))
+        duration = minutes(duration, "destination duration", positive=True)
+        anchors = _distinct(anchors)
+        key, body, owner, home, qi, evidence = self._prepare(
+            key, body, operation, qi, evidence, duration=duration, anchors=anchors)
+        sources = _distinct((home, *anchors))
         if destination in sources:
             raise ValueError("an external projection needs a separate destination")
         if (operation in ("weave", "axis")) != (len(sources) >= 2):
@@ -118,7 +152,6 @@ class Heavens:
             self._connected(operation, src, destination)
             if operation != "exception" and law not in self._local(src):
                 raise ValueError("an anchor lacks the stated law")
-        duration = minutes(duration, "destination duration", positive=True)
         until = c.reading(self._world(destination)) + duration
         first = len(c._journal)
         c.reserves.spend(body, {"qi": qi}, reason=evidence)
@@ -195,7 +228,7 @@ class Heavens:
         c.reserves.recover(recipient, "qi", qi, reason=evidence)
         self._record(first, key, "current", body, recipient, qi, evidence)
 
-    def create(self, key, body, world, profile, *, qi, evidence, rate=1, cluster=None):
+    def create(self, key, body, world, profile, *, qi=None, evidence, rate=1, cluster=None):
         """Nurseries have a supporting parent. A new independent root needs its own address."""
         c = self._session
         op = "seed" if cluster is None else "birth"

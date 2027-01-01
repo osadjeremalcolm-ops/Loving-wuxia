@@ -45,7 +45,7 @@ class PowerTests(unittest.TestCase):
     def test_advisory_bands_give_neither_an_automatic_bonus_nor_a_ceiling(self):
         self.assertEqual(stage_band("peak", 300), (540, 900))
         self.assertEqual(len(STAGES), 5)
-        self.assertEqual(benchmark("World Lord", "reaction"), (F(4, 5),) * 2)
+        self.assertEqual(benchmark("World Lord", "reaction"), (F(1, 50),) * 2)
         self.assertEqual(opposition(1, 2), opposition(2, 1))
         self.assertIn("bypassing", opposition(4, 20))
         self.assertEqual(opposition(3, 3, first_stage="early"),
@@ -56,6 +56,16 @@ class PowerTests(unittest.TestCase):
         self.reject(self.p.exert, "beam-up", "hoist", 20_500, result="Unproven load")
         self.p.exert("beam-up", "beam", 20_500, result="Cleared the flooded road")
         self.assertEqual(self.replay().power.exertion("beam-up").demand, 20_500)
+
+    def test_paid_broad_release_uses_its_measured_footprint(self):
+        self.assertEqual(benchmark(4, "impact"), (15, 50))
+        self.reject(self.p.calibrate, "spread", "mai", "impact", basis="No function")
+        self.p.calibrate("spread", "mai", "impact", basis="A measured ring",
+                         function="cast", costs={"qi": 3})
+        self.reject(self.p.exert, "edge", "spread", 16, result="Outside the test")
+        self.reject(self.p.exert, "edge", "spread", 15, radius_m=1, result="No second radius")
+        self.p.exert("edge", "spread", 15, result="Loose tiles at the far bank")
+        self.assertEqual(self.replay().reserves.get("mai", "qi").amount, 5)
 
     def test_one_active_lift_checks_outlet_seals_and_revision_before_spending(self):
         args = dict(function="brace", basis="Joint release")
@@ -158,6 +168,13 @@ class PowerTests(unittest.TestCase):
                 for r in REALMS:
                     self.assertIn(f"{r.rank} · {r.name}", result)
             self.assertIn("25,000 µs", cli("--power", "3"))
+            self.assertIn("Vital energy", cli("--power", "1"))
+            xi = cli("--power", "11")
+            for item in ("1,000,000,000,000", "5 µs", "600,000 km/h", "200,000–500,000 m"):
+                self.assertIn(item, xi)
+            self.assertIn("Local embodiment", cli("--power", "30"))
+            self.assertIn("2,000–3,000 years", cli("--history", "11"))
+            self.assertIn("Review continuing support", cli("--history", "30"))
             self.assertIn("Heaven Thread", cli("--realm", "20"))
             self.assertIn("Origin Ancestor", cli("--realm", "30"))
             self.assertIn("Samsara Weaver", cli("--rules", "R31.27"))

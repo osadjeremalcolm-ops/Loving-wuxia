@@ -64,6 +64,16 @@ class LifeScale:
     attainment: AttainmentAges | None
     obstacle: str
 
+    @property
+    def review_band(self) -> tuple[int, int]:
+        """Body age comparison. An enduring life calls for a support review only."""
+        if isinstance(self.lifespan, tuple):
+            return self.lifespan
+        # After ordinary ageing ceases, check continuing means of renewal against
+        # the same 10/3 to 5 times attained age used at Domain Formation.
+        age = self.attainment.practitioner
+        return (10 * age + 2) // 3, 5 * age
+
     def differences(self, age: Number) -> AttainmentAges | None:
         """Signed years compared with each example at an established crossing."""
         age = minutes(age, "age")
@@ -72,18 +82,9 @@ class LifeScale:
         return None
 
 
-_UPPER = {
-    16: "Millions of years through world renewal",
-    17: "Potentially hundreds of millions or billions of years",
-    18: "Potentially successive lifetimes of entire worlds",
-    19: "No natural death through ordinary ageing under the attained conditions",
-    20: "Potentially beyond conventional temporal existence",
-}
-
-
 def _stage(rank, progression, ages, obstacle):
     entry = realm(rank)
-    return LifeScale(rank, entry.name, entry.age_band or _UPPER.get(rank, entry.longevity), progression,
+    return LifeScale(rank, entry.name, entry.age_band or entry.longevity, progression,
                      AttainmentAges(*ages) if ages else None, obstacle)
 
 
@@ -195,18 +196,26 @@ class Witness(NamedTuple):
         return life_scale(self.rank).name
 
 
+def _witness(event, years_ago):
+    # Compare an ordinary human life up to its favourable endpoint. Ordinary
+    # ageing no longer sets an endpoint at Immortal Realm.
+    rank = next(s.rank for s in LIFE_SCALES
+                if isinstance(s.lifespan, str) or s.lifespan[1] >= years_ago)
+    return Witness(event, years_ago, rank)
+
+
 WITNESSES = (
-    Witness("Treaty of Open Ferries", ANCHORS["Treaty of Open Ferries"], 0),
-    Witness("Ash Rains", ANCHORS["Ash Rains"], 0),
-    Witness("First restored district well", ANCHORS["First dependable restored district well"], 4),
-    Witness("Gathering of the Walking Masters", ANCHORS["Walking Masters gathering"], 7),
-    Witness("Closure of the Court road", ANCHORS["Last public Court connection"], 8),
-    Witness("Beginning of the War of Empty Roofs", ANCHORS["War of Empty Roofs"], 9),
-    Witness("Foundation of the Court", ANCHORS["Court of Ten Thousand Eaves"], 12),
-    Witness("Beginning of the Hundred Paths", ANCHORS["Hundred Paths"], 14),
-    Witness("Age of Borrowed Breaths", ANCHORS["Age of Borrowed Breaths"], 15),
-    Witness("Beginning of the Great Golden Age", ERAS[17].years_ago, 16),
-    Witness("First great cultivation civilisations", ERAS[10].years_ago, 17),
+    _witness("Treaty of Open Ferries", ANCHORS["Treaty of Open Ferries"]),
+    _witness("Ash Rains", ANCHORS["Ash Rains"]),
+    _witness("First restored district well", ANCHORS["First dependable restored district well"]),
+    _witness("Gathering of the Walking Masters", ANCHORS["Walking Masters gathering"]),
+    _witness("Closure of the Court road", ANCHORS["Last public Court connection"]),
+    _witness("Beginning of the War of Empty Roofs", ANCHORS["War of Empty Roofs"]),
+    _witness("Foundation of the Court", ANCHORS["Court of Ten Thousand Eaves"]),
+    _witness("Beginning of the Hundred Paths", ANCHORS["Hundred Paths"]),
+    _witness("Age of Borrowed Breaths", ANCHORS["Age of Borrowed Breaths"]),
+    _witness("Beginning of the Great Golden Age", ERAS[17].years_ago),
+    _witness("First great cultivation civilisations", ERAS[10].years_ago),
 )
 
 
@@ -229,6 +238,14 @@ class LifeReport:
     reference_remaining: Fraction | None
     species_lifespan: Span | None
     social_age: tuple[str, ...]
+
+    @property
+    def review_in(self) -> tuple[Fraction, Fraction] | None:
+        """Body years to the two comparison ages. Personal forecasts remain separate."""
+        if self.scale is None:
+            return None
+        low, high = self.scale.review_band
+        return max(Fraction(), low - self.age), max(Fraction(), high - self.age)
 
 
 def life_report(c, body: str, *, species: str | None = None) -> LifeReport:

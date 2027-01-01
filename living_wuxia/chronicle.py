@@ -29,6 +29,9 @@ from .discoveries import Discoveries
 from .districts import Districts
 from .armaments import Armaments
 from .heavens import Heavens
+from .energy import Energy
+from .renewal_flow import RenewalFlow
+from .spiritual_resources import SpiritualResources
 from .integrity import Integrity
 from .combat_expression import Expressions
 from .combat import Combat
@@ -123,7 +126,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 52)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 53)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -285,6 +288,9 @@ class Chronicle:
         self.armaments = Armaments(self)
         self.methods = CombatMethods(self)
         self.battlefields = Battlefields(self)
+        self.energy = Energy(self)
+        self.renewal_flow = RenewalFlow(self)
+        self.spiritual_resources = SpiritualResources(self)
         self.heavens = Heavens(self)
         self.integrity = Integrity(self)
         self.expressions = Expressions(self)
@@ -443,6 +449,10 @@ class Chronicle:
             "engagement": (51, self.combat),
             "expression": (51, self.expressions),
             "heavens": (51, self.heavens),
+            "energy": (52, self.energy),
+            "renewal_flow": (52, self.renewal_flow),
+            "spiritual_resource": (52, self.spiritual_resources),
+            "cultivated_fight": (52, self.combat),
             "integrity": (51, self.integrity),
             "answer_rule": (38, self.simulation),
         }
@@ -519,12 +529,15 @@ class Chronicle:
             return
         if self.turns.current():
             raise ValueError("advance the active instruction through its own watch")
+        if self.renewal_flow.active:
+            self.intervals.require_clear(duration)
         self._advance(duration)
         self._journal.append(["advance", str(duration)])
 
     def _advance(self, duration: Fraction) -> None:
         """Advance all clocks inside a validated operation that owns its journal event."""
         elapsed = {name: duration * rate for name, rate in self._speeds.items()}
+        renewal = self.renewal_flow._preview(elapsed)
         self.longevity._advance(elapsed)
         self.forms._advance(elapsed)
         self.people._advance(elapsed)
@@ -532,6 +545,7 @@ class Chronicle:
         for name, delta in elapsed.items():
             self._clocks[name].reading += delta
         self._time += duration
+        self.renewal_flow._advance(elapsed, renewal)
 
     def link(self, name: str, route: Passage) -> None:
         name = _label(name)
@@ -663,7 +677,8 @@ class Chronicle:
                         if (owner in (self.background, self.personality, self.bouts,
                                       self.scenes, self.relationships, self.wilds, self.reserves,
                                       self.simulation, self.lives, self.turns, self.souls, self.arts,
-                                      self.combat, self.expressions, self.integrity, self.heavens)
+                                      self.combat, self.expressions, self.integrity, self.heavens,
+                                      self.energy, self.renewal_flow, self.spiritual_resources)
                                 and self._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:

@@ -55,6 +55,7 @@ class Recipe:
     release: int = 0
     rank: int = 0
     functions: tuple[str, ...] = ()
+    infused: bool = False
 
     def __post_init__(self):
         if self.action is None:
@@ -80,6 +81,14 @@ class Recipe:
         _range(self.difficulty, 1, 5)
         _range(self.grade, 1, len(POWER))
         _range(self.rank, 0, 30)
+        if type(self.infused) is not bool:
+            raise ValueError("declare whether the spring supplies the pill's qi")
+        if self.infused:
+            from .spiritual_resources import standard
+            scale = standard(self.rank)
+            if (self.kind != "pill" or self.pool != "qi" or self.grade < scale.grade
+                    or self.potency % scale.unit or self.fuel < 2 * self.potency):
+                raise ValueError("match the assay, furnace grade and fuel per input dose")
 
     @property
     def bench(self):
@@ -194,6 +203,8 @@ class Fabrication:
                 raise ValueError("the named qualification is unavailable")
         if r.rank and c.progression.get(owner).rank < r.rank:
             raise ValueError("the method exceeds current cultivation")
+        if r.infused:
+            c.spiritual_resources.require_source(estate, r.rank)
         if r.parent and c.martial.mastery(owner, r.parent) is None:
             raise ValueError("learn the parent art before developing its branch")
         station = c.estates.quality(estate, r.bench)
@@ -266,8 +277,14 @@ class Fabrication:
         fields = asdict(r)
         if not r.functions:
             fields.pop("functions")  # Keep earlier workshop journals byte-identical.
-        self._log(first, "begin", key, estate, maker, fields, lots, skill, evidence, material,
-                  control, heat, wage, by, tool, commission)
+        if not r.infused:
+            fields.pop("infused")
+        event = (key, estate, maker, fields, lots, skill, evidence, material,
+                 control, heat, wage, by, tool, commission)
+        if r.infused:
+            c.spiritual_resources._log(first, "brew", *event)
+        else:
+            self._log(first, "begin", *event)
         return job
 
     def _publish(self, key, job):
@@ -303,7 +320,11 @@ class Fabrication:
             raise ValueError("the intended object or teaching name is already registered")
         first = len(c._journal)
         if r.fuel:
-            c.husbandry.spend(job.estate, r.bench, r.fuel, since=job.local, reason=job.evidence)
+            fuel = r.fuel
+            if r.infused:
+                c.spiritual_resources.require_source(job.estate, r.rank)
+                fuel *= work.components[0].quantity
+            c.husbandry.spend(job.estate, r.bench, fuel, since=job.local, reason=job.evidence)
         c.estates.wear(job.estate, r.bench, 1, reason=r.name)
         if not q:
             c.creation.abandon(key, "Spoiled attempt. No viable material remains.")
@@ -356,6 +377,11 @@ class Fabrication:
         c.reserves._body(body)
         if c.reserves.get(body, r.pool).innate:
             raise ValueError("a tonic cannot replenish innate essence")
+        if r.infused:
+            c.endurance.require(body, "refine", "circulate")
+            profile = c.energy.profile(body)
+            if job.potency > min(profile.outlet, profile.circulation):
+                raise ValueError("the current body cannot conduct that dose")
         toxic = bool(c.creation.concerns(key, body)) or job.quality == 1
         if toxic and not risked:
             raise ValueError("a hazardous dose requires an explicit risk decision")
@@ -430,6 +456,10 @@ class Fabrication:
             if price is None and (not gear.condition or not c.armaments.charges(key)):
                 raise ValueError("agree an explicit salvage price for exhausted gear")
             quality = max(1, gear.effective)
+        if r.infused:
+            fuel = r.fuel * work.components[0].quantity
+            cost = c.spiritual_resources.replacement(market, fuel)
+            replacement = max(_count(replacement, zero=True), ceil(Fraction(cost, job.yield_count)))
         quote = c.economy.ask(market, product, quality=quality, grade=r.grade,
                               replacement=replacement, freight=freight)
         units = c.creation.batch(key).remaining if product == "pill" else 1
@@ -501,10 +531,12 @@ class Fabrication:
         self._log(first, "demonstrate", key, evidence, succeeded, correction)
         return result
 
-    def _replay(self, event):
+    def _replay(self, event, *, infused=False):
         match event:
             case ["begin", key, estate, maker, dict() as recipe, lots, skill, evidence,
                   material, control, heat, wage, by, tool, commission]:
+                if recipe.get("infused", False) is not infused:
+                    raise ValueError("use the journal for the actual type of firing")
                 inputs = dict(lots)
                 if len(inputs) != len(lots):
                     raise ValueError("duplicate material")

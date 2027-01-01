@@ -10,7 +10,7 @@ from random import Random
 
 from . import ruined_grounds
 from .birth_clans import CLAN, INNER, OUTER, _LINES
-from .cultivation_history import (establish_npc, opening_history, opening_qi, opening_rank,
+from .cultivation_history import (establish_npc, opening_history, opening_rank,
                                   opening_stamina)
 from .geography import label
 from .identity import Community, Person, Practice
@@ -178,9 +178,7 @@ def _instructor(c, key, branch, p, art):
                           reason=reason)
     establish_npc(c, who, branch, age, branch["rank"], reason, (art.name,))
     c.reserves.set(who, "stamina", opening_stamina(branch["rank"], 16), reason="Rested before the first lesson.")
-    if branch["rank"] >= 3:
-        c.reserves.set(who, "qi", opening_qi(branch["rank"], kin.centre),
-                       reason="A current retained after the morning exercise.")
+    c.energy.adopt(who, centre=kin.centre, evidence=reason)
     return who
 
 

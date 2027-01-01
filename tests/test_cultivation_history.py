@@ -65,7 +65,7 @@ class CultivationHistoryTests(TestCase):
         self.assertNotIn(story.price, c.continuity.player().render())
         self.assertNotIn(story.cause, c.panels.folio())
         self.assertEqual(c.now, 0)
-        self.assertEqual(c.reserves.get("player", "qi").amount, 13_637)
+        self.assertEqual(c.reserves.get("player", "qi").amount, 10**63)
         loaded = Chronicle.loads(c.dumps())
         self.assertEqual(loaded.lifetime_balance.review("player"), review)
         verify_campaign(c.dumps())
@@ -87,7 +87,8 @@ class CultivationHistoryTests(TestCase):
         self.assertEqual(review.life.age, 8)
         self.assertEqual(review.life.mind_years, 0)
         self.assertEqual(c.training.get("foundation").spent, 0)
-        self.assertIsNone(review.life.forecast)
+        self.assertIsNone(review.life.forecast.remaining)
+        self.assertTrue(review.life.forecast.renewal.depends_on)
 
     def test_kin_instructors_and_contacts_use_the_same_authority(self):
         c = start_world(seed=3, blueprint={
@@ -110,7 +111,7 @@ class CultivationHistoryTests(TestCase):
                 report = c.lifetime_balance.review(who)
                 self.assertEqual((report.life.age, report.state.rank), (age, rank))
                 self.assertIn(report.background.function, report.state.functions)
-                self.assertEqual(c.reserves.get(who, "qi").amount, 1200 if rank == 11 else 13_637)
+                self.assertEqual(c.reserves.get(who, "qi").amount, 10**12 if rank == 11 else 10**63)
                 self.assertEqual(c.reserves.get(who, "stamina").outlet, 12 if rank == 11 else 36)
         self.assertEqual(c.progression.get("contact/1").functions, ("raise a rain wall",))
         self.assertNotIn("Former neighbour", c.progression.get("contact/1").basis)

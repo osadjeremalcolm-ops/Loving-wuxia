@@ -17,9 +17,9 @@ c = start_world(seed=82, blueprint={
                   "site": "home", "view": "Curious", "age": 618, "rank": 11}]
 })
 for key, name, terms, cost in (
-    ("trace", "Catch a Falling Drop", Release(produces="arc", on_hit=True, ranged=True), 20),
+    ("trace", "Catch a Falling Drop", Release(produces="arc", on_hit=True, ranged=True), 5_000_000),
     ("winter", "The Year Without Autumn",
-     Release(needs="arc", consume=2, shape="focus", stamina=2, ranged=True), 110),
+     Release(needs="arc", consume=2, shape="focus", stamina=2, ranged=True), 15_000_000_000),
 ):
     c.arts.define(key, Ability(name, "Ferry school", "strike", "The opposing sword",
                                "Bend the path of a cut", "A breath of qi", "One pass",
@@ -41,7 +41,7 @@ assert c.expressions.prepared("ford", "player", "arc") == 2
 print(c.combat.assess(finish).render())
 assert len(c.combat.sequence("circle", (finish,))) == 1
 assert c.expressions.prepared("ford", "player", "arc") == 0
-assert c.reserves.get("player", "qi").amount == 1050
+assert c.reserves.get("player", "qi").amount == 10**12 - 15_010_000_000
 assert c.integrity.assess("contact/0").vitality == 100
 c.combat.close("ford", reason="Both cuts met.")
 c.scenes.pause("player", "Two drops of rain strike the same plank.",
@@ -81,6 +81,6 @@ A direct guard or parry nine points below the incoming force after protection, w
 - `c.expressions.scars(site)` returns standing areas of damaged ground. Movement there loses one point even in a new encounter. Reuse the same site origin and line. `c.expressions.repair(event, evidence=...)` clears that ground after a justified repair. Estate repairs and patient care remain separate. The GM identifies consequences beyond the mapped participants and structures.
 - `c.combat.propose` can compare straightforward attacks from an NPC's learned repertoire. `decide` can draw defensive arts when no specific responses were supplied. Explicit options still govern complex tactics. The engine checks readiness, accumulated preparations and the NPC's goals. It leaves protected choices with the player.
 - `c.combat.sequence` takes explicit exchanges in order, rechecking each against the live state. It stops for changed legality, an interruption, a wound, exposure, a failed or partial result, a changed objective or closure. Compare the returned count with the agreed sequence. Inspect the final stop and re-preview the next action if needed. Each completed choice is a regular journalled turn.
-- Old `lw-50` encounters retain their historical resolution. New encounters and the new ledgers select `lw-51` automatically. Earlier wounds can receive a GM assessment through `c.integrity.measure` without replaying a historical strike.
+- Old `lw-50` and `lw-51` encounters retain their historical resolution. New encounters select `lw-52` automatically. The example uses measured prices. See [qi in play](energy.md) for graded costs and continuous exertion. Earlier wounds can receive a GM assessment through `c.integrity.measure` without replaying a historical strike.
 
 The GM describes the flash, sound, size and consequences that people could actually perceive. Keep the numerical forecast, hidden histories and undiscovered counters out of the player scene.

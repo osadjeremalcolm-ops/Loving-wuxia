@@ -189,7 +189,7 @@ class CombatMethods:
                     break
         return skill, int(completed > 0) + int(completed >= 5)
 
-    def profile(self, body):
+    def profile(self, body, *, legacy=False):
         c, body = self._session, label(body)
         stamp = self._form(body)
         who = stamp[0]
@@ -197,8 +197,8 @@ class CombatMethods:
         rank = c.progression.get(who).rank if stamp[2] else 0
         notes = [form.form, *form.conditions]
         if rank > 16:
-            notes.append("World Lord motion reference only. Establish the applicable law.")
-        scale = kinetics(min(rank, 16)) if rank else None
+            notes.append("Embodied motion only. Establish the applicable law.")
+        scale = kinetics(rank, legacy=legacy) if rank else None
         speed = Fraction(scale.burst_kmh * 5, 18) if scale else Fraction(5)
         reaction = Fraction(scale.reaction_us) if scale else Fraction(220_000)
         injuries = c.endurance.active(body)
@@ -329,6 +329,7 @@ class CombatMethods:
                 raise ValueError("this teaching conflicts with the current form")
             notes.append(f"{r.name} · grade {r.grade} · quality {job.quality}")
         if ability:
+            c.energy.duration(art, Fraction(method.duration, _MS))
             check = c.arts.assess(art, body, conditions=conditions)
             if not check.possible:
                 raise ValueError(f"unavailable art · {check.missing or check.occupied or check.shortage}")
@@ -368,7 +369,16 @@ class CombatMethods:
                 charges[pool] = charges.get(pool, 0) + n
             notes.append(" → ".join(method.channels))
         c.reserves.check(body, charges)
-        return CombatUse(method.force, method.guard, technique, method.reach, method.activation,
+        force, guard = method.force, method.guard
+        if c.energy.scaled(body, art):
+            release = c.energy.price(body, art, conditions=conditions)
+            if action in ("guard", "parry", "evade"):
+                guard += release.force
+            else:
+                force += release.force
+            notes.append(f"{release.tier} · grade {release.rank} · {release.total} qi"
+                         f" · {release.gathered} already gathered")
+        return CombatUse(force, guard, technique, method.reach, method.activation,
                          method.recovery, tuple(charges.items()), tuple(notes), method.area, method.kind)
 
     def commit(self, key, body, action, *, art="", conditions=(), target, result):
@@ -390,7 +400,7 @@ class CombatMethods:
                            conditions=conditions)
         if self._art(art):
             c.arts.invoke(key, art, body, target=target, result=result, conditions=conditions,
-                          duration=Fraction(method.duration, _MS))
+                          duration=Fraction(method.duration, _MS) or c.energy.duration(art, None) or 0)
         self._uses[key] = view
         c._journal[first:] = [["combat_method", "use", key, body, action, art, conditions,
                                target, result]]

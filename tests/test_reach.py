@@ -15,7 +15,7 @@ class ReachTests(unittest.TestCase):
             self.assertEqual(item.rank, r.rank)
             self.assertIs(reach(r.rank), item)
             self.assertIs(reach(r.name), item)
-            for kind in ("attack", "detail", "detection", "domain", "prepared"):
+            for kind in ("attack", "impact", "detail", "detection", "domain", "prepared"):
                 pair = item.band(kind)
                 if pair is not None:
                     low, high = pair
@@ -25,6 +25,13 @@ class ReachTests(unittest.TestCase):
                                  item.authority, item.guidance)))
         with self.assertRaises(FrozenInstanceError):
             reach(2).detection_m = 0
+
+    def test_broad_impact_neither_aims_nor_establishes_a_link(self):
+        self.assertEqual(reach(11).impact_m, (200_000, 500_000))
+        self.assertEqual(reach(11).assess("impact", 500_001).at_high, "outside")
+        self.assertEqual(reach(11).assess("attack", 500_001).at_low, "full")
+        self.assertGreater(reach(30).impact_m[0], reach(29).impact_m[0])
+        self.assertIsNone(reach(30).attack_m)
 
     def test_a_tremor_can_register_beyond_the_reach_of_a_directed_technique(self):
         r = reach("Qi Gathering")

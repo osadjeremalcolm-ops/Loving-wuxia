@@ -210,7 +210,7 @@ class ExpressionTests(TestCase):
                       "release": {"ranged": True, "produces": "wave", "on_hit": True},
                       "evidence": "Crossed the ford.", "costs": {"qi": 20}}]})
         self.assertEqual(c.progression.get("player").rank, 11)
-        self.assertEqual(c.reserves.get("player", "qi").capacity, 1200)
+        self.assertEqual(c.reserves.get("player", "qi").capacity, 10**12)
         self.assertEqual(c.progression.get("contact/0").rank, 30)
         c.combat.open("ford", (Fighter("player"), Fighter("contact/0", 50000, benchmark=1000)),
                       purpose="Return the ferry", authority="Both share the same river")
@@ -218,7 +218,7 @@ class ExpressionTests(TestCase):
         move = c.combat.action("ford", "player", "contact/0", m, reply=response("guard"))
         self.assertIs(c.combat.assess(move).certain, False)
         self.assertEqual(c.combat.sequence("ford", (move, move))[0].reason, "failure")
-        self.assertEqual(c.reserves.get("player", "qi").amount, 1180)
+        self.assertEqual(c.reserves.get("player", "qi").amount, 10**12 - 20)
         self.assertEqual(self.replay(c).expressions.prepared("ford", "player", "wave"), 0)
 
     def test_recognised_defensive_art_can_be_retired(self):
