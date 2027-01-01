@@ -62,7 +62,22 @@ _EDUCATION = {
     "wild": "Reading a trail cut in reverse and keeping a record of shared supplies.",
 }
 
+# These are independent commitments. A member of a cultivation clan can grow
+# up at a merchant hearth, and the occupant of an old court can be a native.
+PREMISES = {"birth": "cultivation-clan", "arrival": "transmigrated", "founding": "ruined-sect"}
+DETAILS = {"clan": "birth", "clan_size": "birth", "school": "founding", "memory": "arrival"}
+_CLANS = {
+    "quince": ("Red Graft", "Hollow Comb", "Winter Pollen"),
+    "basin": ("Nine Wells", "Tethered Moon", "Ashen Mane"),
+    "crown": ("Returning Foam", "Green Keel", "Pearl Diver"),
+    "roof": ("Cloud Kiln", "Blue Smoke", "Singing Glaze"),
+    "tables": ("Split Feather", "Far Bell", "Hanging Stair"),
+    "grove": ("Listening Bark", "Crooked Reed", "Wandering Root"),
+}
+_SCHOOLS = ("One Lantern Sect", "Spring Without Rain Sect", "Three Knocks Sect",
+            "Unfinished Bridge Sect", "Quiet Thunder Sect", "Pine Shadow Sect")
 DEPENDENCIES = {
+    "clan": ("birth", "origin"), "clan_size": ("birth",), "school": ("founding",),
     "people": ("origin",), "standing": ("origin", "people"), "age": ("people",),
     "training": ("people", "age"), "appearance": ("people",), "coins": ("standing",),
     "name": ("origin",), "birthplace": ("origin",), "work": ("origin",),
@@ -125,7 +140,15 @@ def distribution(field, facts):
         if key not in facts:
             raise ValueError(f"settle {key} before drawing {field}")
     region = REGIONS.get(facts.get("origin"))
-    if field in ("origin", "people", "standing"):
+    if field == "clan":
+        bins = _equal(*(name + " Clan" for name in _CLANS[facts["origin"]]))
+        basis = "Names on cultivation family registers in this district."
+    elif field == "clan_size":
+        bins = (("64", 40), ("136", 35), ("291", 17), ("789", 6), ("2048", 2), ("7500", 1))
+        basis = "Example family rolls across all branches. Smaller families are more common here."
+    elif field == "school":
+        bins, basis = _equal(*_SCHOOLS), "Names chosen by first-generation founders."
+    elif field in ("origin", "people", "standing"):
         groups = {}
         for row, count in _rows(facts):
             key = row[field]

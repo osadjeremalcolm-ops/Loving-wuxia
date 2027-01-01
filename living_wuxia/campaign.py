@@ -123,6 +123,7 @@ class CharacterDraft:
     """Keeper interface for an incomplete, restartable creation. Preview is player-safe."""
 
     fields = _FIELDS
+    optional = ("ambition",)
     population = _POPULATION
     seed_scope = "tern"
     _prepare = staticmethod(district)
@@ -135,9 +136,9 @@ class CharacterDraft:
         self._c.lives.begin(PLAYER, self.population, concept=concept)
         self._closed = False
         if choices is not None:
-            if not isinstance(choices, Mapping) or set(choices) - {*self.fields, "ambition"}:
+            if not isinstance(choices, Mapping) or set(choices) - {*self.fields, *self.optional}:
                 raise ValueError("supply a mapping of supported character choices")
-            for field in (*self.fields, "ambition"):
+            for field in (*self.fields, *self.optional):
                 if field in choices:
                     self.choose(field, choices[field])
 
@@ -325,7 +326,8 @@ def new_draft(*, origin=None, concept=None, choices=None):
         raise ValueError("supply a mapping of supported character choices")
     values = dict(choices) if choices is not None else {}
     options = {} if concept is None else {"concept": concept}
-    regional = values.keys() & {"origin", "people", "standing", "morning"}
+    from .origin_rolls import PREMISES
+    regional = values.keys() & {"origin", "people", "standing", "morning", *PREMISES}
     if origin == "tern" or (origin is None and not regional):
         return CharacterDraft(choices=values, **options)
     from .origins import OriginDraft

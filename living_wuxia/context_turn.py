@@ -161,7 +161,10 @@ def snapshot(c) -> TurnSnapshot:
                 activity = part.text if part.kind == "act" else "Awaiting your next action"
 
     travelling = c.turns.travelling(body)
-    purse = c.markets.balance(person) if person in c.markets._cash else None
+    # A confirmed opening can establish an empty purse without a credit entry.
+    known_purse = (person in c.markets._cash or
+                   person in c.lives._openings and "coins" in c.lives.current(person))
+    purse = c.markets.balance(person) if known_purse else None
     available = c.markets.spendable(person) if purse is not None else None
     # Display only conventional personal pools. Other keys can describe hidden
     # arrangements, just as an injury's cause can remain unknown.

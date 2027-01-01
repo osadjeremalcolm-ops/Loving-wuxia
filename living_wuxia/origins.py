@@ -10,6 +10,7 @@ from .origin_houses import STANDINGS, family, home
 from .origin_peoples import KIN, body, development, establish
 from .origin_regions import REGIONS, district
 from .origin_rolls import CONSTRAINTS, FIELDS, FREE, MORNINGS, ROLLS, distribution, possible, record
+from .origin_rolls import DETAILS, PREMISES
 from .reed_harbour import DATE
 
 
@@ -22,6 +23,8 @@ def catalogue():
         lines.append(f"{key}  ·  {region.name} ({region.land})  ·  {', '.join(ROLLS[key])}")
     lines.extend(("Regional standings  ·  " + ", ".join(STANDINGS),
                   "Regional training  ·  untrained, initiate, practitioner, teacher, adept",
+                  "Optional beginnings  ·  " + " · ".join(
+                      f"--choose {k} {v}" for k, v in PREMISES.items()),
                   "Use --new --origin sky or --create --origin DISTRICT to begin."))
     return "\n".join(lines)
 
@@ -47,6 +50,7 @@ class OriginDraft(CharacterDraft):
                   "Red Roof, High Nest and the Grove.")
     seed_scope = "sky"
     fields = FIELDS
+    optional = (*CharacterDraft.optional, *PREMISES, *DETAILS)
     _distribution = staticmethod(distribution)
 
     _prepare = None  # The district can still change until entry.
@@ -54,17 +58,31 @@ class OriginDraft(CharacterDraft):
     def __init__(self, *, concept="A resident of the Reed Sky.", choices=None):
         super().__init__(concept=concept, choices=choices)
 
+    def remaining(self):
+        facts = self.facts()
+        generated = tuple(k for k, parent in DETAILS.items()
+                          if k != "memory" and parent in facts and k not in facts)
+        return super().remaining() + generated
+
     def choose(self, field, value):
         self._open()
         field = label(field)
         facts = self.facts()
-        if field in ("age", "coins"):
+        if field in ("age", "coins", "clan_size"):
             if isinstance(value, str) and value.isdecimal():
                 value = int(value)
             value = str(_count(value, zero=field == "coins"))
         else:
             value = label(value)
-        if field in CONSTRAINTS:
+        if field in PREMISES:
+            if value != PREMISES[field]:
+                raise ValueError(f"choose {PREMISES[field]} for {field}")
+        elif field in DETAILS:
+            if DETAILS[field] not in facts:
+                raise ValueError(f"choose {DETAILS[field]} before setting {field}")
+            if field == "clan_size" and int(value) < 2:
+                raise ValueError("the family register must include parent and child")
+        elif field in CONSTRAINTS:
             if not possible({**facts, field: value}):
                 raise ValueError("no opening matches this district, people, standing, age and training")
         elif field == "morning":
@@ -124,6 +142,11 @@ class OriginDraft(CharacterDraft):
                            "training": "Training", "coins": "Personal purse in copper"}.items():
             if key in p:
                 lines.append(f"{title}  ·  {p[key]}")
+        for key, title in (("birth", "Birth"), ("clan", "Clan"), ("clan_size", "Family roll"),
+                           ("arrival", "Arrival"), ("memory", "Carried memory"),
+                           ("founding", "Founding"), ("school", "New school")):
+            if key in p:
+                lines.append(f"{title}  ·  {p[key]}")
         return self._review(lines)
 
     @staticmethod
@@ -142,15 +165,27 @@ class OriginDraft(CharacterDraft):
             development=development(p["people"], p["age"]),
             occupations=(p["work"], "Second Chime teacher") if p["training"] == "teacher"
                         else (p["work"],))
-        c.lives.arrive(PLAYER, person, body(p), place="home", age=int(p["age"]),
+        site = "beyond" if "founding" in p else "home"
+        c.lives.arrive(PLAYER, person, body(p), place=site, age=int(p["age"]),
                        reason="Spring household roll of " + region.name)
-        c.souls.trace(PLAYER, PLAYER, basis="An independent life recorded by " + p["household"])
+        extra = {}
+        if "arrival" in p:
+            from . import other_life
+            extra.update(other_life.establish(c, p))
+        else:
+            c.souls.trace(PLAYER, PLAYER, basis="An independent life recorded by " + p["household"])
         c.background.protect(PLAYER)
         c.relationships.follow(PLAYER)
         c.directions.permit(PLAYER, limits="Only my explicit directions. Leave commitments to me.")
         arts = establish(c, PLAYER, p)
         hearth = home(c, PLAYER, p)
-        _opening(c, p, region, kin, hearth, arts, brief)
+        if "birth" in p:
+            from . import birth_clans
+            extra.update(birth_clans.establish(c, p))
+        if "founding" in p:
+            from . import ruined_grounds
+            extra.update(ruined_grounds.establish(c, p))
+        _opening(c, p, region, kin, hearth, arts, brief, extra)
 
 
 def _morning(p):
@@ -206,19 +241,26 @@ _QUESTIONS = {
 }
 
 
-def _opening(c, p, r, kin, hearth, arts, brief):
-    notice, extra = _morning(p)
+def _opening(c, p, r, kin, hearth, arts, brief, extra):
+    notice, delay = _morning(p)
     for route in ("home-market", "market-home"):
-        if extra:
-            c.atlas.set_route_conditions(route, delay=extra, reason=notice)
-        c.atlas.report(PLAYER, route, notice)
+        if delay:
+            c.atlas.set_route_conditions(route, delay=delay, reason=notice)
+        if "arrival" not in p or "founding" not in p:
+            c.atlas.report(PLAYER, route, notice)
+    if "founding" in p:
+        for route in ("beyond-market", "market-beyond"):
+            c.atlas.report(PLAYER, route, "District map on the back of the grant.")
+    if "arrival" in p:
+        _awakening(c, p, r, kin, hearth, arts, extra, brief)
+        return
     lines = {title: p[key] for key, title in _LABELS.items() if key in p}
     lines.update({
         "People": kin.name, "Stage of life": development(p["people"], p["age"]),
         "Movement": kin.movement, "Needs": ", ".join(kin.needs),
         "Language": r.language, "Standing": p["standing"], "Home": r.home + ", " + r.name,
-        "Route": f"{r.home} to {r.market} in {r.walk + extra} minutes by the public way.",
-        "Spirit Root": "Untested", **arts, **hearth.lines,
+        "Route": f"{r.home} to {r.market} in {r.walk + delay} minutes by the public way.",
+        "Spirit Root": "Untested", **arts, **hearth.lines, **extra,
     })
     if kin.tag == r.tag:
         c.atlas.report(PLAYER, "shortcut", "A familiar way to the market.")
@@ -231,6 +273,24 @@ def _opening(c, p, r, kin, hearth, arts, brief):
     c.tell(PLAYER, "road", "Dawn report", notice)
     c.tell(PLAYER, "request", "Night watch", r.habitat.damage)
     _confirm(c, lines)
+    if "founding" in p:
+        _court(c, p, r, extra, brief)
+        return
+    if "birth" in p:
+        from .birth_clans import lesson
+        parent = c.people.person("clan-parent").name
+        company = (*hearth.company, ("clan-parent", parent))
+        description, question = lesson(p, parent)
+        c.scenes.say("first-words", "clan-parent", "morning", question,
+                     source=parent, to=(PLAYER,), witnesses=("elder", "housemate"))
+        opening = [DATE]
+        if not brief:
+            opening.extend((f"You are {p['name']}, aged {p['age']}, born into the {p['clan']}. "
+                            f"{hearth.lines['Family']}", r.custom))
+        opening.append(description)
+        c.scenes.pause(PLAYER, "\n\n".join(opening), location=r.home + " · " + r.name,
+                       company=company, last="morning")
+        return
     elder = dict(hearth.company)["elder"]
     question = _QUESTIONS[p["origin"]][p["standing"]]
     c.scenes.say("first-words", "elder", "morning", f"{p['address']}, {question}",
@@ -245,3 +305,52 @@ def _opening(c, p, r, kin, hearth, arts, brief):
     opening.extend((notice, f"Word from {r.beyond} reaches the house. {r.habitat.damage}"))
     c.scenes.pause(PLAYER, "\n\n".join(opening), location=r.home + " · " + r.name,
                    company=hearth.company, last="morning")
+
+
+def _awakening(c, p, r, kin, hearth, arts, extra, brief):
+    """Only attribute the newcomer's memories, the available papers and bodily evidence."""
+    lines = {"Name": p["name"], "Age": p["age"], "Gender": p["gender"],
+             "Appearance": p["appearance"], "People": kin.name, "Language": r.language,
+             "Needs": ", ".join(kin.needs), "Spirit Root": "Untested",
+             "Important Items": hearth.lines["Important Items"],
+             "Evidence": "A household slip identifies this body. The local script is legible.",
+             **{k: v for k, v in arts.items() if k in ("Realm", "Stamina", "Qi")}, **extra}
+    if "birth" in p:
+        lines["Evidence"] += " A copy of the family entry lists the branch and its rules."
+    # The carried impression already has a witness and a source from before
+    # the crossing. Pin it directly, without creating a second testimony.
+    del lines["Carried memory"]
+    c.lives.pin(PLAYER, "Carried memory", "before", index=0, evidence="known")
+    c.tell(PLAYER, "clock", "Date on the household slip", DATE)
+    _confirm(c, lines)
+    if "founding" in p:
+        _court(c, p, r, extra, brief)
+        return
+    elder = dict(hearth.company)["elder"]
+    c.scenes.say("first-words", "elder", "morning",
+                 f"{p['address']}? You dropped the mirror. Can you hear me?",
+                 source=elder, to=(PLAYER,), witnesses=("housemate",))
+    opening = [DATE, extra["Carried memory"], f"The room is unfamiliar. A slip inside your "
+               f"collar gives a name, {p['name']}, and an age, {p['age']}. "
+               "Someone bends down to pick up a splinter of dark glass."]
+    c.scenes.pause(PLAYER, "\n\n".join(opening), location=r.home + " · " + r.name,
+                   company=hearth.company, last="morning")
+
+
+def _court(c, p, r, extra, brief):
+    opening = [DATE]
+    if "arrival" in p:
+        opening.extend((extra["Carried memory"],
+                        f"You open your eyes in a body you don't recognise. A household slip "
+                        f"names {p['name']}, aged {p['age']}. You can read every stroke. "
+                        "A splinter of mirror goes dark in your palm."))
+    elif not brief:
+        opening.append(f"You are {p['name']}, aged {p['age']}. Yesterday you found a court "
+                       "where you could put up a sign of your own.")
+    opening.extend((extra["Grounds"], f"Under a loose tile lies a fresh register headed "
+                    f"‘{p['school']}’. The only entry reads ‘{p['name']}, founding master’. "
+                    "The district grant covers the outer court and repairs to the east bay.",
+                    "The east roof has fallen. Water drips through the open rafters, "
+                    "one drop at a time, towards the wet ink."))
+    c.scenes.pause(PLAYER, "\n\n".join(opening), location=r.beyond + " · " + r.name,
+                   awaiting="What do you do?")

@@ -37,6 +37,19 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Start with a family or a life already in progress
+
+[**Character creation trials**](docs/character-origins.md) separate birth into a cultivation clan, arrival from another world and founding a school on abandoned grounds. Choose any combination on the regional roll. The keeper can fix individual facts and leave the remaining draws open.
+
+```sh
+python3 -m living_wuxia --new --choose age 15 --choose gender Male --choose birth cultivation-clan --seed 76552250 --save pear.json.gz
+python3 -m living_wuxia --resume pear.json.gz --panel family
+python3 -m living_wuxia --new --form human --choose age 21 --choose gender Male --choose arrival transmigrated --choose founding ruined-sect --seed 22678751 --save orchard.json.gz
+python3 -m living_wuxia --resume orchard.json.gz --panel sect
+```
+
+Omit `--seed` for a new draw. Use `--form human` on the first command if the boy must be human. Each example is an independent life.
+
 ## Play through a season and check a save
 
 [**Package XXVI · Campaign playtests and release readiness**](docs/campaign-playtests.md) runs two versions of the same season from each of the seven starting districts. At the end of the Eel Crown route, Zhu Su is back at the quay. You can keep that campaign and decide what to say.

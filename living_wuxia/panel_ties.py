@@ -1,6 +1,6 @@
 """XVI.12. A personal place in a house or school is not access to its private roll."""
 
-from . import sect_estate, sect_school, urban_house
+from . import birth_clans, sect_estate, sect_school, urban_house
 from .panel_layout import Section
 from .panel_record import _pins
 
@@ -48,7 +48,34 @@ def _posts(c, who, *, schools):
         rows.extend(("Duty", duty) for duty in dict.fromkeys(d for r in roles for d in r.duties))
         if key in wards:
             rows.extend(_at_gate(c, key, who, spend="spend" in rights))
+        elif key == "founding" and who in c.lives._openings and profile.form == "sect":
+            rows.extend(_at_court(c, profile, rights))
         yield Section(profile.name, tuple(rows))
+
+
+def _at_court(c, profile, rights):
+    """Read the independent school's books only on site and with current authority."""
+    body = c.scenes.body()
+    if (c.turns.travelling(body) or c.atlas.position(body) != profile.seat
+            or "founding/roof" not in c.districts._work):
+        return
+    if "appoint" in rights:
+        yield "Members", str(c.organisations.report("founding").direct)
+        yield "Disciples", str(c.organisations.occupied("founding", "outer disciple"))
+        yield "Supported places open", str(c.admissions.vacancies("founding/intake"))
+    if "repair" in rights:
+        grant = c.atlas.claims(profile.seat, "sect grounds").get("founding/ground")
+        if grant and grant.holder == "founding":
+            yield "Grounds", grant.interest
+        stages = c.districts.history("founding/roof")
+        if not stages:
+            yield "East roof", "Fallen · work has yet to begin"
+        elif stages[-1].finished is None:
+            yield "Work under way", stages[-1].stage.task
+        else:
+            yield "Last inspection", stages[-1].finding
+            if stages[-1].uses:
+                yield "Usable for", ", ".join(stages[-1].uses)
 
 
 def _at_gate(c, school, who, *, spend):
@@ -86,6 +113,8 @@ def _at_gate(c, school, who, *, spend):
 def sect(c):
     pins = _pins(c, "Sect", "Sect standing")
     sections = [Section("School record", pins)] if pins else []
+    if clan := _pins(c, "Family · Birth clan", "Family · Parent"):
+        sections.append(Section("Family register at entry", clan))
     sections.extend(_posts(c, c.scenes.player(), schools=True))
     return tuple(sections)
 
@@ -151,6 +180,16 @@ def family(c):
             and "hearth" in c.households._history):
         rights = [("Right", right) for right, holder in c.households.divisions("hearth")[0].changes
                   if holder == who and c.households.can_act("hearth", right, who)]
+        if (birth_clans.CLAN in c.people.person(who).households
+                and _pins(c, "Family · Birth clan")
+                and c.institutions.has(birth_clans.CLAN, who, "consult the birth register")):
+            rights.append(("Clan", "Consult the birth register"))
+            manual = birth_clans.MANUAL
+            if (c.legacies.admitted(manual, who, birth_clans.OUTER)
+                    and c.legacies.place(manual) == c.atlas.position(c.scenes.body())
+                    and not c.turns.travelling(c.scenes.body())
+                    and not c.legacies.loss(manual, birth_clans.OUTER)):
+                rights.append(("Reading licence", c.legacies.get(manual).legacy.name + " · outer leaf"))
         if rights:
             parts.append(Section("Current access", tuple(rights)))
     parts.extend(_clans(c, who))

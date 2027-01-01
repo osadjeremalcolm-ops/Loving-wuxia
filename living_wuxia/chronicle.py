@@ -112,7 +112,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 48)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 49)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -405,6 +405,7 @@ class Chronicle:
             "continuity": (46, self.continuity),
             "practicework": (47, self.turns),
             "examination": (47, self.balance),
+            "arrival": (48, self.souls),
             "answer_rule": (38, self.simulation),
         }
 
@@ -623,7 +624,7 @@ class Chronicle:
                         owner._replay(details)
                         if (owner in (self.background, self.personality, self.bouts,
                                       self.scenes, self.relationships, self.wilds, self.reserves,
-                                      self.simulation, self.lives, self.turns)
+                                      self.simulation, self.lives, self.turns, self.souls)
                                 and self._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:

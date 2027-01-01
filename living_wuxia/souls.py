@@ -249,6 +249,9 @@ class Souls:
 
     def obstacles(self, key: str, *, trigger: str) -> tuple[str, ...]:
         """Check timing and reach without claiming a power or guaranteeing its result."""
+        return self._obstacles(key, trigger)
+
+    def _obstacles(self, key, trigger, *, origin=None):
         key = label(key)
         soul, person, g = self._guards[key]
         state, c = self.get(soul), self._session
@@ -272,7 +275,7 @@ class Souls:
         elif c.interiors.assess(site, needs=g.needs).missing:
             issues.append("unsuitable site")
         if g.kind != "echo":
-            if person != state.person or state.place != site:
+            if person != state.person or state.place != (origin or site):
                 issues.append("subject out of reach")
             if state.anchor and not self.support(state.anchor).accessible:
                 issues.append("passenger inaccessible")
@@ -294,7 +297,7 @@ class Souls:
     def intervene(self, key: str, *, trigger: str, result: str, successor=None,
                   person: Person | None = None, body: Body | None = None) -> SafeguardUse:
         key, trigger, result = map(label, (key, trigger, result))
-        soul, previous, g = self._guards[key]
+        _, _, g = self._guards[key]
         c = self._session
         issues = self.obstacles(key, trigger=trigger)
         if issues:
@@ -307,6 +310,49 @@ class Souls:
             c.people._register(successor, person, body, place=site, reason=result, newborn=True)
         elif successor is not None or person is not None or body is not None:
             raise ValueError("this intervention creates no new identity")
+        use = self._apply(key, result, successor)
+        self._log("intervene", key, trigger, result, successor, asdict(person) if person else None,
+                  asdict(body) if body else None)
+        return use
+
+    def arrive(self, key: str, resident: str, *, passage: str, trigger: str, vacancy: str,
+               result: str) -> SafeguardUse:
+        """A one-way dream crossing at entry into a previously vacated resident's life.
+
+        The keeper must establish what happened to the prior occupant. This opening
+        cannot displace a player or NPC already in play, or restore an ended life.
+        The resident owns their age, physical condition and local commitments.
+        """
+        key, resident, passage = map(label, (key, resident, passage))
+        trigger, vacancy, result = map(label, (trigger, vacancy, result))
+        c = self._session
+        if (resident not in c.lives._residents or resident in c.lives._openings
+                or c.lives.current(resident).get("arrival") != "transmigrated"
+                or c.longevity.exposure(resident).registered != c.now
+                or self.tracked(resident) or c.known(resident) or c.scenes.history(resident)
+                or c.people.experience(resident).state != "active"
+                or len(c.people.mind(resident).bodies) != 1):
+            raise ValueError("choose a fresh, unclaimed resident at character creation")
+        _, _, g = self._guards[key]
+        gate = c.gates.get(passage)
+        if (g.kind != "rebirth" or gate.destination != c.atlas.position(resident)
+                or self.location(g.support) != gate.destination):
+            raise ValueError("the crossing needs rebirth support at the resident's location")
+        issues = self._obstacles(key, trigger, origin=gate.origin)
+        if issues:
+            raise ValueError(", ".join(issues))
+        trip = c.gates.preview(passage, "dream")
+        if trip is None or trip.arrival != c.now:
+            raise ValueError("the dream passage must reach this opening now")
+        c.gates._dispatch(passage, "dream", 1, detail=result)
+        use = self._apply(key, f"{vacancy} {result}", resident)
+        c._journal.append(["arrival", "arrive", key, resident, passage, trigger, vacancy, result])
+        return use
+
+    def _apply(self, key, result, successor):
+        c = self._session
+        soul, previous, g = self._guards[key]
+        site = self.location(g.support)
         if successor:
             memories = []
             for i in g.memories:
@@ -329,8 +375,6 @@ class Souls:
             self._history[soul].append(entry)
         use = SafeguardUse(c.now, site, key, soul, previous, result, successor)
         self._spent[g.support] = use
-        self._log("intervene", key, trigger, result, successor, asdict(person) if person else None,
-                  asdict(body) if body else None)
         return use
 
     def _replay(self, event):
@@ -352,5 +396,8 @@ class Souls:
                 self.intervene(key, trigger=trigger, result=result, successor=successor,
                                person=None if person is None else Person(**person),
                                body=None if body is None else Body(**body))
+            case ["arrive", key, resident, passage, trigger, vacancy, result]:
+                self.arrive(key, resident, passage=passage, trigger=trigger, vacancy=vacancy,
+                            result=result)
             case _:
                 raise ValueError("invalid soul event")

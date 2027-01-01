@@ -15,7 +15,7 @@ from .wayfarer_wilds import seed_wilds, wild_view
 
 
 WAYS = ("high", "low", "back", "wild", "town", "cut", "survey", "gather", "rest", "buy", "import",
-        "guard", "practice", "meditate",
+        "guard", "practice", "meditate", "market", "grounds", "home",
         *RIDES, *ACTIVITIES, *CHOICES)
 _GATES = {"ferry", "kiln", "clinic", "weir", "market"}
 _LEGS = {"back": "/back", "wild": "/out", "town": "/in", "cut": "/cut"}
@@ -248,6 +248,14 @@ class Exploration:
                 paths[way] = key
         if not land or site == land.town:
             self._gate(body)
+            # A founder's grant locates the ruined court on the existing district
+            # roads. A traveller needs an actual report for each direction.
+            profile = c.lives.current(owner)
+            if not land and "founding" in profile:
+                for way, route in (("market", "beyond-market"), ("grounds", "market-beyond"),
+                                   ("home", "market-home"), ("market", "home-market")):
+                    if c.atlas.route(route).origin == site and c.atlas.reports(owner, route):
+                        paths[way] = route
             for way in ("high", "low"):
                 child = self._branches.get((site, way))
                 key = child.prefix + "/road" if child else None
