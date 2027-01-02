@@ -233,7 +233,8 @@ class Fabrication:
         return sum(row[2] for row in self._free(estate, bench, 1))
 
     def begin(self, key, estate, maker, recipe, *, inputs, skill, evidence, material=3,
-              control=0, heat=0, wage=0, by=None, tool=None, commission=False, _legacy=False):
+              control=0, heat=0, wage=0, by=None, tool=None, commission=False, _legacy=False,
+              soul_fire="", cultivate=False, permission=""):
         """Commit a station and exact lots. An unmeasured mixture uses equal parts."""
         key, estate, maker, evidence = map(label, (key, estate, maker, evidence))
         c, r = self._session, recipe
@@ -299,8 +300,6 @@ class Fabrication:
         # A hostile flame can spoil even sound material. A more exacting
         # design also takes longer. One batch uses one firing per five units.
         insight = c.dao_world.craft(maker, r.dao, estate, r.bench) if r.dao else 0
-        score = skill + material + station + control + heat + bonus + insight - 2 * (r.difficulty - 2)
-        quality = max(0, min(5, score // 3))
         units = 1
         if r.kind == "pill":
             units = lots[0][1] if _legacy else min(n for _, n in lots)
@@ -309,6 +308,16 @@ class Fabrication:
         turns = (units + 4) // 5
         duration = max(1, ceil(Fraction(r.minutes * turns *
                               (16 + r.difficulty - 2 - 2 * station - skill + 3), 10)))
+        firing = c.flames._plan(key, maker, r, duration, heat, control, soul_fire=soul_fire,
+                                cultivate=cultivate, permission=permission, commission=commission)
+        if firing and firing.fire and tool is not None:
+            # Both releases occur at ignition. Prevent spending the same balance twice.
+            implement = self.inspect(tool).recipe
+            if implement.release and implement.pool == firing.pool:
+                c.reserves.check(maker, {firing.pool: firing.cost + implement.release})
+        handling = firing.heat + firing.control if firing else heat + control
+        score = skill + material + station + handling + bonus + insight - 2 * (r.difficulty - 2)
+        quality = max(0, min(5, score // 3))
         quantity = (units * min(5, quality + 2) // 5 if quality else 0)
         if quality:
             quantity = max(1, quantity)
@@ -332,6 +341,9 @@ class Fabrication:
         if commission:
             self._commissioned[key] = estate
         fields = asdict(r)
+        if firing:
+            c.flames._start(key, firing)
+            fields["hearth"] = dict(soul_fire=soul_fire, cultivate=cultivate, permission=permission)
         if not r.station:
             fields.pop("station")
         if not r.infusion_bps:
@@ -367,7 +379,7 @@ class Fabrication:
                           path=r.dao)
         c.arts.define(key, ability, costs={r.pool: r.release} if r.release else None)
 
-    def finish(self, key):
+    def finish(self, key, *, returned=None, faculty="", evidence=""):
         key = label(key)
         c, job = self._session, self.inspect(key)
         r, q = job.recipe, job.quality
@@ -391,6 +403,7 @@ class Fabrication:
                 c.markets._goods, c.creation._links, c.legacies._sources,
                 c.martial._arts, c.arts._abilities)):
             raise ValueError("the intended object or teaching name is already registered")
+        firing = c.flames._ready(key, job, returned, evidence, faculty)
         first = len(c._journal)
         if r.fuel:
             fuel = r.fuel
@@ -424,7 +437,11 @@ class Fabrication:
                 else:
                     self._publish(key, job)
         self._jobs[key] = replace(job, state="finished" if q else "failed")
-        self._log(first, "finish", key)
+        if firing:
+            c.flames._settle(key, self._jobs[key], firing)
+            self._log(first, "finish", key, firing.returned, firing.faculty, firing.evidence)
+        else:
+            self._log(first, "finish", key)
         return self.inspect(key)
 
     def abandon(self, key, *, reason):
@@ -633,11 +650,16 @@ class Fabrication:
                     raise ValueError("duplicate material")
                 recipe = recipe.copy()
                 legacy = not recipe.pop("equal_parts", False)
+                hearth = recipe.pop("hearth", {})
+                if not isinstance(hearth, dict) or set(hearth) - {"soul_fire", "cultivate", "permission"}:
+                    raise ValueError("invalid workshop practice terms")
                 self.begin(key, estate, maker, Recipe(**recipe), inputs=inputs, skill=skill,
                            evidence=evidence, material=material, control=control, heat=heat,
-                           wage=wage, by=by, tool=tool, commission=commission, _legacy=legacy)
+                           wage=wage, by=by, tool=tool, commission=commission, _legacy=legacy, **hearth)
             case ["finish", key]:
                 self.finish(key)
+            case ["finish", key, returned, faculty, why]:
+                self.finish(key, returned=returned, faculty=faculty, evidence=why)
             case ["abandon", key, reason]:
                 self.abandon(key, reason=reason)
             case ["dose", key, body, risked]:

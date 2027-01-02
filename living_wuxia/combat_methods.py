@@ -273,7 +273,7 @@ class CombatMethods:
         resistances = tuple((k, max(-6, min(6, n))) for k, n in adjustments.items())
         profile = CombatProfile(rank, *scores, speed, reaction, skill, experience, stamina,
                                 capacity, resistances, tuple(notes))
-        return c.incarnations.profile(body, c.expressions.profile(body, profile))
+        return c.incarnations.profile(body, c.expressions.profile(body, profile, measured=base))
 
     def brief(self, body):
         p = self.profile(body)

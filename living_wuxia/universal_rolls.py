@@ -3,9 +3,10 @@
 import json
 from random import Random
 
+from . import beast_origins
 from .campaign import PLAYER, _COMMON, _equal
 from .cohorts import CONSTITUTIONS
-from .cultivation_history import opening_rank, player_history
+from .cultivation_history import opening_rank
 from .geography import label
 from .harvest import _count
 from .origin_houses import COINS
@@ -39,7 +40,7 @@ TEXT = {"surname", "name", "address", "gender", "personality", "voice", "ambitio
         "arrival", "memory", "prior_name", "prior_history", "history", "method", "goal",
         "reputation", "circumstance", "site", "keeper", "people", "training", "development",
         "constitution", "birth", "founding", "school", "qi_centre", *TABLES}
-OBJECTS = {"defence", "energy", "career", "location", "family", "clan", "sect", "weights", "body", "scene", "debt", "economy", "estates"}
+OBJECTS = {"spirit_beast", "cultivation", "defence", "energy", "career", "location", "family", "clan", "sect", "weights", "body", "scene", "debt", "economy", "estates"}
 LISTS = {"functions", "items", "memories", "gifts", "arts", "daos", "contacts", "languages",
          "ancestry", "faiths", "skills", "citizenship", "inherited"}
 FIELDS = TEXT | NUMBERS | OBJECTS | LISTS
@@ -66,6 +67,7 @@ def bind(choices, key, value):
             raise ValueError(f"invalid or repeated choice {key}.{part}")
         if part in {"members", "rank", "order", "treasury", "siblings", "walk", "haul",
                     "population", "area_km2", "pace", "total", "principal", "due",
+                    "refinement", "achievement", "integration", "aptitude",
                     "parents", "years_ago", "festival_day", "teacher_age", "attained", "years"}:
             if isinstance(value, str) and value.isdecimal():
                 value = int(value)
@@ -116,6 +118,18 @@ def normalise(fixed):
     for key in LISTS - {"gifts", "arts", "daos", "items", "contacts"}:
         if key in b:
             b[key] = [label(t) for t in b[key]]
+    if "cultivation" in b:
+        obj = object_fields(b["cultivation"], {"path", "stage", "evidence", "refinement",
+                                                "achievement", "integration", "aptitude"}, "cultivation")
+        for key in ("path", "stage", "evidence"):
+            label(obj.get(key))
+        if obj["stage"] not in {"newly advanced", "early", "middle", "late", "peak"}:
+            raise ValueError("choose an internal cultivation stage")
+        for key in ("refinement", "achievement", "integration"):
+            _count(obj.get(key, 0), zero=True)
+        if not 80 <= _count(obj.get("aptitude", 100)) <= 200:
+            raise ValueError("cultivation aptitude must be between 80 and 200 percent")
+    beast_origins.configure(b)
     return b
 
 
@@ -168,6 +182,64 @@ def settle(c, seed, b, tickets, *, survey=True):
         raise ValueError("choose a prior life for these memories")
     if b.get("prior_rank", 0) > len(REALMS):
         raise ValueError("prior rank must belong to the cultivation ladder")
+    free_living = beast_origins.wild(b)
+    if free_living:
+        age = beast_origins.settle(b, p, roll, fix)
+        people = p["people"]
+    else:
+        age, people = _resident_identity(b, p, roll, fix)
+    for key in ("ambition", "keeper", "prior_name", "prior_rank", "prior_history"):
+        if key in b and key not in p:
+            fix(key, b[key])
+    stages = dict(_STAGE, meridians=2) if free_living else _STAGE
+    rank = opening_rank(b, age, None) if "training" not in b else b.get("rank")
+    if rank is not None:
+        if rank > len(REALMS) or ("training" in b and stages.get(b["training"]) != rank):
+            raise ValueError("give a supported rank consistent with any training label")
+        fix("training", b.get("training", ("untrained", "practitioner", "meridians", "adept")[rank]
+                              if rank <= 3 else "established"))
+    else:
+        if free_living:
+            bins = (("untrained", 1),)
+            if age and (people != "carp" or "training" in weights):
+                bins = (("untrained", 90), ("practitioner", 7), ("meridians", 2), ("adept", 1))
+        else:
+            bins = _instruction(people, age)
+            if b.get("clan", {}).get("kind") == "cultivation":
+                bins = tuple((k, n if k == "untrained" else n * 5) for k, n in bins)
+        rank = stages[roll("training", bins, free=b.get("training") in stages,
+                           depends=("age", "people"))]
+    beast_origins.history(b, age, rank)  # Validate the whole premise before accepting the draw.
+    fix("rank", rank)
+    for key, bins in TABLES.items():
+        roll(key, bins)
+    roll("constitution", CONSTITUTIONS.weights())
+    org = universal_institutions.resolve(seed, b.get("clan", {}), b.get("sect", {}), p,
+                                         survey=survey)
+    if org["clan"]:
+        fix("clan", org["clan"]["name"])
+        fix("clan_size", org["clan"]["members"])
+        if org["clan"]["kind"] == "cultivation":
+            fix("birth", "cultivation-clan")
+    if org["sect"]:
+        fix("school", org["sect"]["name"])
+        if org["sect"]["kind"] == "founder":
+            fix("founding", org["sect"]["grounds"] + "-sect")
+    family = universal_kin.resolve(seed, b.get("family", {}), dict(p, clan=p.get("clan", "")))
+    if family["name"]:
+        fix("household", family["name"])
+    site = b.get("site", "beyond" if "founding" in p else "home")
+    if site not in ("home", "market", "beyond") or ("founding" in p and site != "beyond"):
+        raise ValueError("choose home, market or beyond. Founders start at their grounds")
+    fix("site", site)
+    if weights or pending:
+        raise ValueError("weights or tickets given for fixed or unknown fields")
+    for group, value in (("location", loc), ("family", family), ("institutions", org)):
+        fix("resolved/" + group, encode(value), "Recorded before entry for review and replay.")
+    return p
+
+
+def _resident_identity(b, p, roll, fix):
     if "body" in b and "people" not in b:
         b["people"] = "human"
     typical = {"aquatic": "eel", "sky": "crane", "underground": "ember"}.get(p["habitat"])
@@ -224,46 +296,4 @@ def settle(c, seed, b, tickets, *, survey=True):
         trades = tuple("Student of a " + t for t in trades)
     work = roll("profession", _equal(*trades), free=True, depends=("biome", "age"))
     fix("work", work)
-    for key in ("ambition", "keeper", "prior_name", "prior_rank", "prior_history"):
-        if key in b:
-            fix(key, b[key])
-    rank = opening_rank(b, age, None) if "training" not in b else b.get("rank")
-    if rank is not None:
-        if rank > len(REALMS) or ("training" in b and _STAGE.get(b["training"]) != rank):
-            raise ValueError("give a supported rank consistent with any training label")
-        fix("training", b.get("training", ("untrained", "practitioner", "meridians", "adept")[rank]
-                              if rank <= 3 else "established"))
-    else:
-        bins = _instruction(people, age)
-        if b.get("clan", {}).get("kind") == "cultivation":
-            bins = tuple((k, n if k == "untrained" else n * 5) for k, n in bins)
-        rank = _STAGE[roll("training", bins, free=b.get("training") in _STAGE,
-                           depends=("age", "people"))]
-    player_history(b, age, rank)  # Validate the whole premise before accepting the draw.
-    fix("rank", rank)
-    for key, bins in TABLES.items():
-        roll(key, bins)
-    roll("constitution", CONSTITUTIONS.weights())
-    org = universal_institutions.resolve(seed, b.get("clan", {}), b.get("sect", {}), p,
-                                         survey=survey)
-    if org["clan"]:
-        fix("clan", org["clan"]["name"])
-        fix("clan_size", org["clan"]["members"])
-        if org["clan"]["kind"] == "cultivation":
-            fix("birth", "cultivation-clan")
-    if org["sect"]:
-        fix("school", org["sect"]["name"])
-        if org["sect"]["kind"] == "founder":
-            fix("founding", org["sect"]["grounds"] + "-sect")
-    family = universal_kin.resolve(seed, b.get("family", {}), dict(p, clan=p.get("clan", "")))
-    if family["name"]:
-        fix("household", family["name"])
-    site = b.get("site", "beyond" if "founding" in p else "home")
-    if site not in ("home", "market", "beyond") or ("founding" in p and site != "beyond"):
-        raise ValueError("choose home, market or beyond. Founders start at their grounds")
-    fix("site", site)
-    if weights or pending:
-        raise ValueError("weights or tickets given for fixed or unknown fields")
-    for group, value in (("location", loc), ("family", family), ("institutions", org)):
-        fix("resolved/" + group, encode(value), "Recorded before entry for review and replay.")
-    return p
+    return age, people

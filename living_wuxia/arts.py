@@ -236,7 +236,7 @@ class Arts:
             missing.extend(item for item in required if item not in present)
         if a.functions:
             try:
-                functions = c.progression.available(who)
+                functions = c.progression.available(who) | c.cultivation.functions(body)
             except KeyError:
                 functions = ()
             missing.extend(item for item in a.functions if item not in functions)

@@ -12,6 +12,7 @@ from .arts import Arts
 from .atlas import Atlas
 from .background import Background
 from .beasts import Beasts
+from .beast_cultivation import BeastCultivation
 from .bouts import Bouts
 from .channels import Channels
 from .commerce import Commerce
@@ -107,6 +108,7 @@ from .treasures import Treasures
 from .pathcraft import Pathcraft
 from .invention import Invention
 from .development import Development
+from .soul_fire import SoulFire
 from .alchemy import Alchemy
 from .people import People
 from .personality import Personality
@@ -145,7 +147,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 60)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 61)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -335,6 +337,8 @@ class Chronicle:
         self.pathcraft = Pathcraft(self)
         self.invention = Invention(self)
         self.development = Development(self)
+        self.instinct = BeastCultivation(self)
+        self.flames = SoulFire(self)
         self.treasures = Treasures(self)
         self.formations = Formations(self)
         self.incarnations = Incarnations(self)
@@ -382,6 +386,9 @@ class Chronicle:
             "pathcraft": (57, self.pathcraft),
             "invention": (58, self.invention),
             "development": (59, self.development),
+            "beast_practice": (60, self.instinct),
+            "internal": (60, self.cultivation.journal),
+            "flames": (60, self.flames),
             "alchemy": (57, self.alchemy),
             "heaven": (10, self.heaven),
             "karma": (10, self.karma),

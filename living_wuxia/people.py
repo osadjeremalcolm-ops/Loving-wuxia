@@ -199,6 +199,7 @@ class People:
         if life.clock_body == body:
             life.clock_body = owner
         self._session.atlas._retire_body(body)
+        self._session.cultivation._detach(body)
         del self._owners[body]
         self._session.arts._attention_changed(owner)
         self._log("loss", body, reason)
@@ -218,6 +219,7 @@ class People:
             life.clock_body = owner
         self._people[body] = [entry]
         self._lives[body] = _Life(new, body, entry.when, began=entry.when)
+        self._session.cultivation._detach(body)
         self._owners[body] = body
         self._session.arts._attention_changed(owner)
         self._log("separate", body, asdict(person), share_memories, entry.reason)

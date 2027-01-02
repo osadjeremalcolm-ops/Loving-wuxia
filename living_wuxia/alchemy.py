@@ -239,7 +239,7 @@ class Alchemy:
 
     def brew(self, key, formula, estate, maker, *, lots, skill, evidence, portions=None,
              heat=0, control=0, flame="", tool=None, wage=0, by=None, commission=False,
-             survived=""):
+             survived="", soul_fire="", cultivate=False, permission=""):
         """Assign one physical lot per role. Leave every unused unit in the store."""
         c = self._c
         key, formula, estate, maker, evidence = map(label, (key, formula, estate, maker, evidence))
@@ -250,7 +250,8 @@ class Alchemy:
             flame = label(flame)
         if survived != "":
             survived = label(survived)
-        if (f.flame and flame != f.flame) or (f.tribulation and not survived):
+        c.flames.match(soul_fire, f.flame, flame)
+        if f.tribulation and not survived:
             raise ValueError("establish the required flame and survival of the trial")
         names = _distinct(lots[p.role] for p in f.parts)
         stocks = []
@@ -284,14 +285,17 @@ class Alchemy:
         try:
             job = c.fabrication.begin(key, estate, maker, r, inputs=inputs, skill=skill,
                     material=q, control=control, heat=heat, tool=tool, wage=wage, by=by,
-                    commission=commission, evidence=evidence)
+                    commission=commission, evidence=evidence, soul_fire=soul_fire,
+                    cultivate=cultivate, permission=permission)
         except Exception:
             del self._firings[key]
             raise
-        self._log(start, "brew", key, formula, estate, maker,
-                  dict(lots=lots.copy(), skill=skill, evidence=evidence, portions=portions,
-                       control=control, heat=heat, flame=flame, tool=tool, wage=wage, by=by,
-                       commission=commission, survived=survived))
+        terms = dict(lots=lots.copy(), skill=skill, evidence=evidence, portions=portions,
+                     control=control, heat=heat, flame=flame, tool=tool, wage=wage, by=by,
+                     commission=commission, survived=survived)
+        if soul_fire or cultivate:
+            terms.update(soul_fire=soul_fire, cultivate=cultivate, permission=permission)
+        self._log(start, "brew", key, formula, estate, maker, terms)
         return job
 
     def _prepare(self, key, profile):

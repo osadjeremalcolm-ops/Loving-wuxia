@@ -2,13 +2,12 @@
 
 from random import Random
 
-from . import dao_origins, other_life
+from . import beast_origins, dao_origins, other_life
 from .armaments import GearProfile
 from .arts import Ability
 from .campaign import PLAYER, _LABELS
 from .channels import Channel
-from .cultivation_history import (establish_npc, opening_qi, opening_rank, opening_stamina,
-                                  player_history)
+from .cultivation_history import establish_npc, opening_qi, opening_rank, opening_stamina
 from .combat_methods import CombatMethod
 from .combat_expression import Release
 from .energy import Constitution
@@ -31,8 +30,8 @@ from .universal_rolls import object_fields
 
 
 def arrive(c, p, b, family):
-    kin = KIN[p["people"]]
-    base = body(p)
+    wild = beast_origins.wild(b)
+    base = beast_origins.physical(b, p["maturity"]) if wild else body(p)
     appearance = b.get("body", {})
     conditions = list(_labels(appearance.get("conditions", ())))
     if p["health"] != "Rested":
@@ -44,21 +43,33 @@ def arrive(c, p, b, family):
                     familiarity=appearance.get("familiarity", base.familiarity))
     home = ("hearth",) if family["name"] else ()
     age = int(p["age"])
-    stage = ("Child" if age < int(kin.ages[0][0]) else "Youth" if age < kin.adult
-             else "Adult" if age < kin.elder else "Elder")
-    person = Person(p["name"], homes=("home",), households=home, communities=("locals", *home),
+    if wild:
+        stage = p["maturity"]
+        languages = tuple(b.get("languages", ()))
+        work = (p["profession"],) if "profession" in b else ()
+    else:
+        kin = KIN[p["people"]]
+        stage = ("Child" if age < int(kin.ages[0][0]) else "Youth" if age < kin.adult
+                 else "Adult" if age < kin.elder else "Elder")
+        languages = (p["language"], *b.get("languages", ()))
+        work = (p["profession"],)
+    person = Person(p["name"], homes=(p["site"],) if wild else ("home",), households=home,
+                    communities=() if wild else ("locals", *home),
                     origin=p["birthplace"], ancestry=b.get("ancestry", (physical.form,)),
-                    languages=(p["language"], *b.get("languages", ())),
-                    occupations=(p["profession"],), upbringing=(p["education"], p["standing"]),
+                    languages=languages, occupations=work, upbringing=(p["education"], p["standing"]),
                     familiar_skills=b.get("skills", ()), inherited=b.get("inherited", ()),
                     citizenship=b.get("citizenship", ()), faiths=b.get("faiths", ()),
                     development=b.get("development", stage))
     c.lives.arrive(PLAYER, person, physical, place=p["site"], age=age,
-                   reason="Local register at " + p["district"])
+                   reason=("Life at " + p[p["site"]] if wild else "Local register at " + p["district"]))
     crossing = p["arrival"] == "transmigrated"
     public = {"Name": p["name"], "Age": p["age"], "Gender": p["gender"],
-              "Form": physical.form, "Appearance": p["appearance"], "Spirit Root": "Untested",
-              "Language": p["language"], "Location": p[p["site"]] + " · " + p["district"]}
+              "Form": physical.form, "Appearance": p["appearance"], "Spirit Root": "Untested"}
+    if wild:
+        public["Maturity"] = stage
+    if languages:
+        public["Language"] = ", ".join(languages) if wild else p["language"]
+    public["Location"] = p[p["site"]] + " · " + p["district"]
     if physical.needs:
         public["Needs"] = ", ".join(physical.needs)
     if physical.conditions:
@@ -88,10 +99,14 @@ def arrive(c, p, b, family):
 
 
 def prepare(c, p, b):
-    rank, kin = int(p["rank"]), KIN[p["people"]]
+    wild = beast_origins.wild(b)
+    rank = int(p["rank"])
+    kin = beast_origins.nature(b) if wild else KIN[p["people"]]
     stage = p["training"]
-    story = player_history(b, int(p["age"]), rank)
-    if stage == "meridians":
+    story = beast_origins.history(b, int(p["age"]), rank)
+    if wild:
+        defaults, history, goal = beast_origins.practice(kin, rank, story)
+    elif stage == "meridians":
         defaults = ("tempered balance", "chime return")
         history = f"You can guide a pulse to your {kin.point} and bring it back unaided."
         goal = "Test whether you can retain a gathered current through rest."
@@ -106,7 +121,7 @@ def prepare(c, p, b):
             "Test the limits of " + b["functions"][0] + " under unfamiliar conditions.")
     if story:
         history = story.proof
-        if rank and rank <= 3 and "functions" not in b:
+        if rank and rank <= 3 and "functions" not in b and not wild:
             defaults = (*defaults, story.function)
         story.record(c, PLAYER)
     functions = tuple(b.get("functions", defaults))
@@ -143,7 +158,9 @@ def prepare(c, p, b):
         public["Qi"] = f"{qi}/{capacity}"
     c.energy.adopt(PLAYER, constitution=constitution, centre=centre, evidence=history)
     if stage != "untrained" or "method" in b:
-        method = b.get("method", "Second Chime" if rank <= 3 else functions[0])
+        default_method = (kin.name + " circulation" if wild else
+                          "Second Chime" if rank <= 3 else functions[0])
+        method = b.get("method", default_method)
         c.people.set_practice(PLAYER, method, Practice(rank > 0, teaching=stage == "teacher",
                                                       notes=history), reason=history)
         public["Martial Arts"] = method
@@ -357,11 +374,20 @@ def opening(c, p, b, loc, family, lines, cast, brief):
         if not isinstance(scene["company"], list) or not set(scene["company"]) <= cast.keys():
             raise ValueError("choose observed company from people present")
         cast = {key: cast[key] for key in scene["company"]}
-    moment, words = _incident(p, loc, family, lines)
+    wild = beast_origins.wild(b)
+    if wild:
+        moment = beast_origins.nature(b).encounter
+        senses = c.people.body(PLAYER).senses
+        if "senses" in b.get("body", {}) or not moment or not senses:
+            moment = "Something has broken your usual rhythm of rest."
+        words = ""
+    else:
+        moment, words = _incident(p, loc, family, lines)
     if "circumstance" in b and "moment" in scene:
         raise ValueError("supply one opening moment")
     moment = label(scene.get("moment", b.get("circumstance", moment)))
-    reputation = b.get("reputation", f"Known in {p['district']} as a {p['profession']}.")
+    reputation = b.get("reputation", "No reputation established." if wild else
+                       f"Known in {p['district']} as a {p['profession']}.")
     private = [c.lives.concept(PLAYER)[1], p["name"], p["arrival"], p["profession"], reputation]
     private.extend(p[k] for k in ("household", "clan", "school") if k in p)
     for field in ("prior_name", "prior_rank", "prior_history", "keeper"):
@@ -369,22 +395,25 @@ def opening(c, p, b, loc, family, lines, cast, brief):
             private.append(f"{field} · {p[field]}")
     c.establish("origin", " · ".join(private))
     c.establish("reputation", reputation)
-    if p["arrival"] != "transmigrated":
+    if p["arrival"] != "transmigrated" and not wild:
         c.tell(PLAYER, "reputation", "Word around the district", reputation)
         c.lives.pin(PLAYER, "Reputation", "reputation", index=0, evidence="reported")
-    c.tell(PLAYER, "clock", "District almanac", DATE)
+    c.tell(PLAYER, "clock", "Season" if wild else "District almanac", DATE)
     crossing = p["arrival"] == "transmigrated"
     if crossing:
         cast = {key: f"Unfamiliar figure {i}" for i, key in enumerate(cast, 1)}
     heard = "hearing" in c.people.body(PLAYER).senses
     authored = "moment" in scene or "circumstance" in b
     speaker = scene.get("speaker")
-    if not speaker and not authored and heard:
+    if not wild and not speaker and not authored and heard:
         too_young = {m["role"] for m in family["members"] if m["age"] < 5}
         speaker = next((role for role in cast if role not in too_young), None)
     if "speaker" in scene or "words" in scene:
         if not heard or speaker not in cast or "words" not in scene:
             raise ValueError("give a present speaker and audible words")
+        if wild and not set(c.people.person(PLAYER).languages).intersection(
+                c.people.person(speaker).languages):
+            raise ValueError("establish a shared language for spoken dialogue")
     if speaker:
         c.scenes.say("first-words", speaker, "morning", scene.get("words", words),
                      source=cast[speaker], to=(PLAYER,), about=("origin",))
@@ -392,6 +421,8 @@ def opening(c, p, b, loc, family, lines, cast, brief):
     if not brief:
         if crossing:
             start.append(lines["Evidence"])
+        elif wild:
+            start.append(f"{p['name']} · {p['form_name']} · {p['maturity']}")
         else:
             start.append(f"You are {p['name']}, aged {p['age']}. {p['district']} lies in "
                          f"{p['polity']}, on {p['land']}.")

@@ -187,6 +187,7 @@ class Exercise:
                           retained=() if held else (self._correction(outcome == "partial"),))
         c.calendar.add(*visit)
         c.cultivation._worked(self.course, body, self.site, held)
+        c.cultivation._session_credit(body, self.course, held=held)
         work = c.training.get(self.course)
         if held:
             words += f" Demonstrated {len(work.completed)} of {len(work.steps)} exercises."

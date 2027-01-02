@@ -8,6 +8,10 @@ from .playtests import Playtest, playtest
 from .arts import Ability, Arts, Readiness, RepertoireChange, Working
 from .atlas import Atlas, Report
 from .attention import Attachment, Mind
+from .beast_cultivation import BeastCultivation, NativeBody
+from .path_guide import TRADITIONS, milestones, tradition
+from .realm_examples import examples as realm_examples
+from .soul_fire import Ember, SoulFire
 from .beasts import (Beast, Beasts, Behaviour, ChangePath, Evolution, Lesson, LifeStage,
                      Response, Species)
 from .bouts import Bout, Bouts, Exchange, Terms
@@ -194,6 +198,8 @@ from .formations import Anchor, Formations, Formation as ArrayDesign
 from .worldcraft import Worldcraft
 
 __all__ = [
+    "BeastCultivation", "NativeBody", "TRADITIONS", "milestones", "tradition", "realm_examples",
+    "Ember", "SoulFire",
     "Incarnations", "ShellDesign", "Anchor", "Formations", "ArrayDesign", "Worldcraft",
     "creation_guide", "CreationAppraisal", "Blueprint", "Mechanism", "Requirement", "Studio",
     "Architecture", "Plan",

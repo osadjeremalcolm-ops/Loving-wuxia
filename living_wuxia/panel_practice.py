@@ -50,6 +50,8 @@ def cultivation(c):
                 if course.remaining:
                     rows.append(("Next exercise", course.remaining[0].capitalize()))
         sections.append(Section("Opening practice", tuple(rows)))
+    if progress := tuple(c.cultivation.panel(c.scenes.body())):
+        sections.append(Section("Cultivation path", progress))
     if practice := tuple(c.development.practice_record(c.scenes.body())):
         sections.append(Section("Method practice", practice))
     from .dao_origins import grades

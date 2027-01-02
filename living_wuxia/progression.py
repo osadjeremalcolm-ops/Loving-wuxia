@@ -258,6 +258,7 @@ class Progression:
         if c.people.experience(person).state == "ended":
             raise ValueError("this life has ended")
         target = self.get(person).next_realm
+        c.cultivation._check_ascent(person)
         if target is None or key in self._attempts:
             raise ValueError("use a fresh key and an existing next realm")
         if course is not None:
@@ -350,6 +351,7 @@ class Progression:
         for who in witnesses:
             c.people._active(who)
         if outcome == "success":
+            c.cultivation._check_ascent(person)
             functions = c.pathcraft._confirm(key, body, functions)
             c.balance._confirm(key, body)
             if not evidence.lasting:
