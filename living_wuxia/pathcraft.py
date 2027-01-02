@@ -143,6 +143,7 @@ class Pathcraft:
         self._copies = {}
         self._practice = {}
         self._running = {}
+        self._switched = set()
         self._attempts = {}
 
     def _log(self, start, op, *args, **options):
@@ -246,7 +247,8 @@ class Pathcraft:
 
     def method(self, key, creator, name, *, grade, tags, evidence, chapters, route,
                modifiers=None, focus="control", reach=None, quality=3, complexity=2,
-               origin="invention", parents=(), affinities=(), conflicts=(), path="", stage=0):
+               origin="invention", parents=(), affinities=(), conflicts=(), path="", stage=0,
+               weights=None, drawbacks=None):
         """Record intact chapters separately from the furthest claimed continuation."""
         c = self._session
         chapters = tuple(chapters)
@@ -259,7 +261,11 @@ class Pathcraft:
         last = max(x.rank for x in chapters)
         reach = last if reach is None else _number(reach, last, 30)
         if modifiers is None:
-            modifiers = {focus: specialisation(grade)}
+            from .invention_balance import suggest_modifiers
+            modifiers = suggest_modifiers(grade, {focus: 1} if weights is None else weights,
+                                          drawbacks=drawbacks)
+        elif weights is not None or drawbacks is not None:
+            raise ValueError("choose explicit modifiers or a weighted distribution")
         if not modifiers or set(modifiers) - _FIELDS:
             raise ValueError("measure at least one energy property")
         boosts = tuple((k, _number(n, -99, 1500)) for k, n in modifiers.items())
@@ -289,6 +295,8 @@ class Pathcraft:
                      complexity=old.complexity, route=old.route, modifiers=dict(old.modifiers),
                      affinities=old.affinities, conflicts=old.conflicts, path=old.path,
                      stage=old.stage, reach=max(old.reach, max(r.rank for r in new)))
+        if "weights" in changes or "drawbacks" in changes:
+            del terms["modifiers"]
         terms.update(changes)
         return self.method(key, creator, name or old.name, evidence=evidence,
                            chapters=(*old.chapters, *new), parents=(old.key,), origin="expansion",
@@ -363,9 +371,19 @@ class Pathcraft:
         return self._session.training.begin(course, person, f"{d.key} · {d.name} · {chapter}",
                                             target=chapter or None, steps=STAGES)
 
-    def trial(self, body, key, stage, *, evidence, success=True, chapter=0, costs=None,
+    def trial(self, body, key, stage, *, evidence, success=None, chapter=0, costs=None,
               course=None, spent=0, consequence=None):
-        """A keeper can attest prior work or charge elapsed study in a named training course."""
+        """Course experiments default to live resolution. Explicit outcomes attest observed work."""
+        if success is None and course is not None:
+            if costs is not None or spent or consequence:
+                raise ValueError("live experiments calculate time and costs, attest observed outcomes explicitly")
+            service = self._session.invention
+            if service.plan(body, key, chapter=chapter).stage != stage:
+                raise ValueError("use the next experimental stage")
+            return service.attempt(f"experiment/{len(self._session._journal)}", body, key,
+                                   course=course, evidence=evidence, chapter=chapter).trial
+        if success is None:
+            success = True
         c, d = self._session, self._page(key, chapter)
         body, stage, evidence = map(label, (body, stage, evidence))
         who = c.people.owner(body)
@@ -538,6 +556,7 @@ class Pathcraft:
         else:
             del self._running[body]
         c.energy._resize(body, c.energy._bodies[body][0], rank, evidence)
+        self._switched.add((owner, body))
         self._log(start, "switch", body, primary, evidence=evidence, auxiliary=auxiliary,
                   parallel=parallel, integrated=integrated, bridge=bridge, costs=costs)
         return c.energy.profile(body)
@@ -691,8 +710,13 @@ class Pathcraft:
             yield (f"{d.name} · {scale.name} ({low}–{high}) · quality {d.quality} · "
                    f"{COMPLEXITY[d.complexity - 1]} · {fit.rating}")
             history = [t for t in self.history(key) if t.person == who]
-            if fit.factor and not d.chapters:
-                yield f"Trial estimate · {self.study_minutes(body, key)} active minutes"
+            if not d.chapters:
+                yield from c.invention.brief(body, key)
+            else:
+                for row in d.chapters:
+                    if d.creator == who or (who, key, row.rank) in self._lessons:
+                        yield f"Chapter {row.rank}"
+                        yield from c.invention.brief(body, key, chapter=row.rank)
             if history:
                 latest = history[-1]
                 result = "shown" if latest.success else "setback"

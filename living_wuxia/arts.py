@@ -200,6 +200,10 @@ class Arts:
     def assess(self, key: str, body: str, *, conditions=(), costs=None,
                consequence=None) -> Readiness:
         """Scene evidence cannot substitute for a missing body, gift, agreement or law."""
+        return self._assess(key, body, conditions=conditions, costs=costs, consequence=consequence)
+
+    def _assess(self, key, body, *, conditions=(), costs=None, consequence=None, rehearsal=False):
+        """An unlearned rehearsal checks the same body and site. It cannot invoke the art."""
         key, body = label(key), label(body)
         a, c = self.ability(key), self._session
         p = c.people
@@ -207,10 +211,11 @@ class Arts:
         missing = []
         if not p._active(who).mind.can_direct(body):
             missing.append("directed attention")
-        if key not in self.repertoire(who):
+        if not rehearsal and key not in self.repertoire(who):
             missing.append("learned use")
         missing.extend(c.dao.missing(body, key))
-        missing.extend(c.pathcraft._missing(body, key))
+        if not rehearsal:
+            missing.extend(c.pathcraft._missing(body, key))
         if not self._historical:
             # Match named functions on the measured and direct paths. A wounded
             # hand need not prevent a technique performed through a different limb.
@@ -236,7 +241,7 @@ class Arts:
                 functions = ()
             missing.extend(item for item in a.functions if item not in functions)
         if a.technique:
-            if c.martial.mastery(who, a.technique) is None:
+            if not rehearsal and c.martial.mastery(who, a.technique) is None:
                 missing.append(a.technique)
             if p.mind(who).can_direct(body):
                 check = c.martial.assess(body, a.technique, conditions=context)
