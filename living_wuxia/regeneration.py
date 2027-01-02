@@ -124,6 +124,10 @@ class Regeneration:
         self._record(len(c._journal), "disruptive", art, counter, evidence, layers)
 
     def _counter(self, body, incident, art="", gift=""):
+        c = self._session
+        depth = c.dao.obstruction(c.people.owner(body), incident)
+        if depth:
+            raise ValueError(f"cleanse the Dao scar (severity {depth}) before restoring this injury")
         mark = self._marks.get((body, incident))
         if mark:
             counter, _ = self._disruptors[mark]
@@ -150,13 +154,17 @@ class Regeneration:
         c.endurance.reassess(body, incident, replace(injury, sign=evidence, blocked=blocked,
                               function=reason), evidence=evidence)
 
-    def trauma(self, impact, art):
+    def trauma(self, impact, art, scar_path=""):
         """Commit once inside a resolved attrition exchange, never during its preview."""
         body, incident = impact.body, impact.injury
         c = self._session
         losses = c.integrity.losses(body, incident)
         if not losses:
             return
+        if scar_path:
+            depth = {"graze": 1, "wound": 1, "serious": 2, "critical": 3}[impact.severity]
+            c.dao.scar(c.people.owner(body), scar_path, wound=incident, severity=depth,
+                       evidence=f"{art} left foreign intent at {impact.zone}")
         if art in self._disruptors and losses.keys() & set(self._disruptors[art][1]):
             self._marks[body, incident] = art
         # Charge only the most vulnerable common site, breaking ties in
@@ -310,7 +318,8 @@ class Regeneration:
                     if effect.person == c.people.owner(body) and effect.kind == "seal"
                     and not set(uses).isdisjoint(effect.functions))
         return (c.energy._stamp(body), len(wound), hits, learned, gifts, seals,
-                c.integrity._requirements.get((body, incident)))
+                c.integrity._requirements.get((body, incident)),
+                c.dao.profile(body, art or None).repair)
 
     def quote(self, body, incident, *, art="", gift="", layers=_FLESH, conditions=(),
               mode="complete", _legacy=False, _prior=False):
@@ -405,7 +414,8 @@ class Regeneration:
         else:
             c.reserves.check(body, costs)
         c.protection.check_release(body, costs)
-        seconds = _seconds(rank)
+        aid = c.dao.profile(body, art or None).repair
+        seconds = _seconds(rank) * Fraction(10 - aid, 10)
         world = c.atlas.place(site).world
         due = c.reading(world) + max(minimum, Fraction(seconds, 60) * (3 if deep else 1) * factor)
         stamp = self._stamp(body, incident, art, expressions, uses, _legacy)
@@ -471,6 +481,8 @@ class Regeneration:
             ability = c.arts.ability(p.art)
             if not c.arts.active(key) or not c.integrity._intact(c.arts.get(key), ability):
                 raise ValueError("the restorative technique is no longer sustained")
+        if p.repairs and c.dao.obstruction(c.people.owner(p.body), p.incident):
+            raise ValueError("foreign Dao intent now obstructs the repair")
         if "circulate" in p.uses and not c.energy.profile(p.body).circulation:
             raise ValueError("circulation through the repair site has ceased")
         if self._stamp(p.body, p.incident, p.art, p.expressions, p.uses, p.legacy) != p.stamp:

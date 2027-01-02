@@ -56,6 +56,7 @@ class Recipe:
     rank: int = 0
     functions: tuple[str, ...] = ()
     infused: bool = False
+    dao: str = ""
 
     def __post_init__(self):
         if self.action is None:
@@ -65,7 +66,7 @@ class Recipe:
                 names=("traits", "conflicts"))
         if self.kind not in _BENCH or set(self.traits) & set(self.conflicts):
             raise ValueError("choose a known craft and compatible requirements")
-        for attr in ("skill", "parent"):
+        for attr in ("skill", "parent", "dao"):
             if getattr(self, attr) != "":
                 object.__setattr__(self, attr, label(getattr(self, attr)))
         if self.parent and self.kind not in ("manual", "technique"):
@@ -111,6 +112,7 @@ class Craft:
     potency: int
     evidence: str
     state: str = "working"
+    dao_bonus: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -199,7 +201,7 @@ class Fabrication:
         c.harvest._present(maker, place)
         if r.skill:
             practice = c.people.practice(owner, r.skill)
-            if not practice.qualified or not set(practice.required_traits) <= set(c.people.body(maker).traits):
+            if not practice.qualified or not set(practice.required_traits) <= c.dao.traits(maker):
                 raise ValueError("the named qualification is unavailable")
         if r.rank and c.progression.get(owner).rank < r.rank:
             raise ValueError("the method exceeds current cultivation")
@@ -247,7 +249,8 @@ class Fabrication:
             bonus = self.factor(tool, maker, r.bench).amount
         # A hostile flame can spoil even sound material. A more exacting
         # design also takes longer. One batch uses one firing per five units.
-        score = skill + material + station + control + heat + bonus - 2 * (r.difficulty - 2)
+        insight = c.dao_world.craft(maker, r.dao, estate, r.bench) if r.dao else 0
+        score = skill + material + station + control + heat + bonus + insight - 2 * (r.difficulty - 2)
         quality = max(0, min(5, score // 3))
         units = lots[0][1] if r.kind == "pill" else 1
         turns = (units + 4) // 5
@@ -258,7 +261,7 @@ class Fabrication:
             quantity = max(1, quantity)
         potency = max(1, r.potency * quality // 3) if quality else 0
         job = Craft(estate, maker, owner, r, place, c.now, c.reading(c.atlas.place(place).world),
-                    duration, station, quality, quantity, potency, evidence)
+                    duration, station, quality, quantity, potency, evidence, dao_bonus=insight)
         design = Design(r.name, account.owner, (r.effect,), r.action, r.bench, rights=evidence)
         component = Material(f"Material quality {material}", evidence, r.limitation, r.name,
                              "Spent in the attempt.")
@@ -279,6 +282,8 @@ class Fabrication:
             fields.pop("functions")  # Keep earlier workshop journals byte-identical.
         if not r.infused:
             fields.pop("infused")
+        if not r.dao:
+            fields.pop("dao")
         event = (key, estate, maker, fields, lots, skill, evidence, material,
                  control, heat, wage, by, tool, commission)
         if r.infused:
@@ -298,7 +303,8 @@ class Fabrication:
                         origin=job.evidence, parent=r.parent or None)
         ability = Ability(r.name, job.evidence, r.action, "A declared target", r.effect,
                           f"{r.release} {r.pool}", "One application", r.limitation,
-                          "Correct the observed form", technique=key, functions=r.functions)
+                          "Correct the observed form", technique=key, functions=r.functions,
+                          path=r.dao)
         c.arts.define(key, ability, costs={r.pool: r.release} if r.release else None)
 
     def finish(self, key):
@@ -314,6 +320,12 @@ class Fabrication:
         if (c.estates.quality(job.estate, r.bench) < job.bench_quality
                 or c.estates.grade(job.estate, r.bench) < r.grade):
             raise ValueError("restore the original working conditions or abandon the attempt")
+        if r.dao and c.dao_world.craft(job.maker, r.dao, job.estate, r.bench) < job.dao_bonus:
+            raise ValueError("restore the Dao support used in the design or abandon the attempt")
+        if r.skill and r.dao:
+            practice = c.people.practice(job.owner, r.skill)
+            if not practice.qualified or not set(practice.required_traits) <= c.dao.traits(job.maker):
+                raise ValueError("restore the maker's qualification before finishing")
         if q and r.kind != "pill" and any(key in index for index in (
                 c.markets._goods, c.creation._links, c.legacies._sources,
                 c.martial._arts, c.arts._abilities)):
@@ -422,7 +434,7 @@ class Fabrication:
         work, link = c.creation._done(key), c.creation.link(key)
         if work.holder != body or link.ended or link.parts != (key,) or not link.charges:
             raise ValueError("this implement is not in working order or in hand")
-        traits = set(c.people.body(body).traits)
+        traits = c.dao.traits(body)
         if not set(r.traits) <= traits or traits.intersection(r.conflicts):
             raise ValueError("this body cannot use the implement")
         c.endurance.require(body, action)
@@ -495,6 +507,9 @@ class Fabrication:
         start = _reserve_time(c, key, pupil, place, span, dry=True)
         first = len(c._journal)
         c.legacies.study(source, pupil, _LEAF, sense=sense, observation=observation, meaning=meaning)
+        if r.dao:
+            c.paths.examine(who, r.dao, observation, interpretation=meaning,
+                            conditions=f"Read {source} at {place} by {sense}")
         _reserve_time(c, key, pupil, place, span)
         if fee:
             c.markets.pay(who, job.owner, fee, f"Instruction in {r.name}")
@@ -519,7 +534,7 @@ class Fabrication:
             if min(r.accuracy, job.quality) < 3 and not correction:
                 raise ValueError("explain how the faulty instructions were corrected")
             if not c.martial.assess(pupil, source).possible or (
-                    set(r.conflicts) & set(c.people.body(pupil).traits)):
+                    set(r.conflicts) & c.dao.traits(pupil)):
                 raise ValueError("the lesson is incompatible with this form")
         first = len(c._journal)
         novice = succeeded and c.martial.mastery(who, source) is None

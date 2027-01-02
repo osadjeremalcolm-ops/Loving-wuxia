@@ -219,7 +219,7 @@ class Legacies:
         if self.loss(key, part) or self.remaining(key) == 0:
             raise ValueError("this source no longer supplies that impression")
         c.harvest._present(body, place)
-        if sense not in c.people.body(body).senses or not c.people.mind(person).can_sense(body):
+        if sense not in c.dao.senses(body) or not c.people.mind(person).can_sense(body):
             raise ValueError("the current body cannot perceive the lesson in that way")
         if s.ware:
             c.markets._held(s.ware, c.markets.ware(s.ware).holder)

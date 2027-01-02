@@ -374,7 +374,7 @@ class FreeCreation:
         self._here(body, self._here(work.holder))
         if not batch.remaining or c.reading(batch.world) >= batch.expires:
             raise ValueError("no effective servings remain")
-        traits = c.people.body(body).traits
+        traits = c.dao.traits(body)
         concerns = [f"missing {x}" for x in batch.profile.traits if x not in traits]
         concerns.extend(f"conflict with {x}" for x in batch.profile.conflicts if x in traits)
         for serving in self.servings(body):
@@ -475,7 +475,7 @@ class FreeCreation:
             raise ValueError("this function depends on a living agreement")
         if link.place and not self._session.atlas.contains(link.place, site):
             raise ValueError("outside the reach of this source")
-        if not set(link.function.traits) <= set(self._session.people.body(actor).traits):
+        if not set(link.function.traits) <= self._session.dao.traits(actor):
             raise ValueError("the operator lacks a required trait")
         use = Activation(self._session.now, key, parts, actor, target, result, access)
         if link.charges is not None:

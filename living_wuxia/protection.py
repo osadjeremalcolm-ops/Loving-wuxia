@@ -142,7 +142,8 @@ class ProtectiveArts:
         order = self._orders.get(body)
         if not order or self._session.people.owner(body) != order.owner:
             return ()
-        return tuple(k for k in order.arts if k in self._session.arts.repertoire(order.owner))
+        return tuple(k for k in order.arts if k in self._session.arts.repertoire(order.owner)
+                     and not self._session.dao.missing(body, k))
 
     def replaces(self, body, kind):
         """Only delegate the stance buffer for types covered by the standing order."""
@@ -349,6 +350,13 @@ class ProtectiveArts:
                         continue
                     ref *= Fraction(energy_scale(target).capacity, energy_scale(rank).capacity)
             unit = ref * Fraction(3, 4000) * 100 / t.efficiency
+            dao = c.dao.profile(guardian, key)
+            if dao.path or dao.guard:
+                # Innate guard already reduced incoming pressure. Only the
+                # additional guard of this particular ward can help it again.
+                extra = max(0, dao.guard - c.dao.profile(guardian, None).guard)
+                saving = max(10 * extra, dao.saving if pool == "qi" else 0)
+                unit *= Fraction(100 - saving + 10 * dao.pressure, 100)
             practice = c.arts.ability(key).technique
             if practice:
                 level = MASTERY.index(c.martial.mastery(order.owner, practice))

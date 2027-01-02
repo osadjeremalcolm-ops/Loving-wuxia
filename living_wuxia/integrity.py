@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
+from .combat_methods import _activation
 from .endurance import Injury
 from .geography import label
 from .reserves import _exact
@@ -199,7 +200,7 @@ class Integrity:
 
     def _intact(self, w, ability):
         c = self._session
-        if (w.ability not in c.arts.repertoire(w.person)
+        if (w.ability not in c.arts.repertoire(w.person) or c.dao.missing(w.body, w.ability)
                 or c.arts.history(w.person, w.ability)[-1].when > w.when
                 or not set(ability.expressions) <= set(c.gifts.expressions(w.body))
                 or c.inner_worlds.missing(w.ability)
@@ -225,8 +226,9 @@ class Integrity:
         art, method = c.arts.ability(w.ability), c.methods.get(w.ability)
         uses = ("invoke", "reinforce", w.ability, *method.channels, *art.functions,
                 *art.traits, *art.senses, *art.expressions, *art.occupies)
+        delay = _activation(method.activation, c.dao.profile(body, w.ability))
         if (set(reading.blocked).intersection(uses)
-                or c.reading(c.atlas.place(w.place).world) < w.local + Fraction(method.activation, 60_000)
+                or c.reading(c.atlas.place(w.place).world) < w.local + Fraction(delay, 60_000)
                 or self._released_since(body, uses) > w.when
                 or not self._intact(w, art)):
             return None
@@ -288,6 +290,9 @@ class Integrity:
                 state = "active" if self._support(body, r) else "unavailable"
                 yield f"Reinforcement · {w.ability} · {state} · until local minute {w.until}"
         for incident in self._session.endurance.active(body):
+            owner = self._session.people.owner(body)
+            if scar := self._session.dao.obstruction(owner, incident):
+                yield f"{incident} · cleanse Dao scar · severity {scar}"
             if needed := self._requirements.get((body, incident)):
                 yield f"{incident} · repair requires {needed}"
         yield from self._session.regeneration.brief(body)

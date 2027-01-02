@@ -2,7 +2,7 @@
 
 from random import Random
 
-from . import other_life
+from . import dao_origins, other_life
 from .armaments import GearProfile
 from .arts import Ability
 from .campaign import PLAYER, _LABELS
@@ -161,6 +161,7 @@ def prepare(c, p, b):
         c.gifts.grant("origin/constitution", PLAYER, gift, reason="Latent opening constitution.")
     for i, gift in enumerate(b.get("gifts", [])):
         c.gifts.grant(f"origin/gift/{i}", PLAYER, Gift(**gift), reason="Keeper-established gift.")
+    dao_origins.origins(c, PLAYER, p, b, story, method=b.get("method", ""))
     public.update(_arts(c, PLAYER, "origin", b))
     return public
 
@@ -170,7 +171,7 @@ def _arts(c, person, prefix, b):
     public = {}
     for i, record in enumerate(b.get("arts", [])):
         object_fields(record, ("ability", "costs", "evidence", "combat", "release",
-                               "energy", "protection", "pierce", "disruptive"), "arts")
+                               "energy", "protection", "pierce", "disruptive", "dao"), "arts")
         key = f"{prefix}/art/{i}"
         ability = Ability(**record["ability"])
         c.arts.define(key, ability, costs=record.get("costs"))
@@ -183,7 +184,10 @@ def _arts(c, person, prefix, b):
             c.energy.method(key, evidence=record["evidence"], **record["energy"])
         if "disruptive" in record:
             c.regeneration.disruptive(key, **record["disruptive"], evidence=record["evidence"])
+        if "dao" in record:
+            dao_origins.bind_art(c, key, ability, record["dao"], record["evidence"])
         public[f"Known art {i + 1}"] = ability.name
+    dao_origins.features(c, person, b)
     return public
 
 
@@ -265,7 +269,7 @@ def contacts(c, p, b):
     for i, contact in enumerate(b.get("contacts", [])):
         object_fields(contact, ("name", "people", "age", "site", "role", "view", "history",
                                 "priorities", "rank", "secret", "career", "functions", "energy",
-                                "arts", "defence"), "contacts")
+                                "arts", "defence", "daos"), "contacts")
         key = f"contact/{i}"
         species = label(contact.get("people", "human"))
         if species not in KIN:
@@ -288,6 +292,7 @@ def contacts(c, p, b):
             c.reserves.set(key, "stamina", opening_stamina(rank, 12), reason="Rested on arrival.")
             c.energy.adopt(key, constitution=Constitution(**contact.get("energy", {})),
                            centre=KIN[species].centre, evidence=story.proof if story else history)
+        dao_origins.origins(c, key, p, contact, story)
         _arts(c, key, key, contact)
         c.personality.set(key, Temperament(contact.get("priorities", ("livelihood", "safety"))),
                           reason=history)

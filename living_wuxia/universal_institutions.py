@@ -8,7 +8,7 @@ An affiliation carries exactly the rights recorded at the opening.
 from dataclasses import asdict, replace
 from random import Random
 
-from . import ruined_grounds
+from . import dao_origins, ruined_grounds
 from .birth_clans import CLAN, INNER, OUTER, _LINES
 from .cultivation_history import (establish_npc, opening_history, opening_rank,
                                   opening_stamina)
@@ -131,7 +131,7 @@ def resolve(seed, clan, sect, p, *, survey=True):
             record = _founder(rng, spec)
         else:
             record = _branch(rng, spec, kind, p, survey=survey)
-            for key in ("teacher_age", "career"):
+            for key in ("teacher_age", "career", "daos"):
                 if key in spec:
                     record[key] = spec[key]
             opening_history(record, _teacher_age(record, KIN[p["people"]]), record["rank"])
@@ -176,7 +176,9 @@ def _instructor(c, key, branch, p, art):
     c.personality.set(who, Temperament(values), reason=reason)
     c.people.set_practice(who, art.name, Practice(True, teaching=True, available=True),
                           reason=reason)
-    establish_npc(c, who, branch, age, branch["rank"], reason, (art.name,))
+    story = establish_npc(c, who, branch, age, branch["rank"], reason, (art.name,))
+    dao_origins.origins(c, who, p, branch, story, method=art.name)
+    dao_origins.features(c, who, branch)
     c.reserves.set(who, "stamina", opening_stamina(branch["rank"], 16), reason="Rested before the first lesson.")
     c.energy.adopt(who, centre=kin.centre, evidence=reason)
     return who

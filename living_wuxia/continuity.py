@@ -189,6 +189,8 @@ class Continuity(Threads):
         if c.economy.keys() or c.estates.keys():
             from .living_world import local_brief
             facts += tuple(local_brief(c, body, focus))
+        from .dao_origins import dao_brief
+        facts += tuple(dao_brief(c, (owner, *(a.actor for a in actors))))
         facts += tuple(c.combat.brief(body))
         return Briefing(self.player(*focus, limit=limit), tuple(_instructions(c, owner, body, limit)),
                         facts, actors, len(c._journal))

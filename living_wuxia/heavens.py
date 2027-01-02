@@ -123,6 +123,11 @@ class Heavens:
         return local.difference(self._bonds[k].law for k in self._targets.get(site, ())
                                 if self._bonds[k].operation == "exception" and self.active(k))
 
+    def suspended(self, site, law):
+        """Check exceptions without following other grants back through their sources."""
+        return any(self._bonds[k].operation == "exception" and self._bonds[k].law == law
+                   and self.active(k) for k in self._targets.get(site, ()))
+
     def project(self, key, body, operation, destination, law, *, qi=None, duration, evidence,
                 anchors=(), result=""):
         """Project a local law for duration in destination minutes. No ambient propagation."""
@@ -173,7 +178,8 @@ class Heavens:
             # A paid cycle preserves one pattern through the loss of its source.
             if row.operation == "cycle":
                 return True
-            if self._authority(row.body, row.operation, opening=False) != row.owner:
+            if (self._authority(row.body, row.operation, opening=False) != row.owner
+                    or not c.dao_world._uphold(key)):
                 return False
         except (KeyError, ValueError):
             return False

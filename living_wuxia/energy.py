@@ -166,7 +166,7 @@ class Energy:
         c = self._session
         if body not in self._gifts:
             return baseline
-        available = {"gift": c.gifts.expressions(body), "trait": c.people.body(body).traits,
+        available = {"gift": c.gifts.expressions(body), "trait": c.dao.traits(body),
                      "root": c.roots.responses(body), "function": c.progression.available(c.people.owner(body))}
         for (source, name), (boost, _) in self._gifts[body].items():
             if name not in available[source]:
@@ -208,11 +208,12 @@ class Energy:
             r = c.integrity.assess(body)
             damaged = Fraction(min(n for n in (r.meridians, r.foundation, 100) if n is not None), 100)
         if path:
+            traits = c.dao.traits(body)
             prior = None
             for key in path:
                 road = c.channels.get(body, key)
                 if (road.opening != "independent" or prior and prior != road.start
-                        or not set(road.traits) <= set(c.people.body(body).traits)
+                        or not set(road.traits) <= traits
                         or not set(road.responses) <= set(c.roots.responses(body))
                         or not set(road.gifts) <= c.gifts.expressions(body)):
                     flow = 0
@@ -392,18 +393,24 @@ class Energy:
                         if spec.attack_m and spec.attack_m[1] else 1)
         if seconds:
             cost += seconds * self.cost(body, "upkeep", rank=grade, factor=factor)
-        total = max(cost * footprint * reach_factor, c.arts._charges[art].get("qi", 0))
+        # Refine the variable work once. A measured offering is still due in
+        # full and prepayment is still actual qi. Keep the undiscounted base so
+        # sustained upkeep inherits the same ratio through total / base.
+        saving = c.dao.profile(body, art).saving
+        total = max(cost * footprint * reach_factor * Fraction(100 - saving, 100),
+                    c.arts._charges[art].get("qi", 0))
         bonus = {"advanced": 1, "defence": 2, "signature": 3, "ultimate": 5,
                  "forbidden": 6}.get(tier, 0)
         concentration = int(p.density >= 2) - int(p.density < 1) - int(p.purity < Fraction(3, 4))
         force = (3 * (grade - p.rank) + bonus + concentration
                  + max(-3, min(3, p.quality - p.rank)))
         if path:
+            traits = c.dao.traits(body)
             self._validate_path(body, path)
             for key in path:
                 road = c.channels.get(body, key)
                 if (road.opening != "independent" or not set(road.requires) <= set(conditions)
-                        or not set(road.traits) <= set(c.people.body(body).traits)
+                        or not set(road.traits) <= traits
                         or not set(road.gifts) <= c.gifts.expressions(body)
                         or not set(road.responses) <= set(c.roots.responses(body))):
                     raise ValueError("the chosen meridian path is unavailable")
@@ -433,6 +440,8 @@ class Energy:
         c, evidence = self._session, label(evidence)
         qi, conditions = minutes(qi, "stored charge", positive=True), _distinct(conditions)
         p = self.price(body, art, conditions=conditions)
+        if c.dao.missing(body, art):
+            raise ValueError("restore the Dao support before gathering")
         stamp = self._stamp(body)
         who = c.people.owner(body)
         if art not in c.arts.repertoire(who) or qi > p.due:

@@ -230,7 +230,7 @@ class Channels:
             if prior.end == self.get(body, item.path[0]).start:
                 loops.append(index)
 
-        traits = c.people.body(body).traits
+        traits = c.dao.traits(body)
         expressions = c.gifts.expressions(body)
         responses = c.roots.responses(body)
         supplies = set()
