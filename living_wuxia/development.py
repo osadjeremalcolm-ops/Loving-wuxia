@@ -86,6 +86,7 @@ class Development:
     def refine(self, body, lot, amount, *, course, evidence):
         start = len(self._c._journal)
         result = method_refining.refine(self._c, body, lot, amount, course=course, evidence=evidence)
+        self._c.cultivation._session_credit(body, course, held=True)
         self._log(start, "refine", body, lot, str(F(amount)), course, evidence, str(result.delta))
         return result
 
@@ -187,6 +188,7 @@ class Development:
         updated = replace(row, progress=F(0) if proof else progress,
                           proofs=row.proofs + ((proof,) if proof else ()))
         self._courses[course] = updated
+        c.cultivation._session_credit(body, course, held=not q.support.borrowed)
         self._log(start, "practise", course, str(duration), evidence, asdict(proof) if proof else None,
                   str(updated.progress), {k: str(n) for k, n in costs.items()})
         return updated
@@ -332,6 +334,7 @@ class Development:
 
     def brief(self, body):
         """Keeper only. Distinguish the active method from missing or inaccessible pages."""
+        yield from self._c.cultivation.brief(body)
         c, s = self._c, self.support(body)
         if not s:
             return

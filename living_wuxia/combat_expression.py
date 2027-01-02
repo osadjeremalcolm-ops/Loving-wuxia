@@ -118,7 +118,9 @@ class Expressions:
         if row and row[0] == self._session.methods._form(body):
             return row
 
-    def profile(self, body, base):
+    def profile(self, body, base, *, measured=()):
+        if base.rank and self._session.cultivation.get(body):
+            return self._session.cultivation._combat(body, base, measured)
         row = self._live(body)
         if not row or not base.rank:
             return base

@@ -11,6 +11,7 @@ from fractions import Fraction
 
 from .endurance import Injury
 from .geography import label
+from .inner_practice import InternalPractice
 from .harvest import _count
 from .lifetime_scale import LifeScale, life_scale
 from .progression import Breakthrough, Demonstration
@@ -109,9 +110,10 @@ class Outlook:
         return life_scale(self.target.rank)
 
 
-class Cultivation:
+class Cultivation(InternalPractice):
     def __init__(self, session):
         self._session = session
+        self._init_practice()
         self._examined = set()
         self._trials = {}
         self._drills = {}

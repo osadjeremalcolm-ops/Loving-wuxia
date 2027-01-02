@@ -122,8 +122,9 @@ class Energy:
                                    output=pool.outlet / s.outlet) if pool.capacity and pool.outlet else constitution
         first = len(c._journal)
         if s.capacity and (body, "qi") not in c.reserves._history:
-            limit = s.capacity * constitution.dantian * constitution.density
-            outlet = min(limit, s.outlet * constitution.output)
+            factors = c.cultivation._config(body, constitution)
+            limit = s.capacity * factors.dantian * factors.density
+            outlet = min(limit, s.outlet * factors.output)
             c.reserves.set(body, "qi", Reserve(limit if full else 0, limit, outlet, centre=centre),
                            reason=evidence)
         self._bodies[body] = constitution, path, centre, evidence
@@ -194,7 +195,7 @@ class Energy:
         s = energy_scale(rank)
         pool = c.reserves.get(body, "qi") if (body, "qi") in c.reserves._history else Reserve(0, 0, 0)
         cfg, path = self._bodies[body][:2] if self.tracked(body) else (Constitution(), ())
-        cfg = self._modifiers(body, c.pathcraft._configure(body, cfg))
+        cfg = self._modifiers(body, c.pathcraft._configure(body, c.cultivation._config(body, cfg)))
         quality = min(30, max(1, rank + cfg.quality_shift)) if rank >= 2 else 0
         uptake = cfg.absorption
         if self.tracked(body) and c.roots.history(body):
@@ -222,6 +223,9 @@ class Energy:
         if not self.tracked(body):
             flow = pool.outlet
         outlet = pool.outlet
+        native = c.instinct.limit(body)
+        if native is not None:
+            outlet = min(outlet, native)
         if body in c.pathcraft._running:
             outlet = min(outlet, s.outlet * cfg.output)
         return EnergyProfile(rank, pool.amount, pool.capacity, outlet * damaged, flow * damaged,
@@ -246,7 +250,7 @@ class Energy:
         centre = self._bodies[body][2]
         old = (c.reserves.get(body, "qi") if (body, "qi") in c.reserves._history
                else Reserve(0, 0, 0, centre=centre))
-        cfg = c.pathcraft._configure(body, cfg, structural=True)
+        cfg = c.pathcraft._configure(body, c.cultivation._config(body, cfg), structural=True)
         limit = s.capacity * cfg.dantian * cfg.density
         if old.amount > limit:
             c.reserves._sustain(body, "qi", old.amount - limit, 0, evidence, None)
@@ -260,6 +264,7 @@ class Energy:
             return
         c = self._session
         first = len(c._journal)
+        c.cultivation._on_rank(person, old, after)
         for body, (cfg, _, _, _) in self._bodies.items():
             if c.people._owners.get(body) == person:
                 self._resize(body, cfg, c.incarnations.rank(body, after.rank), after.reason)

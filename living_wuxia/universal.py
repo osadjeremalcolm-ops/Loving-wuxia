@@ -5,7 +5,7 @@ from secrets import token_hex
 
 from .campaign import CharacterDraft, PLAYER, _confirm
 from .chronicle import Chronicle, _unique_fields
-from .cultivation_history import player_history
+from . import beast_origins
 from .geography import label
 from .universal_rolls import FIELDS, bind, encode, normalise, settle
 
@@ -83,7 +83,7 @@ class WorldDraft(CharacterDraft):
         if not self._filled:
             raise ValueError("fill the draft before reviewing a career")
         p = self.facts()
-        return player_history(normalise(self._fixed), int(p["age"]), int(p["rank"]))
+        return beast_origins.history(normalise(self._fixed), int(p["age"]), int(p["rank"]))
 
     def preview(self):
         self._open()
@@ -93,6 +93,10 @@ class WorldDraft(CharacterDraft):
         lines = [f"Reed Sky  ◇  {p['name']} · {p['age']} · {p['gender']} · {p['form_name']}",
                  f"{p[p['site']]} · {p['district']} · {p['polity']} · {p['land']}",
                  p["arrival"].capitalize()]
+        if "maturity" in p:
+            lines.append(f"{p['maturity']} · {p['training']}")
+            lines.append("Ready for review. Spirit root untested.")
+            return "\n".join(lines)
         if p["arrival"] != "transmigrated":
             lines.extend(p[k] for k in ("profession", "household", "clan", "school") if k in p)
             family = self.plan("family")
@@ -144,7 +148,9 @@ class WorldDraft(CharacterDraft):
         place = universal_map.establish(c, loc)
         universal_kin.community(c, p, family)
         lines = arrive(c, p, b, family)
+        beast_origins.register(c, p, b)
         arts = prepare(c, p, b)
+        beast_origins.enrol(c, p, b, arts)
         kin = universal_kin.establish(c, p, family)
         affiliations = universal_institutions.establish(c, p, org)
         cast = contacts(c, p, b)
@@ -152,18 +158,22 @@ class WorldDraft(CharacterDraft):
         standing_orders(c, b)
         from .living_world import bootstrap
         bootstrap(c, p, b, loc, family, org)
+        wild = beast_origins.wild(b)
         if p["arrival"] == "transmigrated":
             lines.update({k: arts[k] for k in ("Realm", "Stamina", "Qi") if k in arts})
             lines["Evidence"] = "A district slip bears this body's name, age and a local map."
+            if wild:
+                lines["Evidence"] = "Something moves at your bidding. This body is unfamiliar."
             if "founding" in p:
                 lines.update({k: affiliations[k] for k in (
                     "Sect", "Grounds", "Rights", "Roll at founding", "Condition on arrival")
                     if k in affiliations})
         else:
-            lines.update({**place, **arts, **kin, **affiliations})
+            lines.update(arts if wild else {**place, **arts, **kin, **affiliations})
         lines.update(items)
-        for road in ("home-market", "market-home", "market-beyond", "beyond-market"):
-            c.atlas.report(PLAYER, road, "District route map.")
+        if not wild:
+            for road in ("home-market", "market-home", "market-beyond", "beyond-market"):
+                c.atlas.report(PLAYER, road, "District route map.")
         _confirm(c, lines)
         opening(c, p, b, loc, family, lines, cast, brief)
 

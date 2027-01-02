@@ -37,6 +37,10 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Cultivate in your own way
+
+[**Package XL · Internal progression and cultivation paths**](docs/internal-progression.md) follows practitioners through four stages in each of thirty realms. Try [life as a wild carp](docs/beast-openings.md), [a beast's first adaptation](docs/beast-cultivation.md) or [a firing that changes the alchemist](docs/soul-fire.md). Run `python3 -m living_wuxia.path_examples` for two short scenes with replay checks, or `python3 -m living_wuxia.path_examples 11` for ten ways to demonstrate Domain Formation.
+
 ## Make something in the Reed Sky
 
 [**Package XXXIX · Cultivation under a method**](docs/method-progression.md) follows a pupil from a damaged or directly taught chapter to paid refining, foundation practice and a consensual breakthrough test. The guide compares identical Realm XI pupils under four different inheritances.
