@@ -158,6 +158,7 @@ class LastResort:
                 or function not in c.progression.available(owner)):
             raise ValueError("the prepared function needs a connected secondary body of the same person")
         # The destination can be off focus. Check its impairments without moving the mind.
+        c.incarnations.ready(vessel, "receive")
         target = c.integrity.assess(vessel)
         if (not target.vitality or target.spirit <= 32
                 or set(target.blocked).intersection(("concentration", "receive", function))

@@ -1092,6 +1092,10 @@ def main() -> None:
                           help="open a Phase VII scene (defaults to the paper shop)")
     examples.add_argument("--inner", choices=_INTERIORS, nargs="?", const="stones",
                           help="open a Phase VIII scene (defaults to the green stones)")
+    examples.add_argument("--workshop", action="store_true",
+                          help="rebuild a ruined school and test its first invention")
+    examples.add_argument("--creation", nargs=2, type=int, metavar=("GRADE", "REALM"),
+                          help="compare creation power 1–44 and cultivation realm 1–30")
     examples.add_argument("--dao", choices=(*_DAO, *map(str, range(len(REALMS) + 1))),
                           nargs="?", const="ladder", help="open a Phase IX scene or inspect Dao by rank")
     examples.add_argument("--heaven", choices=_HEAVEN, nargs="?", const="terrace",
@@ -1422,6 +1426,21 @@ def main() -> None:
             print(f"Full or better  {100 * spread.full}%")
             print(f"Including partial  {100 * spread.at_least_partial}%")
         return
+    if args.creation:
+        if args.save:
+            parser.error("a grade comparison has no campaign to save")
+        from .grades import creation_guide
+        try:
+            g = creation_guide(*args.creation)
+        except (TypeError, ValueError) as exc:
+            parser.error(str(exc))
+        print(f"Grade {g.power.index} · {g.power.name} · usual realms {g.power.realms[0]}–{g.power.realms[1]}")
+        print(f"Realm {g.realm} · {realm(g.realm).name} · {g.fit}")
+        print(f"Reference qi {g.qi:,} · single release {g.outlet:,}")
+        if g.prepared_m:
+            print(f"Prepared reach {g.prepared_m[0]:,}–{g.prepared_m[1]:,} m")
+        print("Confirm the source, operator, condition and actual cost before resolving the use.")
+        return
     if args.realm is not None or args.dao and args.dao.isdecimal():
         if args.save:
             parser.error("a realm lookup has no session to save")
@@ -1435,7 +1454,10 @@ def main() -> None:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.pine_pass:
+    if args.workshop:
+        from .reed_workshop import rehearsal
+        session = rehearsal()
+    elif args.pine_pass:
         from .pine_pass import pine_pass
         session = pine_pass()
         print(session.scenes.inspect())

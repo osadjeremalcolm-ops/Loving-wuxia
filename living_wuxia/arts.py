@@ -210,6 +210,7 @@ class Arts:
         if key not in self.repertoire(who):
             missing.append("learned use")
         missing.extend(c.dao.missing(body, key))
+        missing.extend(c.pathcraft._missing(body, key))
         if not self._historical:
             # Match named functions on the measured and direct paths. A wounded
             # hand need not prevent a technique performed through a different limb.
@@ -258,6 +259,8 @@ class Arts:
         occupied = tuple(slot for slot in a.occupies if slot in busy)
         charges = {**self._charges[key], **_costs(costs)}
         shortage = ""
+        if c.pathcraft._physical(body, key) and not missing:
+            charges["stamina"] = max(charges.get("stamina", 0), c.pathcraft._stamina(body, key))
         scaled = c.energy.scaled(body, key)
         if scaled:
             try:

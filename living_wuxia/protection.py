@@ -400,7 +400,10 @@ class ProtectiveArts:
         depth = pressure(hit.force, target.defence(m.kind), shell, margin)
         committed = {s.body: dict(s.costs) for s in (hit, target)}
         area = bool(hit.method.area)
-        r = self.quote(f, target.body, m.kind, max(0, depth - target.buffer - target.ward),
+        remaining = max(0, depth - target.buffer - target.ward)
+        if remaining and c.formations._protected:
+            remaining -= c.formations._shield(f, target.body, m.kind, remaining, "", preview=True)
+        r = self.quote(f, target.body, m.kind, remaining,
                        zone=m.zone, actor=hit.body, art=m.art, committed=committed,
                        area=area, _preview=row)
         if r and r.mode == "convert" and not area:

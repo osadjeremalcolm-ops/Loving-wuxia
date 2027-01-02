@@ -280,7 +280,7 @@ class Economy:
         self.terms(key, product)
         return tuple(self._sales.get((key, product), ()))
 
-    def quote(self, key, product, *, quality=3, grade=1, replacement=0, freight=0):
+    def quote(self, key, product, *, quality=3, grade=1, replacement=0, freight=0, division=1):
         e, t = self.get(key), self.terms(key, product)
         _percent(grade, 1, len(POWER))
         _percent(quality, 1, 5)
@@ -304,7 +304,10 @@ class Economy:
             pressure += 50 * (t.normal + orders + recent // 2 - stock) // t.normal
             pressure = max(60, min(200, pressure))
         quality_factor = (50, 75, 100, 135, 180)[quality - 1]
-        local = Fraction(t.reference * e.price_level * quality_factor * 2**(grade - 1), 10000)
+        _percent(division, 1, 4)
+        from .grades import grade as division_grade
+        local = (Fraction(t.reference * e.price_level * quality_factor, 10000)
+                 * division_grade(4 * (grade - 1) + division).market_factor)
         base = max(local, _count(replacement, zero=True))
         delivered = (base + t.freight + _count(freight, zero=True)) * Fraction(100, 100 - t.loss)
         unit = max(1, int(delivered * pressure * t.demand / 10000 + Fraction(1, 2)))

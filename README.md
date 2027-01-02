@@ -37,6 +37,10 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Make something in the Reed Sky
+
+[**Package XXXVII · Free creation**](docs/creation.md) covers the 44 grades, 30 cultivation realms and 220 design responsibilities. Run `python3 -m living_wuxia --workshop` to repair a school, build its rain chime and verify the resulting campaign. Use `python3 -m living_wuxia --creation 24 11` for the keeper's grade comparison. The [architecture guide](docs/creation-architecture.md) follows the actual money, materials and admissions through both jobs.
+
 ## Follow a personal Dao
 
 [**Package XXXVI · Dao, comprehension and supernatural authority**](docs/dao.md) connects evidence of discovery to the arts a practitioner can use. Start with [character histories](docs/dao-origins.md), [a measured exchange](docs/dao-combat.md) or [a school furnace and a law of the inner world](docs/dao-world.md). Run `python3 -m living_wuxia --dao 11` to see a realm reference without opening a campaign.

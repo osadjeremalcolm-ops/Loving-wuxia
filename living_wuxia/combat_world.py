@@ -301,8 +301,12 @@ class Battlefields:
         distance = 0
         exposed = ()
         if formation:
-            kind, d, why = self._get(formation, body, purpose, ("formation", "domain"))
-            if kind == "formation":
+            kind, d, why = self._get(formation, body, purpose, ("formation", "domain", "network"))
+            if kind == "network":
+                circuit = c.formations._support(d, body, site)
+                value = circuit.strength
+                helpers.extend(b for b in circuit.operators if b != body)
+            elif kind == "formation":
                 _, bodies, value = self._line(d, body, site)
                 helpers.extend(b for b in bodies if b != body)
             else:
@@ -364,8 +368,10 @@ class Battlefields:
         paid = self.support(body, target, **options)
         start = len(c._journal)
         if formation:
-            kind, d, why = self._get(formation, body, purpose, ("formation", "domain"))
-            if kind == "formation":
+            kind, d, why = self._get(formation, body, purpose, ("formation", "domain", "network"))
+            if kind == "network":
+                c.formations._support(d, body, site, pay=True)
+            elif kind == "formation":
                 terms, _, _ = self._line(d, body, site)
                 invoke_formation(c, d["objective"], d["duties"], **terms,
                                  answer=result, reason=why, consequence=purpose)

@@ -95,7 +95,7 @@ class Energy:
 
     def _rank(self, body):
         c = self._session
-        return c.progression.get(c.people.owner(body)).rank
+        return c.incarnations.rank(body, c.progression.get(c.people.owner(body)).rank)
 
     def adopt(self, body, *, evidence, constitution=None, centre="lower field", full=True,
               path=()):
@@ -194,7 +194,7 @@ class Energy:
         s = energy_scale(rank)
         pool = c.reserves.get(body, "qi") if (body, "qi") in c.reserves._history else Reserve(0, 0, 0)
         cfg, path = self._bodies[body][:2] if self.tracked(body) else (Constitution(), ())
-        cfg = self._modifiers(body, cfg)
+        cfg = self._modifiers(body, c.pathcraft._configure(body, cfg))
         quality = min(30, max(1, rank + cfg.quality_shift)) if rank >= 2 else 0
         uptake = cfg.absorption
         if self.tracked(body) and c.roots.history(body):
@@ -221,7 +221,10 @@ class Energy:
                 prior, flow = road.end, min(flow, road.limit)
         if not self.tracked(body):
             flow = pool.outlet
-        return EnergyProfile(rank, pool.amount, pool.capacity, pool.outlet * damaged, flow * damaged,
+        outlet = pool.outlet
+        if body in c.pathcraft._running:
+            outlet = min(outlet, s.outlet * cfg.output)
+        return EnergyProfile(rank, pool.amount, pool.capacity, outlet * damaged, flow * damaged,
                              quality, cfg.purity, cfg.density, cfg.control,
                              s.absorption_per_second * uptake * damaged,
                              s.regeneration_per_second * cfg.renewal * damaged, pool.centre)
@@ -243,6 +246,7 @@ class Energy:
         centre = self._bodies[body][2]
         old = (c.reserves.get(body, "qi") if (body, "qi") in c.reserves._history
                else Reserve(0, 0, 0, centre=centre))
+        cfg = c.pathcraft._configure(body, cfg, structural=True)
         limit = s.capacity * cfg.dantian * cfg.density
         if old.amount > limit:
             c.reserves._sustain(body, "qi", old.amount - limit, 0, evidence, None)
@@ -258,7 +262,7 @@ class Energy:
         first = len(c._journal)
         for body, (cfg, _, _, _) in self._bodies.items():
             if c.people._owners.get(body) == person:
-                self._resize(body, cfg, after.rank, after.reason)
+                self._resize(body, cfg, c.incarnations.rank(body, after.rank), after.reason)
                 self._life(body, after.rank)
         del c._journal[first:]
 
@@ -342,9 +346,9 @@ class Energy:
     def scaled(self, body, art):
         """A measured price wins. Unpriced supernatural combat arts use a reference cost."""
         if art in self._arts:
-            return True
+            return not self._session.pathcraft._physical(body, art)
         c = self._session
-        if (not self.tracked(body) or art not in c.arts._charges or art not in c.methods._methods
+        if (art in c.pathcraft._designs or not self.tracked(body) or art not in c.arts._charges or art not in c.methods._methods
                 or "qi" in c.arts._charges[art] or self._rank(body) < 2):
             return False
         method = c.methods.get(art)
@@ -397,9 +401,11 @@ class Energy:
         # full and prepayment is still actual qi. Keep the undiscounted base so
         # sustained upkeep inherits the same ratio through total / base.
         saving = c.dao.profile(body, art).saving
-        total = max(cost * footprint * reach_factor * Fraction(100 - saving, 100),
+        total = max(cost * footprint * reach_factor * Fraction(100 - saving, 100)
+                    * c.pathcraft._expense(body, art),
                     c.arts._charges[art].get("qi", 0))
-        bonus = {"advanced": 1, "defence": 2, "signature": 3, "ultimate": 5,
+        bonus = {"advanced": 1, "defence": 2, "major": 2, "signature": 3,
+                 "supreme": 4, "ultimate": 5,
                  "forbidden": 6}.get(tier, 0)
         concentration = int(p.density >= 2) - int(p.density < 1) - int(p.purity < Fraction(3, 4))
         force = (3 * (grade - p.rank) + bonus + concentration

@@ -187,9 +187,12 @@ class Cosmos:
 
     def supported(self, world: str) -> bool:
         """Loss of an essential parent interrupts crossings until support is resolved."""
-        active = self._session.interiors.active
-        return active(world) and (world not in self._history or
-                                  all(active(k) for k in self.ancestors(world)))
+        c = self._session
+        world = label(world)
+        if not c.interiors.active(world) or not c.worldcraft.supported(world):
+            return False
+        return world not in self._history or all(
+            c.interiors.active(k) and c.worldcraft.supported(k) for k in self.ancestors(world))
 
     def laws(self, world: str) -> tuple[str, ...]:
         """Address, proximity and clock parentage never import laws."""

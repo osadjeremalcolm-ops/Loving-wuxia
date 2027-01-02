@@ -145,6 +145,8 @@ class Endurance:
         """Named uses require voluntary control. Passive flows can omit uses."""
         body = self._session.reserves._body(body)
         uses = _distinct(uses)
+        if uses:
+            self._session.incarnations.ready(body, *uses)
         people = self._session.people
         if uses and not people._active(people.owner(body)).mind.can_direct(body):
             raise ValueError("the body cannot perform this deliberately")

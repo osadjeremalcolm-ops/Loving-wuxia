@@ -98,6 +98,14 @@ from .pastimes import Pastimes
 from .paths import Paths
 from .dao import DaoPractice
 from .dao_world import DaoWorld
+from .studio import Studio
+from .worldcraft import Worldcraft
+from .architecture import Architecture
+from .incarnations import Incarnations
+from .formations import Formations
+from .treasures import Treasures
+from .pathcraft import Pathcraft
+from .alchemy import Alchemy
 from .people import People
 from .personality import Personality
 from .requests import Requests
@@ -135,7 +143,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 57)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 58)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -321,6 +329,14 @@ class Chronicle:
         self.simulation = Simulation(self)
         self.recap = WorldRecap(self)
         # First supporting format and owner of each journal event family.
+        self.alchemy = Alchemy(self)
+        self.pathcraft = Pathcraft(self)
+        self.treasures = Treasures(self)
+        self.formations = Formations(self)
+        self.incarnations = Incarnations(self)
+        self.architecture = Architecture(self)
+        self.studio = Studio(self)
+        self.worldcraft = Worldcraft(self)
         self._services = {
             "atlas": (2, self.atlas),
             "people": (3, self.people),
@@ -353,6 +369,14 @@ class Chronicle:
             "path": (9, self.paths),
             "dao": (56, self.dao),
             "dao_world": (56, self.dao_world),
+            "studio": (57, self.studio),
+            "worldcraft": (57, self.worldcraft),
+            "architecture": (57, self.architecture),
+            "incarnations": (57, self.incarnations),
+            "formations": (57, self.formations),
+            "treasures": (57, self.treasures),
+            "pathcraft": (57, self.pathcraft),
+            "alchemy": (57, self.alchemy),
             "heaven": (10, self.heaven),
             "karma": (10, self.karma),
             "reading": (10, self.readings),
@@ -583,6 +607,7 @@ class Chronicle:
             self._clocks[name].reading += delta
         self._time += duration
         self.renewal_flow._advance(elapsed, renewal)
+        self.incarnations._expire()
 
     def link(self, name: str, route: Passage) -> None:
         name = _label(name)
@@ -717,6 +742,8 @@ class Chronicle:
                                       self.combat, self.expressions, self.integrity, self.heavens,
                                       self.energy, self.renewal_flow, self.spiritual_resources,
                                       self.regeneration, self.last_resort, self.battlefield_damage,
+                                      self.studio, self.architecture, self.worldcraft, self.alchemy,
+                                      self.formations, self.incarnations, self.pathcraft, self.treasures,
                                       self.defences, self.protection, self.sustained)
                                 and self._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
