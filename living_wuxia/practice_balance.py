@@ -256,7 +256,7 @@ class PracticeBalance:
         """The player may see the terms of a drill. Keep its projected odds private."""
         c = self._session
         who = c.people.owner(body)
-        lines = []
+        lines = list(c.development.brief(body))
         if course is not None or "foundation" in c.training.courses(who):
             key = course or "foundation"
             work = _course(c, body, key)

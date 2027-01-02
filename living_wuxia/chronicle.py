@@ -106,6 +106,7 @@ from .formations import Formations
 from .treasures import Treasures
 from .pathcraft import Pathcraft
 from .invention import Invention
+from .development import Development
 from .alchemy import Alchemy
 from .people import People
 from .personality import Personality
@@ -144,7 +145,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 59)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 60)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -333,6 +334,7 @@ class Chronicle:
         self.alchemy = Alchemy(self)
         self.pathcraft = Pathcraft(self)
         self.invention = Invention(self)
+        self.development = Development(self)
         self.treasures = Treasures(self)
         self.formations = Formations(self)
         self.incarnations = Incarnations(self)
@@ -379,6 +381,7 @@ class Chronicle:
             "treasures": (57, self.treasures),
             "pathcraft": (57, self.pathcraft),
             "invention": (58, self.invention),
+            "development": (59, self.development),
             "alchemy": (57, self.alchemy),
             "heaven": (10, self.heaven),
             "karma": (10, self.karma),
@@ -747,7 +750,7 @@ class Chronicle:
                                       self.regeneration, self.last_resort, self.battlefield_damage,
                                       self.studio, self.architecture, self.worldcraft, self.alchemy,
                                       self.formations, self.incarnations, self.pathcraft, self.treasures,
-                                      self.invention, self.defences, self.protection, self.sustained)
+                                      self.invention, self.development, self.defences, self.protection, self.sustained)
                                 and self._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:
