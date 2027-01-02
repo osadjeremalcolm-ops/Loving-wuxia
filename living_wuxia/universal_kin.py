@@ -3,6 +3,7 @@
 from random import Random
 import re
 
+from . import dao_origins
 from .background import Rehearse
 from .cultivation_history import (establish_npc, opening_history, opening_rank,
                                   opening_stamina)
@@ -29,7 +30,7 @@ _FORTUNES = {
 _PARENTS = ("parent", "second-parent")
 _KIN = (*_PARENTS, "grandparent")
 _MEMBER_FIELDS = {"role", "name", "relation", "age", "people", "state", "profession",
-                  "rank", "ambition", "exercise", "attitude", "career"}
+                  "rank", "ambition", "exercise", "attitude", "career", "daos"}
 _FAMILY_FIELDS = {"kind", "name", "status", "history", "belief", "duty", "treasury",
                   "order", "ordinal", "siblings", "members", "parents", "grandparent"}
 _WORK = ("road surveyor", "weaver", "lamp maker", "animal keeper", "copyist", "courier")
@@ -65,7 +66,7 @@ def _overrides(entries):
             raise ValueError("give a relative's exercise a matching ambition")
         if "age" in row:
             _number(row["age"], "age")
-        result[role] = {k: v if k in ("rank", "age", "career") else label(v) for k, v in row.items()}
+        result[role] = {k: v if k in ("rank", "age", "career", "daos") else label(v) for k, v in row.items()}
     return result
 
 
@@ -124,7 +125,7 @@ def _relative(seed, p, role, row, kind, age, relation, taken):
     return dict(role=role, name=name, people=people, age=age, state=state,
                 relation=row.get("relation", relation), appearance=rng.choice(kin.appearances),
                 profession=row.get("profession", "learner" if young else rng.choice(trades)),
-                rank=rank, **({"career": row["career"]} if "career" in row else {}),
+                rank=rank, **{k: row[k] for k in ("career", "daos") if k in row},
                 motive=motive, ambition=ambition, exercise=exercise,
                 attitude=row.get("attitude", view))
 
@@ -256,6 +257,8 @@ def _register(c, p, family, member, index):
     c.souls.trace(key, key, basis=evidence)
     story = establish_npc(c, key, member, member["age"], member["rank"],
                           "Household record of prior cultivation.")
+    dao_origins.origins(c, key, p, member, story)
+    dao_origins.features(c, key, member)
     c.households.recognise("hearth", key, "player", member["relation"], evidence=evidence)
     c.social.record(key, "player", "kinship", member["attitude"], reason=evidence)
     if family["belief"]:

@@ -125,6 +125,8 @@ class Endurance:
         past = self._injuries[body, key]
         if past[-1].injury is None:
             raise ValueError("the condition was already cleared")
+        if injury is None and self._session.dao.obstruction(self._session.people.owner(body), key):
+            raise ValueError("cleanse the Dao scar before clearing the wound")
         row = Assessment(self._session.now, injury, label(evidence))
         integrity = self._session.integrity
         prior = integrity.assess(body).blocked if injury is None and integrity.tracked(body) else ()

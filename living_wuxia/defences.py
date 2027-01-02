@@ -51,7 +51,7 @@ class Defences:
             w = c.arts.get(working)
             field = c.expressions.field(working)
             if (not field or not field[0] or w.body != body or w.place != c.atlas.position(body)
-                    or w.person != c.people.owner(body)):
+                    or w.person != c.people.owner(body) or c.dao.missing(body, w.ability)):
                 raise ValueError("name a live anchored domain of this practitioner")
             c.endurance.require(body, "domain", w.ability)
         if function:

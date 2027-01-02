@@ -184,8 +184,10 @@ class Arts:
         atlas = self._session.atlas
         place = label(place)
         atlas.place(place)
-        return tuple(sorted(k for k, w in self._current() if w.place == place
-                            or (self.ability(w.ability).area and atlas.contains(w.place, place))))
+        return tuple(sorted(k for k, w in self._current()
+                            if self._session.dao.permits(w)
+                            and (w.place == place or (self.ability(w.ability).area
+                                                      and atlas.contains(w.place, place)))))
 
     def laws(self, place: str) -> frozenset[str]:
         return frozenset(rule for k in self.in_force(place)
@@ -207,6 +209,7 @@ class Arts:
             missing.append("directed attention")
         if key not in self.repertoire(who):
             missing.append("learned use")
+        missing.extend(c.dao.missing(body, key))
         if not self._historical:
             # Match named functions on the measured and direct paths. A wounded
             # hand need not prevent a technique performed through a different limb.
@@ -220,8 +223,10 @@ class Arts:
                 blocked.update(c.integrity.effects(body).blocked)
             missing.extend(name for name in uses if name in blocked)
         context = _labels(conditions)
-        for required, present in ((a.requires, context), (a.traits, form.traits),
-                                  (a.senses, form.senses), (a.expressions, c.gifts.expressions(body))):
+        traits = c.dao.traits(body, key)
+        senses = c.dao.senses(body, key)
+        for required, present in ((a.requires, context), (a.traits, traits),
+                                  (a.senses, senses), (a.expressions, c.gifts.expressions(body))):
             missing.extend(item for item in required if item not in present)
         if a.functions:
             try:

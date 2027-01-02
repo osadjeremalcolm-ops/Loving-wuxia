@@ -96,6 +96,8 @@ from .meetings import Meetings
 from .ordeals import Ordeals
 from .pastimes import Pastimes
 from .paths import Paths
+from .dao import DaoPractice
+from .dao_world import DaoWorld
 from .people import People
 from .personality import Personality
 from .requests import Requests
@@ -133,7 +135,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 56)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 57)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -231,6 +233,8 @@ class Chronicle:
         self.laws = Laws(self)
         self.forms = Forms(self)
         self.paths = Paths(self)
+        self.dao = DaoPractice(self)
+        self.dao_world = DaoWorld(self)
         self.heaven = Heaven(self)
         self.karma = Karma(self)
         self.readings = Readings(self)
@@ -347,6 +351,8 @@ class Chronicle:
             "law": (9, self.laws),
             "form": (9, self.forms),
             "path": (9, self.paths),
+            "dao": (56, self.dao),
+            "dao_world": (56, self.dao_world),
             "heaven": (10, self.heaven),
             "karma": (10, self.karma),
             "reading": (10, self.readings),

@@ -37,6 +37,10 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Follow a personal Dao
+
+[**Package XXXVI · Dao, comprehension and supernatural authority**](docs/dao.md) connects evidence of discovery to the arts a practitioner can use. Start with [character histories](docs/dao-origins.md), [a measured exchange](docs/dao-combat.md) or [a school furnace and a law of the inner world](docs/dao-world.md). Run `python3 -m living_wuxia --dao 11` to see a realm reference without opening a campaign.
+
 ## Give the cicadas their orders
 
 [**Package XXXV · Endurance, autonomous techniques and battlefield consequences**](docs/endurance-and-command.md) lets the keeper take a standing instruction into a real exchange and skip an unchanged contest to the next meaningful decision. [Reserve defensive flow](docs/flow-reserve.md), [weigh the rising cost of repeated repair](docs/repair-load.md) and [follow a strike into a damaged market or gate](docs/scar-consequences.md). The keeper decides what is visible, who changes tactics and what the characters risk.

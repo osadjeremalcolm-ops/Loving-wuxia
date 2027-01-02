@@ -691,6 +691,18 @@ def heaven_demo(scene: str) -> Chronicle:
     return _opening(*_HEAVEN[scene])
 
 
+def show_dao(rank):
+    from .dao_scale import INTENT, STAGES, dao_scale
+    profile = dao_scale(rank)
+    print(f"{profile.rank} · {profile.name} · Dao reference")
+    for name, bounds, titles in (("Comprehension", profile.stage, STAGES),
+                                 ("Intent", profile.intent, INTENT)):
+        levels = (f"{n} {titles[n]}" for n in dict.fromkeys(bounds))
+        print(name, " to ".join(levels))
+    print("Example ·", profile.expression)
+    print("Typical development only. Individual paths need their own history.")
+
+
 def dao_demo(scene: str) -> Chronicle:
     return _opening(*_DAO[scene])
 
@@ -1080,8 +1092,8 @@ def main() -> None:
                           help="open a Phase VII scene (defaults to the paper shop)")
     examples.add_argument("--inner", choices=_INTERIORS, nargs="?", const="stones",
                           help="open a Phase VIII scene (defaults to the green stones)")
-    examples.add_argument("--dao", choices=_DAO, nargs="?", const="ladder",
-                          help="open a Phase IX scene (defaults to the Soft Ladder)")
+    examples.add_argument("--dao", choices=(*_DAO, *map(str, range(len(REALMS) + 1))),
+                          nargs="?", const="ladder", help="open a Phase IX scene or inspect Dao by rank")
     examples.add_argument("--heaven", choices=_HEAVEN, nargs="?", const="terrace",
                           help="open a Phase X scene (defaults to the western terrace)")
     examples.add_argument("--sect", choices=_SECTS, nargs="?", const="eaves",
@@ -1410,10 +1422,13 @@ def main() -> None:
             print(f"Full or better  {100 * spread.full}%")
             print(f"Including partial  {100 * spread.at_least_partial}%")
         return
-    if args.realm is not None:
+    if args.realm is not None or args.dao and args.dao.isdecimal():
         if args.save:
             parser.error("a realm lookup has no session to save")
-        show_realm(args.realm)
+        if args.realm is not None:
+            show_realm(args.realm)
+        else:
+            show_dao(int(args.dao))
         return
     demo = geography_demo if args.geography else demos.get(args.people, clock_demo)
     if args.culture:

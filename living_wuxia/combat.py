@@ -27,6 +27,7 @@ class ExchangeReport:
     power: int = 0
     penetration: int = 0
     counter: bool = False
+    scar_path: str = ""
 
 
 def _pattern(m):
@@ -492,7 +493,7 @@ class Combat:
             if f.advanced:
                 c.integrity.impair(impact)
                 if f.attrition and impact.injury:
-                    c.regeneration.trauma(impact, method.art)
+                    c.regeneration.trauma(impact, method.art, hit.method.scar_path)
         p, q = f.positions[a], f.positions[d]
         seen = readable_move(c, f, q.entrant, a, m, row.distance_mm)
         if f.advanced and not conceding:
@@ -562,9 +563,12 @@ class Combat:
         source = row.defence if counter else row.attack
         report = ExchangeReport(event, now, action, result.outcome, result.face, result.margin,
                                 impact, seen and not conceding, exposed, text, power=source.force,
-                                penetration=source.equipment.penetration, counter=counter)
+                                penetration=source.equipment.penetration, counter=counter,
+                                scar_path=source.method.scar_path if exposed else "")
         self._fights[f.key] = replace(f, revision=f.revision+1, history=f.history+(report,), closed=closed)
         record = asdict(report)
+        if not report.scar_path:
+            del record["scar_path"]  # Preserve the exact shape of historical turns.
         if not f.attrition and impact:
             del record["impact"]["interception"]
         if not f.enduring and impact:
@@ -592,7 +596,7 @@ class Combat:
             margin = abs(h.margin) - 5 if h.counter else h.margin or 0
             if (body, h.event + "/area") in c.endurance._injuries:
                 raise ValueError("the impact has already been applied")
-            resistance = c.methods.profile(body).resistance(m.kind)
+            resistance = c.methods.profile(body).resistance(m.kind) + c.dao.profile(body, None).guard
             shell = c.armaments.commit(body, "guard", armour=p.entrant.armour, zone=m.zone,
                                         kind=m.kind, target=actor, contact=True, result=evidence,
                                         loads=(0, h.power + h.penetration) if f.enduring else None)
@@ -602,7 +606,7 @@ class Combat:
             if f.advanced:
                 c.integrity.impair(effects[-1])
                 if f.attrition and effects[-1].injury:
-                    c.regeneration.trauma(effects[-1], m.art)
+                    c.regeneration.trauma(effects[-1], m.art, h.scar_path)
         updated = replace(h, exposed=tuple(b for b in h.exposed if b != body), effects=effects)
         self._fights[key] = replace(f, revision=f.revision+1, history=(*f.history[:-1], updated))
         del c._journal[first:]

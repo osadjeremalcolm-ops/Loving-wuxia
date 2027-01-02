@@ -261,7 +261,7 @@ class Battlefields:
         c = self._session
         work = c.arts.get(d["working"])
         if (work.person != c.people.owner(body) or d["working"] not in c.arts.in_force(site)
-                or c.inner_worlds.missing(work.ability)
+                or c.inner_worlds.missing(work.ability) or c.dao.missing(body, work.ability)
                 or c.interiors.assess(site, needs=d["needs"], laws=d["laws"]).missing):
             raise ValueError("the projected ground, connection or local law no longer holds")
         _present(c, body, site, "domain", work.ability)

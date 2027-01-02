@@ -31,6 +31,11 @@ def _integer(n, low=0, high=None):
     return n
 
 
+def _activation(delay, dao):
+    """Unity affects alignment only. Travel, gathering and recovery stay separate."""
+    return ceil(Fraction(delay * (100 - dao.haste) * (125 if dao.pressure >= 2 else 100), 10000))
+
+
 def _resistances(values):
     if values is None:
         return {}
@@ -111,6 +116,7 @@ class CombatUse:
     notes: tuple[str, ...] = ()
     area: Fraction = Fraction()
     kind: str = ""
+    scar_path: str = ""
 
 
 class CombatMethods:
@@ -159,17 +165,16 @@ class CombatMethods:
         self._edges.setdefault(body, {})[source, name] = (terms, adjustments, evidence)
         self._log("adapt", body, source, name, evidence, *terms, adjustments)
 
-    def _training(self, owner, body, blocked):
+    def _training(self, owner, traits, senses, blocked):
         c = self._session
         skill = 0
-        form = c.people.body(body)
         for who, key in c.martial._evidence:
             if who != owner or not (level := c.martial.mastery(who, key)):
                 continue
             art = c.martial.teaching(key).art
             if blocked.intersection((key, *art.traits, *art.senses)):
                 continue
-            if set(art.traits) <= set(form.traits) and set(art.senses) <= set(form.senses):
+            if set(art.traits) <= traits and set(art.senses) <= senses:
                 skill = max(skill, _SKILL[MASTERY.index(level)])
         completed = sum(b.outcome is not None and owner in b.parties[:2]
                         and any(e.action == "move" for e in b.exchanges)
@@ -205,7 +210,8 @@ class CombatMethods:
         blocked = {name for wound in injuries.values() for name in wound.blocked}
         if c.integrity.tracked(body):
             blocked.update(c.integrity.assess(body).blocked)
-        skill, experience = self._training(who, body, blocked)
+        traits = c.dao.traits(body)
+        skill, experience = self._training(who, traits, c.dao.senses(body), blocked)
         base = {}
         if body in self._ratings:
             style, values, reason = self._ratings[body]
@@ -222,7 +228,7 @@ class CombatMethods:
         scores = [base.get(name, rank * 3) for name in ("force", "guard", "spirit")]
         adjustments = dict(base.get("resistances", {}))
         open_now = c.channels.openings(body).independent
-        sources = {"trait": set(form.traits) - blocked, "condition": form.conditions,
+        sources = {"trait": traits - blocked, "condition": form.conditions,
                    "injury": injuries, "working": set(), "channel": set(),
                    "function": set(c.progression.available(who)) - blocked if stamp[2] else (),
                    "expression": c.gifts.expressions(body) - blocked,
@@ -310,7 +316,8 @@ class CombatMethods:
         who = c.people.owner(body)
         c.endurance.require(body, action)
         if art == "":
-            return CombatUse()
+            innate = c.dao.profile(body, None)
+            return CombatUse(force=innate.strike, guard=innate.guard)
         art = label(art)
         ability, method = self._art(art), self.get(art)
         if action not in (method.actions or ((ability.action,) if ability else ("strike",))):
@@ -325,7 +332,7 @@ class CombatMethods:
             r = job.recipe
             if r.rank and self.profile(body).rank < r.rank:
                 raise ValueError("this teaching exceeds current cultivation")
-            if set(r.conflicts).intersection(c.people.body(body).traits):
+            if set(r.conflicts).intersection(c.dao.traits(body)):
                 raise ValueError("this teaching conflicts with the current form")
             notes.append(f"{r.name} · grade {r.grade} · quality {job.quality}")
         if ability:
@@ -378,8 +385,19 @@ class CombatMethods:
                 force += release.force
             notes.append(f"{release.tier} · grade {release.rank} · {release.total} qi"
                          f" · {release.gathered} already gathered")
-        return CombatUse(force, guard, technique, method.reach, method.activation,
-                         method.recovery, tuple(charges.items()), tuple(notes), method.area, method.kind)
+        dao = c.dao.profile(body, art)
+        activation = _activation(method.activation, dao)
+        if dao.path:
+            notes.append(f"{dao.path} · comprehension {dao.stage} · intent {dao.intent}"
+                         f" · Unity {dao.unity} · suppression {dao.pressure}")
+        # Disturbance impairs control, hindrance also costs time, restriction
+        # weakens delivery. Severance and domination already block the art.
+        if dao.pressure:
+            technique = max(-2, technique - 1)
+        loss = 2 if dao.pressure >= 3 else 0
+        return CombatUse(force + dao.strike - loss, guard + dao.guard - loss, technique,
+                         method.reach, activation, method.recovery, tuple(charges.items()),
+                         tuple(notes), method.area, method.kind, dao.path if dao.scar else "")
 
     def commit(self, key, body, action, *, art="", conditions=(), target, result):
         """Commit one paid attempt even on a miss. The encounter owns the action clock."""

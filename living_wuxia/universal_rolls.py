@@ -40,7 +40,7 @@ TEXT = {"surname", "name", "address", "gender", "personality", "voice", "ambitio
         "reputation", "circumstance", "site", "keeper", "people", "training", "development",
         "constitution", "birth", "founding", "school", "qi_centre", *TABLES}
 OBJECTS = {"defence", "energy", "career", "location", "family", "clan", "sect", "weights", "body", "scene", "debt", "economy", "estates"}
-LISTS = {"functions", "items", "memories", "gifts", "arts", "contacts", "languages",
+LISTS = {"functions", "items", "memories", "gifts", "arts", "daos", "contacts", "languages",
          "ancestry", "faiths", "skills", "citizenship", "inherited"}
 FIELDS = TEXT | NUMBERS | OBJECTS | LISTS
 
@@ -113,7 +113,7 @@ def normalise(fixed):
         if "memories" in b:
             raise ValueError("choose memory or memories")
         b["memories"] = [b["memory"]]
-    for key in LISTS - {"gifts", "arts", "items", "contacts"}:
+    for key in LISTS - {"gifts", "arts", "daos", "items", "contacts"}:
         if key in b:
             b[key] = [label(t) for t in b[key]]
     return b

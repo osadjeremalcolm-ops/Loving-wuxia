@@ -213,7 +213,7 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
     if incoming.art and readable:
         against += ("against/" + incoming.art,)
     conditions = tuple(dict.fromkeys((*fight.ground.conditions, *move.conditions, *against)))
-    method = (CombatUse() if move.tactic == "hold" else
+    method = (CombatUse(guard=c.dao.profile(body, None).guard) if move.tactic == "hold" else
               c.methods.ready(body, move.action, art=move.art, conditions=conditions))
     if method.kind and method.kind != move.kind:
         raise ValueError("use the registered effect of the technique")
@@ -301,13 +301,16 @@ class Forecast:
         return "\n".join(lines)
 
 
-def _terms(pos, side, move, adjustment, role, *, advantage=0, learned=0):
+def _terms(pos, side, move, adjustment, role, *, advantage=0, learned=0, insight=""):
     p = side.profile
     fatigue = 0
     if p.capacity and p.stamina * 4 < p.capacity:
         fatigue = -2 if p.stamina * 10 < p.capacity else -1
     context = (pos.entrant.poise + move.edge + side.equipment.circumstances
                + side.aid.circumstances + adjustment + fatigue)
+    basis = move.evidence or "footing, readiness and timing"
+    if insight:
+        basis += " · " + insight
     return tuple(Factor(name, n, f"{role} · {why}") for name, n, why in (
         ("attribute", _clamp(advantage, -2, 3), "relevant capability"),
         ("skill", p.skill, "demonstrated training"),
@@ -315,7 +318,7 @@ def _terms(pos, side, move, adjustment, role, *, advantage=0, learned=0):
         ("equipment", side.equipment.equipment, "working implement"),
         ("experience", p.experience, "recorded field experience"),
         ("preparation", learned, "recognised an observed pattern"),
-        ("circumstances", _clamp(context, -4, 4), move.evidence or "footing, readiness and timing")
+        ("circumstances", _clamp(context, -4, 4), basis)
     ) if n)
 
 
@@ -442,9 +445,17 @@ def evaluate(c, fight, action, start, now, world):
         advantage = atk.base_force - defence.profile.resistance(m.kind)
     else:
         advantage = (atk.profile.rank - defence.profile.rank) * 2
+    # Count the strongest relevant insight on each side once within the
+    # ordinary circumstances bound. A strong heart only wards the mind or soul.
+    edge = c.dao.edge(a, m.art or None, d, r.art or None)
+    heart = c.dao.profile(d, r.art or None).heart if m.kind in ("mental", "spiritual") else 0
+    atk_edge += max(0, edge)
+    defence_edge += max(heart, -edge, 0)
     pattern = c.combat.recognition(fight, d, a, m)
-    terms = _terms(p, atk, m, atk_edge, "acting", advantage=advantage)
-    opposing = _terms(q, defence, r, defence_edge, "answering", learned=pattern)
+    terms = _terms(p, atk, m, atk_edge, "acting", advantage=advantage,
+                   insight="Dao comprehension" if edge > 0 else "")
+    insight = ("Dao Heart" if heart and heart >= -edge else "Dao comprehension" if edge < 0 else "")
+    opposing = _terms(q, defence, r, defence_edge, "answering", learned=pattern, insight=insight)
     threshold = 11 + sum(f.amount for f in opposing) - sum(f.amount for f in terms)
     sure, why = None, "One opposed comparison"
     if structure > atk.force + 2:

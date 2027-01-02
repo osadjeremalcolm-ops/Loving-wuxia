@@ -280,7 +280,8 @@ class Interiors:
         world = self._session.atlas.place(place).world
         self._require(world)
         return self._session.arts.laws(place).union(self._habitat(place).laws,
-                                                   self._session.cosmos.laws(world))
+                                                   self._session.cosmos.laws(world),
+                                                   self._session.dao_world.local_laws(place))
 
     def assess(self, place: str, *, needs=(), laws=()) -> Assessment:
         """Combine world-wide laws with conditions and workings at this site."""

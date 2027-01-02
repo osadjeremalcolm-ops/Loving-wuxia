@@ -182,7 +182,7 @@ class Expressions:
             matches = [key for key in c.arts.in_force(fight.site)
                        if (w := c.arts.get(key)).ability == working and w.body == body
                        and w.person == fight.owners[body]]
-            if len(matches) != 1 or c.inner_worlds.missing(working):
+            if len(matches) != 1 or c.inner_worlds.missing(working) or c.dao.missing(body, working):
                 raise ValueError("the preparation requires a single live supporting working")
             c.endurance.require(body, "domain", working)
             working = matches[0]

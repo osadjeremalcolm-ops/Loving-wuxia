@@ -209,10 +209,12 @@ class Sustained:
         a = c.arts.ability(w.ability)
         rank = c.energy._rank(b)
         if (stamp != c.energy._stamp(b) or w.person != f.owners[b] or rank < 1
+                or c.dao.missing(b, w.ability)
                 or rank > 16 and not f.authority or rank > 1 and not c.energy.tracked(b)
                 or not set(a.expressions) <= c.gifts.expressions(b)
                 or c.inner_worlds.missing(w.ability) or c.interiors.assess(f.site, laws=a.laws).missing_laws
-                or any(not c.arts.active(k) or c.arts.get(k).place != f.site for k in entry.links)):
+                or any(not c.arts.active(k) or (support := c.arts.get(k)).place != f.site
+                       or c.dao.missing(support.body, support.ability) for k in entry.links)):
             raise ValueError("restore the working's support or end it")
         uses = [w.ability, a.action, *a.functions, *a.occupies, *a.expressions]
         if a.focus or entry.mode == "channelled":
@@ -252,7 +254,12 @@ class Sustained:
                 prepaid = view.tier == "domain"
             base = c.energy.cost(body, "upkeep", rank=rank, factor=scale)
         # One prepared formation can govern a swarm. Unrelated workings divide attention.
+        dao = c.dao.profile(body, art)
+        if rank > 1 and not c.energy.scaled(body, art):
+            # A scaled release already carries refinement through total/base.
+            base *= Fraction(100 - dao.saving, 100)
         load = _OUTPUT[entry.intensity] * entry.units * entry.factor
+        load *= Fraction(10 + dao.pressure, 10)
         control = c.energy.profile(body).control if rank > 1 else 1
         strain = 1 + Fraction(count - 1, 4) / control
         return base * max(0, load * strain - int(prepaid)), path
