@@ -39,6 +39,8 @@ For a playable introduction, start with [one morning in Willowwake](docs/phase-1
 
 ## Make something in the Reed Sky
 
+[**Package XXXVIII · Invention trials**](docs/invention.md) connects method and technique design to live experiments. The keeper can compare an invention with a pupil’s copy, estimate the effort, test an uncertain idea and follow a failure into a revised attempt. The player’s panels follow the currently active circulation.
+
 [**Package XXXVII · Free creation**](docs/creation.md) covers the 44 grades, 30 cultivation realms and 220 design responsibilities. Run `python3 -m living_wuxia --workshop` to repair a school, build its rain chime and verify the resulting campaign. Use `python3 -m living_wuxia --creation 24 11` for the keeper's grade comparison. The [architecture guide](docs/creation-architecture.md) follows the actual money, materials and admissions through both jobs.
 
 ## Follow a personal Dao

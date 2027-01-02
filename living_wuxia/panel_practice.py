@@ -36,7 +36,7 @@ def _practice(c, who):
 def cultivation(c):
     who = c.scenes.player()
     sections = list(_record(c, who, "Foundation", (
-        "Realm", "Spirit Root", "Root Quality", "Overall Potential", "Dao Comprehension",
+        "Realm", "Cultivation method", "Spirit Root", "Root Quality", "Overall Potential", "Dao Comprehension",
         "Cultivation Progress", "Stamina", "Qi", "Wrist")))
     readings = c.lives._display(who)
     if "Opening exercise" in readings:
@@ -60,7 +60,8 @@ def cultivation(c):
 
 def arts(c):
     who = c.scenes.player()
-    sections = list(_record(c, who, "Combat", ("Main Weapon", "Martial Arts", "Technique Mastery")))
+    sections = list(_record(c, who, "Combat", (
+        "Cultivation method", "Main Weapon", "Martial Arts", "Technique Mastery")))
     # An introduction or a registered branch alone grants no form. Do not use
     # private teaching origins, a witness list, or an unlearned parent technique.
     for person, key in c.martial._evidence:

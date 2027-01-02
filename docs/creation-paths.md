@@ -5,6 +5,10 @@ A teacher can know the last verse of a method without ever having crossed its la
 Its records are private. The GM decides who sees a demonstration, which apparent result is
 real and what each observer can infer from it.
 
+For new work during play, use [live invention trials](invention.md). The compact example below
+attests earlier achievements with the original history API. A live course now calculates its
+next experiment when no outcome is supplied.
+
 ## A playable example
 
 Yu is a measured Domain Formation practitioner at the pier. On a winter morning she catches
@@ -70,7 +74,7 @@ encounter's real ground conditions. A readiness preview never spends the price.
 | 19 | Convert or suspend | A later switch needs a described bridge. Releasing the primary removes its extra space. A temporary seal suspends live benefits while the physical space remains. Permanent work through `energy.transform` stays in the underlying constitution. |
 | 20 | Attempt a breakthrough | Rehearse the next chapter, call `offer`, then use `progression.answer` and `progression.resolve`. The successful crossing rechecks living support, pays the normal crossing price and retains its named functions. Failure and partial progress remain possible. |
 | 21 | Extend a scripture | Every `Chapter` from I to XXX exposes its canonical achievement, its own exercise, test, risk, dependencies and functions. `extend` carries the intact leaves into a new edition. Missing instructions remain missing. |
-| 22 | Experiment | `trial` records ten research stages from inspiration to evolving. A failed experiment can spend reserves and actual study time. Use `course`, advance play, then allocate `spent` active minutes. The GM can separately attest historical work. |
+| 22 | Experiment | `trial` records ten research stages from inspiration to evolving. A failed experiment can spend reserves and actual study time. Use `course`, advance play, then use `invention.attempt` to allocate the quoted active minutes. The GM can separately attest historical work. |
 | 23 | Transmit | Skilled teachers can `teach` or `copy` one demonstrated chapter. `study` records access. Accuracy affects study time and incomplete copies can limit demonstrated mastery. Pupils need their own proof. |
 | 24 | Run the scene | `brief(body)` supplies current fit, latest evidence, counters, known deficiencies and next tests. Use the world's testimony system to reveal only observed details. |
 

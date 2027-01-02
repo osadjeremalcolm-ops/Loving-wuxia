@@ -295,15 +295,39 @@ class Lives:
         local = int(c.reading(c.atlas.place(place).world))
         return f"{local // 60 % 24:02}:{local % 60:02}"
 
+    def _circulation(self, observer):
+        """Only describe the observer's own practice in the current vessel."""
+        c = self._session
+        body = c.scenes._viewpoint
+        if c.people._owners.get(body) != observer:
+            body = observer
+        if (observer, body) not in c.pathcraft._switched or c.people._owners.get(body) != observer:
+            return None
+        owner, slots = c.pathcraft._running.get(body, (None, ()))
+        if owner != observer:
+            # A release removes the slots without restarting the original practice.
+            return "None active"
+        active = c.pathcraft.active(body)
+        rows = []
+        for key, role, chapter, _ in slots:
+            status = role if key in active else f"{role}, suspended"
+            rows.append(f"{c.pathcraft.get(key).name} ({status}, chapter {chapter})")
+        return " · ".join(rows)
+
     def _display(self, observer):
         """Refresh only self-observations pinned at entry. Keep earlier testimony intact."""
         c = self._session
         rows = self.lines(observer)
         values = {row.field: row.reading for row in rows}
+        method = self._circulation(observer)
+        if method:
+            values["Cultivation method"] = method
         if observer not in self._openings:
             return values
         opening = {row.field for row in rows if row.evidence == "known"
                    and row.subject == "opening/" + row.field.lower().replace(" ", "-")}
+        if method and "Martial Arts" in opening:
+            values["Initial practice"] = values.pop("Martial Arts")
         if c.people._owners.get(observer) == observer:
             if "Age" in opening:
                 values["Age"] = str(int(c.longevity.exposure(observer).age))

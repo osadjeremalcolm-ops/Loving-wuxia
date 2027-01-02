@@ -95,6 +95,10 @@ def _changes(before, after):
 
     rows = []
     old, new = dict(before.fields), dict(after.fields)
+    # Switching reclassifies the opening practice without forgetting the art.
+    if ("Cultivation method" in new and "Martial Arts" not in new and "Martial Arts" in old
+            and old["Martial Arts"] == new.get("Initial practice")):
+        old["Initial practice"] = old.pop("Martial Arts")
     for name in dict.fromkeys((*old, *new)):
         if old.get(name) != new.get(name):
             rows.append((name, new.get(name, "Reading withdrawn")))

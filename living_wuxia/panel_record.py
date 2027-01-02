@@ -49,7 +49,7 @@ def _identity(c):
 
 def overview(c):
     work, fields = snapshot(c), _identity(c)
-    rows = [(k, fields[k]) for k in ("Age", "Realm", "Spirit Root") if k in fields]
+    rows = [(k, fields[k]) for k in ("Age", "Realm", "Cultivation method", "Spirit Root") if k in fields]
     rows.extend(_vitals(work))
     rows.extend(_means(work))
     if work.goods:
@@ -99,6 +99,8 @@ def character(c):
     sections = []
     for title, keys in _GROUPS:
         rows = [(key, fields.pop(key, "Unassessed")) for key in keys]
+        if title == "Foundation" and "Cultivation method" in fields:
+            rows.append(("Cultivation method", fields.pop("Cultivation method")))
         if title == "Body":
             rows.extend((k, v) for k, v in vitals if k == "Injury")
         if title == "Resources" and work.goods:
