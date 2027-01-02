@@ -13,6 +13,7 @@ from .arts import Ability
 from .creation import POWER, QUALITY, Design, Finish, Function, Material, Preparation
 from .endurance import Injury
 from .geography import _fields, label
+from .grades import grade
 from .harvest import _count
 from .legacies import Legacy
 from .martial import Art
@@ -57,6 +58,8 @@ class Recipe:
     functions: tuple[str, ...] = ()
     infused: bool = False
     dao: str = ""
+    infusion_bps: int = 0
+    station: str = ""
 
     def __post_init__(self):
         if self.action is None:
@@ -84,16 +87,26 @@ class Recipe:
         _range(self.rank, 0, 30)
         if type(self.infused) is not bool:
             raise ValueError("declare whether the spring supplies the pill's qi")
+        if self.station != "" and (self.kind != "pill"
+                or self.station not in ("kitchen", "clinic", "workshop", "furnace")):
+            raise ValueError("choose an appropriate preparation station")
+        _range(self.infusion_bps, 0, 10_000)
+        if self.infusion_bps:
+            from .energy_scale import energy_scale
+            measured = ceil(Fraction(energy_scale(self.rank).capacity * self.infusion_bps, 10_000))
+            if not self.infused or self.potency != measured:
+                raise ValueError("the declared percentage must match the actual qi input")
         if self.infused:
             from .spiritual_resources import standard
             scale = standard(self.rank)
             if (self.kind != "pill" or self.pool != "qi" or self.grade < scale.grade
-                    or self.potency % scale.unit or self.fuel < 2 * self.potency):
+                    or (not self.infusion_bps and self.potency % scale.unit)
+                    or self.fuel < 2 * self.potency):
                 raise ValueError("match the assay, furnace grade and fuel per input dose")
 
     @property
     def bench(self):
-        return _BENCH[self.kind]
+        return self.station or _BENCH[self.kind]
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +126,9 @@ class Craft:
     evidence: str
     state: str = "working"
     dao_bonus: int = 0
+    input_portions: int = 1
+    bank: str = ""
+    slot: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,14 +195,46 @@ class Fabrication:
             return c.estates.get(site).owner
         return c.people.owner(holder)
 
+    def _banks(self, estate, bench):
+        """Physical identities survive closures and changes in the order of active wings."""
+        c = self._session
+        if (estate, bench) in c.architecture._physical:
+            return
+        original = c.estates._unit(estate, bench)
+        if original and original.available:
+            yield bench, original.available, original.effective, original.grade
+        for key in sorted(c.architecture._banks.get((estate, bench), ())):
+            state = c.architecture.status(key)
+            if state.slots:
+                level = grade(c.architecture.get(key).plan.grade).major
+                yield "@wing/" + key, state.slots, state.quality, level
+
+    def _free(self, estate, bench, required):
+        occupied = {}
+        for job in self._jobs.values():
+            if job.estate == estate and job.recipe.bench == bench and job.state == "working":
+                occupied.setdefault(job.bank, set()).add(job.slot)
+        for key, draft in self._session.studio._drafts.items():
+            if draft.estate == estate and draft.spec.station == bench:
+                record = self._session.creation.get(key)
+                if not record.finish and not record.salvage:
+                    occupied.setdefault(draft.bank, set()).add(draft.slot)
+        for bank, n, quality, level in self._banks(estate, bench):
+            if level < required:
+                continue
+            taken = occupied.get(bank, ())
+            free = n - sum(slot < n for slot in taken)
+            if free:
+                # Avoid allocating a list proportional to a great sect's capacity.
+                slot = next(slot for slot in range(n) if slot not in taken)
+                yield bank, slot, free, quality, level
+
     def _vacant(self, estate, bench):
-        slots = self._session.estates.capacity(estate, bench)
-        return slots - sum(job.estate == estate and job.recipe.bench == bench
-                           and job.state == "working" for job in self._jobs.values())
+        return sum(row[2] for row in self._free(estate, bench, 1))
 
     def begin(self, key, estate, maker, recipe, *, inputs, skill, evidence, material=3,
-              control=0, heat=0, wage=0, by=None, tool=None, commission=False):
-        """Commit a single station, money and the exact lots now. First lot limits dose count."""
+              control=0, heat=0, wage=0, by=None, tool=None, commission=False, _legacy=False):
+        """Commit a station and exact lots. An unmeasured mixture uses equal parts."""
         key, estate, maker, evidence = map(label, (key, estate, maker, evidence))
         c, r = self._session, recipe
         if not isinstance(r, Recipe) or key in self._jobs or key in self._lessons:
@@ -209,11 +257,12 @@ class Fabrication:
             c.spiritual_resources.require_source(estate, r.rank)
         if r.parent and c.martial.mastery(owner, r.parent) is None:
             raise ValueError("learn the parent art before developing its branch")
-        station = c.estates.quality(estate, r.bench)
-        if station < 1 or self._vacant(estate, r.bench) < 1:
-            raise ValueError("no free working station at these premises")
-        if r.grade > c.estates.grade(estate, r.bench):
-            raise ValueError("the station cannot contain this grade of work")
+        # Prefer workmanship, preserving scarce high-grade slots on a tie.
+        selected = max(self._free(estate, r.bench, r.grade),
+                       key=lambda row: (row[3], -row[4]), default=None)
+        if selected is None:
+            raise ValueError("no free working station of the required grade")
+        bank, slot, _, station, _ = selected
         if key in c.creation._works:
             raise ValueError("the project already exists")
         collaborators = []
@@ -239,8 +288,8 @@ class Fabrication:
         _range(skill, 1, 5)
         _range(control, -2, 2)
         _range(heat, -2, 2)
-        if heat and r.bench not in ("furnace", "forge"):
-            raise ValueError("heat applies only to a furnace or forge")
+        if heat and r.bench not in ("furnace", "forge", "kitchen"):
+            raise ValueError("heat applies only to a furnace, kitchen or forge")
         bonus = 0
         if tool is not None:
             tool = label(tool)
@@ -252,7 +301,11 @@ class Fabrication:
         insight = c.dao_world.craft(maker, r.dao, estate, r.bench) if r.dao else 0
         score = skill + material + station + control + heat + bonus + insight - 2 * (r.difficulty - 2)
         quality = max(0, min(5, score // 3))
-        units = lots[0][1] if r.kind == "pill" else 1
+        units = 1
+        if r.kind == "pill":
+            units = lots[0][1] if _legacy else min(n for _, n in lots)
+            if key in c.alchemy:
+                units = c.alchemy.firing(key).portions
         turns = (units + 4) // 5
         duration = max(1, ceil(Fraction(r.minutes * turns *
                               (16 + r.difficulty - 2 - 2 * station - skill + 3), 10)))
@@ -261,7 +314,8 @@ class Fabrication:
             quantity = max(1, quantity)
         potency = max(1, r.potency * quality // 3) if quality else 0
         job = Craft(estate, maker, owner, r, place, c.now, c.reading(c.atlas.place(place).world),
-                    duration, station, quality, quantity, potency, evidence, dao_bonus=insight)
+                    duration, station, quality, quantity, potency, evidence, dao_bonus=insight,
+                    input_portions=units, bank=bank, slot=slot)
         design = Design(r.name, account.owner, (r.effect,), r.action, r.bench, rights=evidence)
         component = Material(f"Material quality {material}", evidence, r.limitation, r.name,
                              "Spent in the attempt.")
@@ -278,6 +332,12 @@ class Fabrication:
         if commission:
             self._commissioned[key] = estate
         fields = asdict(r)
+        if not r.station:
+            fields.pop("station")
+        if not r.infusion_bps:
+            fields.pop("infusion_bps")
+        if r.kind == "pill" and len(lots) > 1 and not _legacy:
+            fields["equal_parts"] = True  # Earlier journals used the first input alone.
         if not r.functions:
             fields.pop("functions")  # Keep earlier workshop journals byte-identical.
         if not r.infused:
@@ -317,8 +377,9 @@ class Fabrication:
         work = c.creation._open(key)
         if c.endurance.usable_since(job.maker, "craft", r.bench) > job.started:
             raise ValueError("work was interrupted by injury or a change of form")
-        if (c.estates.quality(job.estate, r.bench) < job.bench_quality
-                or c.estates.grade(job.estate, r.bench) < r.grade):
+        if not any(bank == job.bank and job.slot < n and quality >= job.bench_quality
+                   and level >= r.grade
+                   for bank, n, quality, level in self._banks(job.estate, r.bench)):
             raise ValueError("restore the original working conditions or abandon the attempt")
         if r.dao and c.dao_world.craft(job.maker, r.dao, job.estate, r.bench) < job.dao_bonus:
             raise ValueError("restore the Dao support used in the design or abandon the attempt")
@@ -335,9 +396,9 @@ class Fabrication:
             fuel = r.fuel
             if r.infused:
                 c.spiritual_resources.require_source(job.estate, r.rank)
-                fuel *= work.components[0].quantity
+                fuel *= job.input_portions
             c.husbandry.spend(job.estate, r.bench, fuel, since=job.local, reason=job.evidence)
-        c.estates.wear(job.estate, r.bench, 1, reason=r.name)
+        c.estates.wear(job.estate, job.bank, 1, reason=r.name)
         if not q:
             c.creation.abandon(key, "Spoiled attempt. No viable material remains.")
         else:
@@ -347,8 +408,11 @@ class Fabrication:
                 profile = Preparation(QUALITY[q - 1], str(job.potency), r.effect, job.evidence,
                                       r.limitation, "Channel irritation", "Seal and keep dry",
                                       "Overlapping doses burden the channels", r.traits, r.conflicts)
+                onset = 0
+                if key in c.alchemy:
+                    profile, onset = c.alchemy._prepare(key, profile)
                 c.creation.prepare(key, profile, work.components[0].lot, job.yield_count,
-                                   shelf_life=r.shelf_life, duration=r.duration,
+                                   shelf_life=r.shelf_life, onset=onset, duration=r.duration,
                                    losses="Residue retained by the furnace")
             else:
                 c.creation.offer(key, r.name, QUALITY[q - 1], reason=job.evidence)
@@ -385,6 +449,8 @@ class Fabrication:
         """Consume one serving. Poor purity, repeats and incompatible use can injure."""
         key, body = label(key), label(body)
         c, job = self._session, self._ready(key, "pill")
+        if key in c.alchemy:
+            return c.alchemy.use(key, body, risked=risked, evidence=job.recipe.effect).serving
         r = job.recipe
         c.reserves._body(body)
         if c.reserves.get(body, r.pool).innate:
@@ -422,6 +488,8 @@ class Fabrication:
         if action != r.action:
             raise ValueError("the function does not support this action")
         if r.kind == "pill":
+            if key in c.alchemy:
+                return c.alchemy.factor(key, body, action)
             active = [s for s in c.creation.servings(body, active=True) if s.work == key]
             if not active:
                 raise ValueError("no active dose")
@@ -431,6 +499,7 @@ class Fabrication:
         if r.kind == "weapon":
             return Factor("equipment", c.armaments.ready(body, action, weapon=key).equipment,
                           r.effect)
+        c.treasures.require(key, body)
         work, link = c.creation._done(key), c.creation.link(key)
         if work.holder != body or link.ended or link.parts != (key,) or not link.charges:
             raise ValueError("this implement is not in working order or in hand")
@@ -446,6 +515,9 @@ class Fabrication:
         key, body, action, target, result = map(label, (key, body, action, target, result))
         c, r = self._session, self._ready(key, "weapon", "tool").recipe
         term = self.factor(key, body, action)
+        if key in c.treasures and r.kind == "weapon":
+            c.armaments.commit(body, action, weapon=key, target=target, result=result, contact=True)
+            return term
         first = len(c._journal)
         c.creation.activate(key, body, (key,), target=target, result=result)
         if r.release:
@@ -465,15 +537,19 @@ class Fabrication:
         quality = work.finish.quality or 3
         if product in ("weapon", "armour"):
             gear = c.armaments.profile(key)
-            if price is None and (not gear.condition or not c.armaments.charges(key)):
+            if price is None and (not gear.condition or c.armaments.charges(key) == 0):
                 raise ValueError("agree an explicit salvage price for exhausted gear")
             quality = max(1, gear.effective)
         if r.infused:
-            fuel = r.fuel * work.components[0].quantity
+            fuel = r.fuel * job.input_portions
             cost = c.spiritual_resources.replacement(market, fuel)
             replacement = max(_count(replacement, zero=True), ceil(Fraction(cost, job.yield_count)))
         quote = c.economy.ask(market, product, quality=quality, grade=r.grade,
                               replacement=replacement, freight=freight)
+        if key in c.alchemy:
+            quote = c.alchemy.value(key, quote)
+        if key in c.treasures:
+            quote = c.treasures.value(key, market, replacement=replacement, freight=freight)
         units = c.creation.batch(key).remaining if product == "pill" else 1
         total = units * (quote if price is None else _count(price))
         if product == "pill":
@@ -555,9 +631,11 @@ class Fabrication:
                 inputs = dict(lots)
                 if len(inputs) != len(lots):
                     raise ValueError("duplicate material")
+                recipe = recipe.copy()
+                legacy = not recipe.pop("equal_parts", False)
                 self.begin(key, estate, maker, Recipe(**recipe), inputs=inputs, skill=skill,
                            evidence=evidence, material=material, control=control, heat=heat,
-                           wage=wage, by=by, tool=tool, commission=commission)
+                           wage=wage, by=by, tool=tool, commission=commission, _legacy=legacy)
             case ["finish", key]:
                 self.finish(key)
             case ["abandon", key, reason]:

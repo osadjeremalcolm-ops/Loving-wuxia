@@ -371,6 +371,8 @@ class Husbandry:
         c.harvest._new(lot)
         c.harvest._present(row.holder, self._site(estate))
         quality = min(row.quality, c.estates.quality(estate, "garden"))
+        if quality and key in c.formations._crops:
+            quality = min(5, quality + c.formations._crops[key])
         capacity = c.estates.capacity(estate, "garden")
         # Earlier plantings have first call on surviving beds.
         for other in self.plots(estate):
@@ -397,6 +399,7 @@ class Husbandry:
         result = self._output(estate, row.holder, lot, crop.name, crop.unit, yield_count,
                               quality, crop.shelf_life)
         del self._plots[key]
+        c.formations._crops.pop(key, None)
         self._log(first, "pick", key, lot, asdict(result))
         return result
 

@@ -199,7 +199,7 @@ class CombatMethods:
         stamp = self._form(body)
         who = stamp[0]
         form = c.people.body(body)
-        rank = c.progression.get(who).rank if stamp[2] else 0
+        rank = c.energy._rank(body) if stamp[2] else 0
         notes = [form.form, *form.conditions]
         if rank > 16:
             notes.append("Embodied motion only. Establish the applicable law.")
@@ -273,7 +273,7 @@ class CombatMethods:
         resistances = tuple((k, max(-6, min(6, n))) for k, n in adjustments.items())
         profile = CombatProfile(rank, *scores, speed, reaction, skill, experience, stamina,
                                 capacity, resistances, tuple(notes))
-        return c.expressions.profile(body, profile)
+        return c.incarnations.profile(body, c.expressions.profile(body, profile))
 
     def brief(self, body):
         p = self.profile(body)
@@ -387,6 +387,9 @@ class CombatMethods:
                          f" · {release.gathered} already gathered")
         dao = c.dao.profile(body, art)
         activation = _activation(method.activation, dao)
+        if art in c.pathcraft._designs:
+            force, guard, activation, note = c.pathcraft._combat(body, art, action, force, guard, activation)
+            notes.append(note)
         if dao.path:
             notes.append(f"{dao.path} · comprehension {dao.stage} · intent {dao.intent}"
                          f" · Unity {dao.unity} · suppression {dao.pressure}")

@@ -179,7 +179,8 @@ class Progression:
         return self._influences[label(key)]
 
     def _live(self, effect):
-        return effect.ended is None and (effect.until is None or self._session.now < effect.until)
+        return (effect.ended is None and (effect.until is None or self._session.now < effect.until)
+                and self._session.alchemy.live(effect) and self._session.formations._supports(effect))
 
     def end(self, key: str, *, reason: str) -> None:
         key, reason = label(key), label(reason)
@@ -208,6 +209,12 @@ class Progression:
                 (present if effect.kind == "aid" else blocked).update(effect.functions)
         return frozenset(present - blocked)
 
+    def _until(self, effect):
+        formations = self._session.formations
+        if effect.source in formations._seals and self._influences.get(effect.source) is effect:
+            return formations.until(effect)
+        return self._session.alchemy.until(effect)
+
     def available_since(self, person, function):
         """Earliest continuous support on the current basis, including overlapping aid."""
         person, function = label(person), label(function)
@@ -221,7 +228,7 @@ class Progression:
         for effect in reversed(self._influences.values()):
             if effect.person != person or function not in effect.functions:
                 continue
-            end = effect.ended if effect.ended is not None else effect.until
+            end = effect.ended if effect.ended is not None else self._until(effect)
             if effect.kind == "seal":
                 unsealed = max(unsealed, end)
             elif end is None or end >= since:
@@ -235,7 +242,7 @@ class Progression:
             raise ValueError("the required function is unavailable or sealed")
         if function in self.get(person).functions:
             return None
-        ends = [item.until for item in self._influences.values()
+        ends = [self._until(item) for item in self._influences.values()
                 if item.person == person and item.kind == "aid" and self._live(item)
                 and function in item.functions]
         return None if None in ends else max(ends)
@@ -343,6 +350,7 @@ class Progression:
         for who in witnesses:
             c.people._active(who)
         if outcome == "success":
+            functions = c.pathcraft._confirm(key, body, functions)
             c.balance._confirm(key, body)
             if not evidence.lasting:
                 raise ValueError("establish a durable independent or integrated change")

@@ -315,6 +315,8 @@ class Markets:
         self._log("register", key, asdict(item), reason)
 
     def _held(self, key, body):
+        if label(key) in self._session.treasures._stored:
+            raise ValueError("retrieve this item from spatial storage first")
         item = self.ware(key)
         if item.holder != body:
             raise ValueError("item is in someone else's keeping")
@@ -368,6 +370,8 @@ class Markets:
         if key in self._listings or not isinstance(listing, Listing):
             raise ValueError("expected a new listing")
         item = self._held(key, self.ware(key).holder)
+        if key in self._session.treasures and self._session.treasures.get(key).cargo:
+            raise ValueError("unpack the owner's property before listing")
         agent = self._local(listing.agent, item.place)
         if (self._session.keeping.current(key)
                 or self._session.people.owner(item.holder) != item.owner):
@@ -436,6 +440,8 @@ class Markets:
         """Immediate handover at an agreed price. Return the owner's actual receipts."""
         key, seller, buyer, reason = map(label, (key, seller, buyer, reason))
         item = self._held(key, seller)
+        if key in self._session.treasures and self._session.treasures.get(key).cargo:
+            raise ValueError("unpack the owner's property before sale")
         payer = self._local(buyer, item.place)
         payee = self._session.people.owner(seller)
         if payer in (payee, item.owner):

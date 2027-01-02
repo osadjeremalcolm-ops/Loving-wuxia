@@ -221,6 +221,10 @@ def prepare(c, fight, pos, target, move, incoming, start, *, responding=False):
         if not fight.authority:
             raise ValueError("name the law or connection carrying the attack")
     gear = c.armaments.ready(body, move.action, **_gear(f, move, incoming))
+    if gear.scar_path:
+        if method.scar_path and method.scar_path != gear.scar_path:
+            raise ValueError("choose one foreign intent for this wound")
+        method = replace(method, scar_path=gear.scar_path)
     aid = c.battlefields.support(body, target, **_support(move, fight.site, conditions))
     charge = None
     if fight.advanced and move.art:
@@ -406,6 +410,8 @@ def evaluate(c, fight, action, start, now, world):
         if action.elapsed_ms * 1000 < duration * US:
             raise ValueError("allow time for the actual commitments")
         duration = Fraction(action.elapsed_ms, MS)
+    if m.formation or r.formation:
+        c.formations._geometry((m, r), left, right, start + duration)
     maintained = ()
     if fight.attrition:
         atk, defence, maintained = c.sustained.exchange(fight, atk, defence, start, duration, now)

@@ -246,8 +246,10 @@ class FreeCreation:
         self._works[key] = replace(self._open(key), salvage=salvage)
         self._log("abandon", key, salvage)
 
-    def finish(self, key, result: Finish) -> Creation:
+    def finish(self, key, result: Finish, *, _studio=False) -> Creation:
         key = label(key)
+        if not _studio and key in self._session.studio._drafts:
+            raise ValueError("complete this blueprint through the studio")
         work = self._open(key)
         if not isinstance(result, Finish):
             raise TypeError("expected a Finish")
@@ -259,6 +261,9 @@ class FreeCreation:
         return work
 
     def _done(self, key):
+        key = label(key)
+        if key in self._session.formations._cores:
+            raise ValueError("the work has been incorporated into a formation")
         work = self.get(key)
         if not work.finish:
             raise ValueError("unfinished work")
@@ -378,12 +383,14 @@ class FreeCreation:
         concerns = [f"missing {x}" for x in batch.profile.traits if x not in traits]
         concerns.extend(f"conflict with {x}" for x in batch.profile.conflicts if x in traits)
         for serving in self.servings(body):
-            if c.reading(serving.world) < serving.ends:
+            if c.reading(serving.world) < serving.ends and c.alchemy.overlap(key, serving.work):
                 concerns.append(f"earlier serving of {serving.work} — {batch.profile.repeated}")
         return tuple(concerns)
 
-    def serve(self, key, body, *, outcome, risked=False) -> Serving:
+    def serve(self, key, body, *, outcome, risked=False, _measured=False) -> Serving:
         key, body, outcome = map(label, (key, body, outcome))
+        if key in self._session.alchemy and not _measured:
+            raise ValueError("resolve this measured preparation through alchemy.use")
         concerns = self.concerns(key, body)
         if type(risked) is not bool or (concerns and not risked):
             raise ValueError("resolve the conflict or repeated use first")
@@ -438,7 +445,12 @@ class FreeCreation:
         link = self.link(key)
         if link.ended or old not in link.parts or new in link.parts:
             raise ValueError("identify an existing seat and a distinct replacement")
+        studio = self._session.studio
+        if key in studio._operations and (new not in studio._drafts
+                or studio._operations[key].grade > studio.get(new).spec.grade):
+            raise ValueError("replacement needs a matching physical support")
         self._together((old, new))
+        self._session.worldcraft._transfer(key, old, new)
         parts = tuple(new if x == old else x for x in link.parts)
         change = (self._session.now, f"{old} → {new}. {reason}")
         self._links[key] = replace(link, parts=parts, changes=link.changes + (change,))
@@ -459,12 +471,16 @@ class FreeCreation:
             self._links[name] = replace(link, ended=name in sever, changes=link.changes + (change,))
         self._works[key] = replace(work, finishes=work.finishes + (result,))
         self._log("refit", key, artisan, asdict(result), preserve, sever, reason)
+        if any(name in self._session.worldcraft._seats for name in preserve + sever):
+            self._session.arts._lost_connections(reason)
 
-    def activate(self, key, actor, parts, *, target, result, access="") -> Activation:
+    def activate(self, key, actor, parts, *, target, result, access="", _studio=False) -> Activation:
         """Record the adjudicated use. A call to a listener cannot dictate their answer."""
         key, actor, target, result = map(label, (key, actor, target, result))
         parts = _distinct(parts)
         link = self.link(key)
+        if not _studio and key in self._session.studio._operations:
+            raise ValueError("settle the working through the studio")
         if link.ended or link.charges == 0 or set(parts) != set(link.parts):
             raise ValueError("the necessary supports or charge are absent")
         site = self._together(parts)

@@ -269,30 +269,47 @@ class Estates:
         key, kind = label(key), label(kind)
         return next((b for b in self._units(key) if b.kind == kind), None)
 
-    def capacity(self, key, kind):
+    def stations(self, key, kind):
+        """Working slots, effective workmanship and grade for each independent bank."""
+        key, kind = label(key), label(kind)
+        if (key, kind) in self._session.architecture._physical:
+            return ()
         unit = self._unit(key, kind)
-        return unit.available if unit else 0
+        original = ((unit.available, unit.effective, unit.grade),) if unit and unit.available else ()
+        return original + tuple(self._session.architecture.banks(key, kind))
+
+    def capacity(self, key, kind):
+        return sum(n for n, _, _ in self.stations(key, kind))
 
     def quality(self, key, kind):
-        unit = self._unit(key, kind)
-        return unit.effective if unit else 0
+        return max((q for _, q, _ in self.stations(key, kind)), default=0)
 
     def grade(self, key, kind):
-        unit = self._unit(key, kind)
-        return unit.grade if unit and unit.available else 0
+        return max((g for _, _, g in self.stations(key, kind)), default=0)
 
     def factor(self, key, kind, *, required_grade=1):
-        unit = self._unit(key, kind)
-        if not unit or not unit.available or unit.grade < _count(required_grade, positive=True):
+        required_grade = _count(required_grade, positive=True)
+        quality = max((q for _, q, g in self.stations(key, kind) if g >= required_grade), default=0)
+        if not quality:
             raise ValueError("no working installation with the required grade")
-        return Factor("equipment", unit.effective - 3, f"{key} · {kind} · {unit.condition}%")
+        unit = self._unit(key, kind)
+        suffix = f" · {unit.condition}%" if unit and unit.effective == quality else ""
+        return Factor("equipment", quality - 3, f"{key} · {kind}{suffix}")
 
     def report(self, key):
         key = label(key)
         site = self.get(key)
         members = (self._session.organisations.report(site.owner).direct
                    if site.owner in self._session.institutions._history else 0)
-        return EstateReport(site.owner, site.place, site.kind, members, tuple(self._units(key)),
+        buildings = []
+        a = self._session.architecture
+        for unit in self._units(key):
+            if (key, unit.kind) in a._physical:
+                wing = unit.kind.removeprefix("@wing/")
+                if not a.status(wing).slots:
+                    unit = replace(unit, condition=0)
+            buildings.append(unit)
+        return EstateReport(site.owner, site.place, site.kind, members, tuple(buildings),
                             sum(b.upkeep for b in site.buildings), self.due(key),
                             tuple(kind for owner, kind in self._projects if key == owner))
 
@@ -341,25 +358,37 @@ class Estates:
         self._links[opening] = (key, _count(teachers), _count(commuters), occupied, evidence)
         self._log("link", key, opening, teachers, commuters, occupied, independent)
 
-    def intake(self, opening, used, promised):
+    def intake(self, opening, used, promised, *, forecast=None):
         """Supply counts for Organisations.intake. No member is dismissed on a shortage."""
         if opening not in self._links:
             return {}
         key, teaching, commuters, residents, evidence = self._links[opening]
+        changes = {}
+        if forecast is not None:
+            changes, travel, tutors = forecast
+            if travel is not None:
+                commuters = travel
+            if tutors is not None:
+                teaching = tutors
+
+        def slots(kind):
+            return changes[kind] if kind in changes else self.capacity(key, kind)
+
         if residents is None:
             members = self._session.organisations.report(self.get(key).owner).direct
             residents = max(0, members - used)
-        beds = max(0, self.capacity(key, "dormitory") - residents)
-        meals = max(0, self.capacity(key, "kitchen") - residents)
+        beds = max(0, slots("dormitory") - residents)
+        meals = max(0, slots("kitchen") - residents)
         campus = {"lodging": beds + commuters, "meals": meals,
-                  "teaching": min(teaching, self.capacity(key, "yard"))}
+                  "teaching": min(teaching, slots("yard"))}
         # A duplicate description must never keep a collapsed dormitory open.
         # Retain ordinary provision for missing facilities, e.g. a lone founder
         # with no buildings but a visiting teacher and a pupil living at home.
         if evidence == len(self._session.organisations.provisions(opening)):
             return {name: places + promised.get(name, 0) for name, places in campus.items()}
         for name, kind in (("lodging", "dormitory"), ("meals", "kitchen"), ("teaching", "yard")):
-            if self._unit(key, kind) is None:
+            if (kind not in changes and self._unit(key, kind) is None
+                    and (key, kind) not in self._session.architecture._banks):
                 campus[name] = max(campus[name], promised.get(name, 0))
         return campus
 
@@ -369,13 +398,13 @@ class Estates:
         return {o: self._session.organisations.intake(o)
                 for o, (estate, *_) in self._links.items() if estate == key}
 
-    def bundles(self, key, target):
+    def bundles(self, key, target, *, service=None):
         """Minimum stock units for the new capacity, after reuse of the existing works."""
         if not isinstance(target, Installation):
             raise ValueError("give a proposed installation")
         old = self._unit(key, target.kind)
         # One bundle serves ten ordinary seats or one specialist station.
-        density = 10 if target.kind in ("yard", "dormitory", "kitchen", "pasture", "garden") else 1
+        density = 10 if (service or target.kind) in ("yard", "dormitory", "kitchen", "pasture", "garden") else 1
         load = target.slots * 100
         if old and old.quality >= target.quality and old.grade >= target.grade:
             load -= min(old.slots, target.slots) * old.condition
@@ -396,14 +425,16 @@ class Estates:
             raise ValueError("choose an existing damaged installation")
         return self.begin(key, replace(unit, condition=100), stage, by=by, reason=reason)
 
-    def begin(self, key, target, stage, *, by, reason):
+    def begin(self, key, target, stage, *, by, reason, _wing=False):
         """Commit the actual construction fee, labour and supplies as a single operation."""
         key, by, reason = map(label, (key, by, reason))
         self._permit(key, by)
         c, site = self._session, self.get(key)
         if not isinstance(target, Installation) or not isinstance(stage, Stage):
             raise ValueError("give a proposed installation and district stage")
-        needed = self.bundles(key, target)
+        if not _wing and (key, target.kind) in c.architecture._physical:
+            raise ValueError("use the named construction plan")
+        needed = self.bundles(key, target, service=_wing or None)
         if stage.duration < needed or sum(n for lot, n in stage.stock) < needed:
             raise ValueError(f"commit at least {needed} material units and one minute per unit")
         if (key, target.kind) in self._projects:
@@ -458,10 +489,12 @@ class Estates:
         c._journal[before:] = [["estate", "begin", key, asdict(target), asdict(stage), by, reason, fee]]
         return job
 
-    def finish(self, key, kind, *, by, finding, interrupted=False):
+    def finish(self, key, kind, *, by, finding, interrupted=False, _wing=False):
         """An interrupted inspection preserves spent materials and the previous bank."""
         key, kind, by, finding = map(label, (key, kind, by, finding))
         self._permit(key, by)
+        if not _wing and (key, kind) in self._session.architecture._physical:
+            raise ValueError("inspect the named construction project")
         work, target, revision = self._projects[key, kind]
         if (not interrupted and revision is not None
                 and not any(b.kind == kind and revision == r for b, r in self._city_units(key))):

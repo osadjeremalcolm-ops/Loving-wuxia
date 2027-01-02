@@ -18,6 +18,7 @@ _SECONDS = (0, 0, 900, 2400, 7200, 12600, 21600, 39600, 86400, 172800, 302400,
 # release, one second for continuous work. Small early pools use whole costs.
 _RATES = MappingProxyType({
     "perception": Fraction(1, 200), "reinforcement": Fraction(1, 4),
+    "negligible": Fraction(1, 10), "major": 1000, "supreme": 50000,
     "movement": 1, "ordinary": 5, "advanced": 50, "defence": 250,
     "domain": 5000, "upkeep": 15, "signature": 15000,
     "ultimate": 100000, "forbidden": 400000, "breakthrough": 25000,

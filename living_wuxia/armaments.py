@@ -18,10 +18,12 @@ class ArmamentReadiness:
     penetration: int = 0
     protection: int = 0
     reach: Fraction = Fraction(1)
-    delay: int = 0
+    delay: int | Fraction = 0
     costs: tuple[tuple[str, int], ...] = ()
     notes: tuple[str, ...] = ()
     armour_active: bool = False
+    releases: tuple = ()
+    scar_path: str = ""
 
 
 def _between(value, low, high):
@@ -118,7 +120,7 @@ class Armaments:
     def survey(self, key, profile, *, evidence):
         """Recognise existing gear once. No new property, charges or repairs."""
         c, key, evidence = self._session, label(key), label(evidence)
-        if type(profile) is not GearProfile or key in self._profiles:
+        if type(profile) is not GearProfile or key in self._profiles or key in c.treasures:
             raise ValueError("give one first survey of an existing implement")
         ware = c.markets.ware(key)
         if job := self._forge(key):
@@ -149,9 +151,16 @@ class Armaments:
     def charges(self, key):
         key = label(key)
         row = self.profile(key)
+        # Appraised physical edges spend condition on impact, never an
+        # invented charge. Retain measured legacy and explicit paid links.
+        physical = key in self._session.treasures and not row.release
         if self._forge(key):
             link = self._session.creation.link(key)
-            return 0 if link.ended or link.parts != (key,) else link.charges
+            if link.ended or link.parts != (key,):
+                return 0
+            return None if physical else link.charges
+        if physical:
+            return None
         return 3 * row.quality * row.grade - self._spent.get(key, 0)
 
     def damage(self, key, amount, *, reason):
@@ -161,6 +170,10 @@ class Armaments:
         if not before:
             raise ValueError("the item is already ruined")
         self._wear[key] = self._wear.get(key, 0) + min(before, _count(amount))
+        if key in self._session.treasures and amount >= before:
+            first = len(self._session._journal)
+            self._session.treasures._collision(key, None, "break", ruined=True)
+            del self._session._journal[first:]
         self._log("damage", key, amount, reason)
         return self.profile(key).condition
 
@@ -168,7 +181,10 @@ class Armaments:
         c = self._session
         g = self.profile(key)
         c.markets._held(key, body)
-        if g.kind != role or c.markets.listing(key) or not g.condition or not self.charges(key):
+        c.treasures.require(key, body)
+        if key in c.treasures:
+            c.treasures.handling(body, g)
+        if g.kind != role or c.markets.listing(key) or not g.condition or self.charges(key) == 0:
             raise ValueError("gear unavailable, exhausted or used in the wrong role")
         if role == "weapon":
             if g.action != action:
@@ -209,6 +225,7 @@ class Armaments:
         equipment = circumstance = force = penetration = protection = delay = 0
         reach = Fraction(1)
         armoured = False
+        releases, scar_path = [], ""
         for key, role in ((weapon, "weapon"), (armour, "armour")):
             if not key:
                 continue
@@ -222,7 +239,7 @@ class Armaments:
                     continue
             else:
                 g = self._held(key, body, role, action)
-            delay += g.delay
+            delay += c.treasures.handling(body, g) if key in c.treasures else g.delay
             notes.append(f"{key} · {g.material} · {POWER[g.grade-1]} Q{g.effective} · {g.condition}%")
             if role == "weapon":
                 equipment = g.effective - 3
@@ -247,11 +264,39 @@ class Armaments:
             if role == "armour":
                 armoured = True
                 protection = g.resistance(zone, kind)
+            if key not in c.treasures or not c.treasures.get(key).selection:
+                continue
+            try:
+                release = c.treasures.preview(key, body)
+            except (KeyError, ValueError) as error:
+                if role == "weapon":
+                    raise
+                notes.append(f"{key} · physical protection only ({error})")
+                continue
+            power = release.power
+            if power.support and any(t.power.support == power.support for _, t in releases):
+                raise ValueError("a shared inscription cannot answer two simultaneous calls")
+            if power.source == "bearer":
+                costs["qi"] = costs.get("qi", 0) + release.cost
+                c.reserves.check(body, costs)
+            if power.effect == "force":
+                force += release.bonus
+            elif power.effect == "pierce":
+                penetration += release.bonus
+            elif power.effect == "reach":
+                reach *= release.output / release.cost
+            elif power.effect == "scar":
+                scar_path = power.path
+            elif power.effect == "intercept":
+                protection += release.bonus
+            releases.append((key, release))
+            notes.append(f"{power.name} · {release.cost} {power.source} qi · {power.effect}")
         if term := self._tonic(body, action, pill):
             circumstance = term.amount
             notes.append(f"{term.reason} · {circumstance:+d}")
         return ArmamentReadiness(equipment, circumstance, force, penetration, protection,
-                                 reach, delay, tuple(sorted(costs.items())), tuple(notes), armoured)
+                                 reach, delay, tuple(sorted(costs.items())), tuple(notes), armoured,
+                                 tuple(releases), scar_path)
 
     @staticmethod
     def strain(g, load):
@@ -291,14 +336,24 @@ class Armaments:
             g = self.profile(key)
             if g.kind == "armour" and not (g.release or touched):
                 continue
-            if self._forge(key):
-                c.creation.activate(key, body, (key,), target=target, result=result)
-            else:
-                self._spent[key] = self._spent.get(key, 0) + 1
+            if self.charges(key) is not None:
+                if self._forge(key):
+                    c.creation.activate(key, body, (key,), target=target, result=result)
+                else:
+                    self._spent[key] = self._spent.get(key, 0) + 1
+            release = dict(view.releases).get(key)
+            if release and (g.kind == "weapon" or touched):
+                c.treasures._consume(key, body, release, target, result, metered=True)
             if touched:
                 load = None if loads is None else loads[int(g.kind == "armour")]
                 self._wear[key] = self._wear.get(key, 0) + self.strain(g, load)
-            changes.append([key, self.charges(key), self.profile(key).condition])
+                if key in c.treasures:
+                    c.treasures._collision(key, load, kind, ruined=not self.profile(key).condition)
+            change = [key, self.charges(key), self.profile(key).condition]
+            if key in c.treasures:
+                state = c.treasures.get(key)
+                change.extend([state.charge, state.integrity, state.uses])
+            changes.append(change)
         if view.costs:
             c.reserves.spend(body, dict(view.costs), reason=result)
         del c._journal[first:]
@@ -329,8 +384,15 @@ class Armaments:
             except (KeyError, ValueError) as exc:
                 use = f"Unavailable ({exc}) · {use}"
             effect = f" · {job.recipe.effect}" if job else ""
+            delay = g.delay
+            if key in c.treasures:
+                try:
+                    delay = c.treasures.handling(body, g)
+                except ValueError:
+                    delay = "unliftable"
+            uses = "physical edge" if self.charges(key) is None else f"{self.charges(key)} uses"
             lines.append(f"{key} · {item.name}{effect} · {g.material} · {POWER[g.grade-1]} Q{g.effective}"
-                         f" · {use} · delay {g.delay} ms · {self.charges(key)} uses"
+                         f" · {use} · delay {delay} ms · {uses}"
                          f" · {g.condition}% · {g.release} {g.pool}/activation")
         seen = set()
         for dose in reversed(c.creation.servings(body, active=True)):

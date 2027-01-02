@@ -490,6 +490,7 @@ class Combat:
                                        f.sparring, fight=f, reinforced=victim.buffer,
                                        actor=hit.body, incoming=dict(hit.method.costs).get("qi", 0),
                                        committed={s.body: dict(s.costs) for s in (hit, victim)})
+            c.incarnations._impact(impact)
             if f.advanced:
                 c.integrity.impair(impact)
                 if f.attrition and impact.injury:
@@ -615,6 +616,8 @@ class Combat:
     def brief(self, body):
         """Private facts for the GM. Player views receive only settled, visible consequences."""
         c = self._session
+        yield from c.treasures.brief(body)
+        yield from c.incarnations.brief(body)
         if c.energy.tracked(body):
             yield from c.energy.brief(body)
         if not any(not f.closed and body in f.positions for f in self._fights.values()):

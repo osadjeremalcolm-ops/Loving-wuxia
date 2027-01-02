@@ -299,7 +299,7 @@ class Organisations:
     def provisions(self, opening):
         return tuple(self._provision.get(label(opening), ()))
 
-    def intake(self, opening):
+    def intake(self, opening, *, _forecast=None):
         """A shortfall raises a problem for the school. It never dismisses a pupil."""
         opening = label(opening)
         c = self._session
@@ -316,7 +316,7 @@ class Organisations:
                 else:
                     unavailable.append(name)
             limits.update(lodging=plan.beds + plan.commuters, meals=plan.meals, teaching=teaching)
-        limits.update(c.estates.intake(opening, used, limits))
+        limits.update(c.estates.intake(opening, used, limits, forecast=_forecast))
         closed = bool(c.admissions.closure(opening)) or not c.institutions.active(school)
         capacity = min(limits.values())
         return IntakeReport(used, post.capacity, capacity, tuple(unavailable),

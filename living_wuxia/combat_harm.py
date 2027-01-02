@@ -56,6 +56,10 @@ def apply(c, event, body, move, force, resistance, protection, penetration, marg
         depth -= reinforced
         warded = c.defences._absorb(fight, body, move.kind, depth)
         depth -= warded
+        if fight.attrition and depth > 0 and c.formations._protected:
+            screened = c.formations._shield(fight, body, move.kind, depth, event)
+            warded += screened
+            depth -= screened
         if fight.attrition and depth > 0:
             interception = c.protection.intercept(fight, body, move, depth, actor, committed, incoming)
             if interception:

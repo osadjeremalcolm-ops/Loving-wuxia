@@ -84,6 +84,8 @@ class Gates:
         self._session._journal.append(["gate", *event])
 
     def _active(self, key):
+        if not self._session.architecture.open("gate", key):
+            return False
         route = self._session.passage(key)
         if (key in self._gates and self.get(key).bypass is None
                 and self._session._skips_layer(route)):
