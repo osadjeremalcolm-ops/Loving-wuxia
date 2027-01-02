@@ -366,6 +366,9 @@ class Progression:
             after = old
         else:
             raise ValueError("use success, partial, failure or interrupted")
+        prepaid = c.development._prepaid(key, body, outcome)
+        if prepaid is not None and costs is None:
+            costs = prepaid
         if costs is None:
             costs = {}
             if c.energy.tracked(body) and old.rank >= 2:
@@ -378,7 +381,10 @@ class Progression:
         if consequence is not None:
             consequence = label(consequence)
         updates = c.practitioners._crossing(person, old, after)
-        if paid or consequence is not None:
+        if prepaid is not None:
+            if paid != prepaid or consequence is not None:
+                raise ValueError("a pressure test has already settled its actual costs")
+        elif paid or consequence is not None:
             c.reserves._spend(body, paid, reason=changes, consequence=consequence)
         result = Breakthrough(c.now, trial, outcome, evidence, changes, witnesses, body,
                               tuple(paid.items()), consequence, after)

@@ -140,10 +140,13 @@ class Pathcraft:
         self._designs = {}
         self._trials = {}
         self._lessons = {}
+        self._taught = set()
+        self._updated_at = {}
         self._copies = {}
         self._practice = {}
         self._running = {}
         self._switched = set()
+        self._switched_at = {}
         self._attempts = {}
 
     def _log(self, start, op, *args, **options):
@@ -438,6 +441,7 @@ class Pathcraft:
             if d.key not in c.arts.repertoire(who):
                 c.arts.learn(who, d.key, evidence=evidence)
         self._practice[who, d.key, chapter] = level
+        self._updated_at[who, d.key, chapter] = c.now
         self._log(start, "practice", body, d.key, evidence=evidence, chapter=chapter,
                   level=level, witnesses=witnesses)
 
@@ -460,6 +464,7 @@ class Pathcraft:
     def teach(self, teacher, pupil, key, *, evidence, chapter=0, accuracy=5, omission=""):
         lesson = self._lesson(teacher, key, chapter, evidence, accuracy, omission)
         self._receive(pupil, lesson)
+        self._taught.add((label(pupil), lesson.key, lesson.chapter))
         self._log(len(self._session._journal), "teach", teacher, pupil, key, evidence=evidence,
                   chapter=chapter, accuracy=accuracy, omission=omission)
 
@@ -477,11 +482,13 @@ class Pathcraft:
         if pupil == lesson.teacher:
             raise ValueError("choose another reader")
         self._lessons[pupil, lesson.key, lesson.chapter] = lesson
+        self._updated_at[pupil, lesson.key, lesson.chapter] = self._session.now
 
     def study(self, pupil, manual, *, evidence):
         manual, evidence = label(manual), label(evidence)
         lesson = self._copies[manual]
         self._receive(pupil, lesson)
+        self._taught.discard((label(pupil), lesson.key, lesson.chapter))
         self._log(len(self._session._journal), "study", pupil, manual, evidence=evidence)
         return lesson
 
@@ -557,6 +564,7 @@ class Pathcraft:
             del self._running[body]
         c.energy._resize(body, c.energy._bodies[body][0], rank, evidence)
         self._switched.add((owner, body))
+        self._switched_at[body] = c.now
         self._log(start, "switch", body, primary, evidence=evidence, auxiliary=auxiliary,
                   parallel=parallel, integrated=integrated, bridge=bridge, costs=costs)
         return c.energy.profile(body)
@@ -604,6 +612,15 @@ class Pathcraft:
     def offer(self, attempt, body, key, *, course=None, companions=()):
         """Use the ordinary consent, risk, evidence, payment and advancement owners."""
         attempt, body, key = map(label, (attempt, body, key))
+        training = self._session.development
+        if course is not None and label(course) in training._courses:
+            foundation = training.get(course)
+            if (foundation.body, foundation.method) != (body, key):
+                raise ValueError("use this foundation's own body and cultivation method")
+            return training.offer(attempt, course, companions=companions)
+        return self._offer(attempt, body, key, course=course, companions=companions)
+
+    def _offer(self, attempt, body, key, *, course, companions):
         c, d = self._session, self.get(key)
         row = self._crossing(body, key)
         companions = _distinct(companions)
