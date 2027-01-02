@@ -63,6 +63,7 @@ from .intervals import Turning
 from .neighbour_paths import GuildShift, HallExercise
 from .sect_council import SeatElder
 from .sect_estate import EstateDay
+from .living_enterprise import Stewardship
 from .sect_politics import WaterWatch
 from .sect_roster import TakeSash
 
@@ -125,7 +126,7 @@ Action = (Purchase | Contribute | Disburse | Provision | TakeWatch | Petition | 
           | SeparateMarriage | SettleHome | ClaimRight | JudgeRight | PayHouseDebt | VacateRight
           | GrantPart | LosePart | PreservePart | ReadCopy | AwakenBlood
           | CheckPassage | CountYield | ReadRuling | VisitService | ChannelQi | SetDraw
-          | GuildShift | HallExercise | EstateDay | SeatElder | WaterWatch | TakeSash)
+          | GuildShift | HallExercise | EstateDay | SeatElder | WaterWatch | TakeSash | Stewardship)
 _SECTS = (EstateDay, SeatElder, WaterWatch, TakeSash)
 _NEIGHBOURS = (GuildShift, HallExercise)
 _WORLD = (*OBSERVERS, *WATER)
@@ -140,7 +141,7 @@ _ENCOUNTERS = (*SOCIAL, *TESTIMONY)
 _OPTIONS = {cls.__name__: cls for cls in (*TRADE, *CONFLICTS, *CAREERS, *NEWS,
                                           *_ENCOUNTERS, *_COLLECTIVE, *_PRACTICE, *_ADVENTURES,
                                           *_COMMERCE, *_POLITICS, *_WILD, *_LINEAGE, *_WORLD,
-                                          *_NEIGHBOURS, *_SECTS, Invite)}
+                                          *_NEIGHBOURS, *_SECTS, Invite, Stewardship)}
 
 
 @dataclass(frozen=True, slots=True)
@@ -256,7 +257,9 @@ class Background:
         family = "background"
         if details[0] in ("plan", "revise"):
             actions = self._plans[details[1]][-1].ambition.options
-            if any(type(a) in _SECTS for a in actions):
+            if any(type(a) is Stewardship for a in actions):
+                family = "enterprise"
+            elif any(type(a) in _SECTS for a in actions):
                 family = "sect_action"
             elif any(type(a) in _NEIGHBOURS for a in actions):
                 family = "neighbour_action"

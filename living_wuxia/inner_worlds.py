@@ -109,7 +109,8 @@ class InnerWorlds:
         world, evidence = label(world), label(evidence)
         founder = self._live(world).founder
         rank = c.progression.get(founder).highest
-        if rank < 6:
+        # A physically sponsored interior is independent of an innate Inner Seed.
+        if rank < 6 and world not in c.worldcraft:
             raise ValueError("an Inner Seed has yet to establish a lasting interior")
         history = self._history.get(world)
         if history:
@@ -135,6 +136,7 @@ class InnerWorlds:
             sites[place] = minutes(size, "plot area in km²", positive=True)
         survey = Survey(c.now, c.reading(world), world, founder, rank, area,
                         tuple(sites.items()), branch, evidence)
+        c.architecture._support_plots(world, sites)
         if survey.free_km2 < 0:
             raise ValueError("the combined plots exceed this world's measured surface")
         if not branch:

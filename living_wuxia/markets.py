@@ -239,6 +239,8 @@ class Markets:
         key, stock, reason = map(label, (key, stock, reason))
         c = self._session
         lot = c.harvest.lot(stock)
+        if stock in c.economy._offers:
+            raise ValueError("withdraw the existing market offer first")
         offer = c.services.quote(key).service
         if (lot.place != offer.place or c.harvest.crop(lot.crop).name != offer.what
                 or (offer.provider and c.people.owner(lot.holder) != offer.provider)):
@@ -273,6 +275,8 @@ class Markets:
             lot = c.harvest.lot(stock)
             if c.harvest.crop(lot.crop).name != offer.what:
                 raise ValueError("stock does not match the quoted product")
+            if stock in c.economy._offers:
+                raise ValueError("withdraw the existing market offer first")
             if lot.holder != seller or lot.place != offer.place:
                 raise ValueError("stock is elsewhere or held by another seller")
             if replay:
@@ -311,6 +315,8 @@ class Markets:
         self._log("register", key, asdict(item), reason)
 
     def _held(self, key, body):
+        if label(key) in self._session.treasures._stored:
+            raise ValueError("retrieve this item from spatial storage first")
         item = self.ware(key)
         if item.holder != body:
             raise ValueError("item is in someone else's keeping")
@@ -364,6 +370,8 @@ class Markets:
         if key in self._listings or not isinstance(listing, Listing):
             raise ValueError("expected a new listing")
         item = self._held(key, self.ware(key).holder)
+        if key in self._session.treasures and self._session.treasures.get(key).cargo:
+            raise ValueError("unpack the owner's property before listing")
         agent = self._local(listing.agent, item.place)
         if (self._session.keeping.current(key)
                 or self._session.people.owner(item.holder) != item.owner):
@@ -432,6 +440,8 @@ class Markets:
         """Immediate handover at an agreed price. Return the owner's actual receipts."""
         key, seller, buyer, reason = map(label, (key, seller, buyer, reason))
         item = self._held(key, seller)
+        if key in self._session.treasures and self._session.treasures.get(key).cargo:
+            raise ValueError("unpack the owner's property before sale")
         payer = self._local(buyer, item.place)
         payee = self._session.people.owner(seller)
         if payer in (payee, item.owner):

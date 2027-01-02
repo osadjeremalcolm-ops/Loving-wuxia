@@ -237,6 +237,9 @@ def commerce(c, realm, parent=None):
             pool = _INDUSTRIES[realm.kind if role == "seat" else role]
             industry = rng.choice([i for i in pool if i.material != neighbour])
             _commission(c, realm, site, industry, size, rng, names, now)
+            if c.economy.keys():
+                from .living_world import landing
+                landing(c, realm, site, size)
     if parent:
         source = next((row for row in offers(c, parent, parent.seat)
                        if row.stall == parent.seat + "/stall"), None)

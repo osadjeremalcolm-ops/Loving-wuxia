@@ -134,6 +134,10 @@ class Reserves:
             values[key] = amount
         if consequence is not None and not any(values.values()):
             raise ValueError("a spending consequence requires a positive cost")
+        if self._session.integrity.tracked(body):
+            self._session.integrity.check(body, values)
+        if self._session.energy.tracked(body):
+            self._session.energy.check(body, values)
         return values, consequence
 
     def check(self, body: str, costs: Mapping[str, Number], *, consequence=None) -> None:

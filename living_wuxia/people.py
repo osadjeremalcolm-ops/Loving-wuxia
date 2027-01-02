@@ -265,6 +265,7 @@ class People:
     def perceive(self, body: str, sense: str, subject: str, source: str, statement: str):
         """Record only the evidence the GM has established this sense can convey."""
         observer = self.owner(body)
+        self._session.incarnations.ready(body, "observe")
         mind = self._active(observer).mind
         if label(sense) not in self.body(body).senses or not mind.can_sense(body):
             raise ValueError("sense unavailable through this body")
@@ -327,6 +328,7 @@ class People:
 
     def _check_travel(self, actor: str):
         self._check_body(actor)
+        self._session.incarnations.ready(actor, "travel")
         if actor in self._owners and not self._active(self.owner(actor)).mind.can_direct(actor):
             raise ValueError("travelling deliberately requires control of this body")
 

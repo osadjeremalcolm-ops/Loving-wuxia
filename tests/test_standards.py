@@ -249,7 +249,7 @@ class Evidence(unittest.TestCase):
 
     def test_invalid_counts_and_extra_realms(self):
         c = heron_register()
-        for vector in ((), (0,) * 21, (False,), (1, 2), (Count(8, 10), Count(7, 9)),
+        for vector in ((), (0,) * 31, (False,), (1, 2), (Count(8, 10), Count(7, 9)),
                        (12001,), (-1,), (3.0,)):
             self.rejected(c, c.standards.count, "dykes", vector, source="Rumour")
         self.rejected(c, c.standards.count, "Elsewhere", [0], source="Another office")

@@ -242,7 +242,7 @@ class PracticeTests(TestCase):
         self.reject(c, c.balance.offer, "moon", "foundation", "Keep the flame.", risk="Loss",
                     requires=("light",))
 
-    def test_twenty_keeper_authored_standards_and_no_twenty_first(self):
+    def test_thirty_keeper_authored_standards_and_no_thirty_first(self):
         # Synthetic, independent proof at every rank. Elapsed exercise time
         # measures only the tests, never the years spent mastering the method.
         c = Chronicle()
@@ -266,10 +266,10 @@ class PracticeTests(TestCase):
             proof = Demonstration(stage.achievement, "Separate field observation",
                                   "independent", stage.achievement)
             c.progression.resolve(key, "success", proof, changes=stage.achievement)
-            if stage.rank in (4, 16, 20):
+            if stage.rank in (4, 16, 20, 30):
                 c = self.replay(c)
-        self.assertEqual(c.reading("sky"), 600)
-        self.assertEqual(c.now, 400)
-        self.assertEqual(c.reserves.get("yu", "stamina").amount, 40)
+        self.assertEqual(c.reading("sky"), 900)
+        self.assertEqual(c.now, 600)
+        self.assertEqual(c.reserves.get("yu", "stamina").amount, 20)
         self.assertIsNone(c.progression.get("yu").next_realm)
         self.reject(c, c.balance.examine, key)

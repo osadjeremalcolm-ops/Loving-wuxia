@@ -120,6 +120,7 @@ from .quiet_hills import quiet_hills
 from .rain_letter import rain_letter
 from .rain_wages import rain_wages
 from .kinetics import kinetics
+from .energy_scale import energy_scale
 from .power import benchmark
 from .reach import reach
 from .reed_race import reed_race
@@ -690,6 +691,18 @@ def heaven_demo(scene: str) -> Chronicle:
     return _opening(*_HEAVEN[scene])
 
 
+def show_dao(rank):
+    from .dao_scale import INTENT, STAGES, dao_scale
+    profile = dao_scale(rank)
+    print(f"{profile.rank} · {profile.name} · Dao reference")
+    for name, bounds, titles in (("Comprehension", profile.stage, STAGES),
+                                 ("Intent", profile.intent, INTENT)):
+        levels = (f"{n} {titles[n]}" for n in dict.fromkeys(bounds))
+        print(name, " to ".join(levels))
+    print("Example ·", profile.expression)
+    print("Typical development only. Individual paths need their own history.")
+
+
 def dao_demo(scene: str) -> Chronicle:
     return _opening(*_DAO[scene])
 
@@ -855,23 +868,30 @@ def show_power(kind):
 def show_power_row(rank, view, *, combined=False):
     motion, area, pace = kinetics(rank), reach(rank), tempo(rank)
     if view == "scale":
-        if motion.lift_kg:
-            print("  Lift", _measure(rank, "lift", "kg"), "· reinforced",
-                  _measure(rank, "reinforced", "kg"))
-            print("  Sustained", _measure(rank, "sustained", "km/h"), "· burst",
-                  _measure(rank, "burst", "km/h"), "· response", _measure(rank, "reaction", "µs"))
-        else:
-            print(" ", motion.guidance)
+        print("  Lift", _measure(rank, "lift", "kg"), "· reinforced",
+              _measure(rank, "reinforced", "kg"))
+        print("  Sustained", _measure(rank, "sustained", "km/h"), "· burst",
+              _measure(rank, "burst", "km/h"), "· response", _measure(rank, "reaction", "µs"))
+        if motion.guidance:
+            print("  Local embodiment ·", motion.guidance)
         print(" ", motion.flight)
     elif view == "reach":
         print("  Directed", _measure(rank, "attack", "m"), "· detail",
               _measure(rank, "detail", "m"), "· disturbance", _measure(rank, "detection", "m"))
         if area.guidance:
             print(" ", area.guidance)
+        print("  Broad physical impact radius", _measure(rank, "impact", "m"))
         print("  Technique ·", area.strike)
         print("  Exceptional effort ·", area.exceptional)
     elif view == "endurance":
         print("  Intense ·", pace.intense, "· prolonged ·", pace.prolonged)
+        qi = energy_scale(rank)
+        if qi.capacity:
+            print(f"  Qi capacity {qi.capacity:,} · outlet {qi.outlet:,} · ordinary {qi.ordinary:,}")
+            print(f"  Per second · intense {qi.intense_per_second} · regeneration "
+                  f"{qi.regeneration_per_second} · absorption {qi.absorption_per_second}")
+        else:
+            print("  Vital energy · no independent qi reserve")
         print("  Defence ·", area.defence)
         print("  Recovery ·", pace.recovery)
     else:
@@ -1040,7 +1060,8 @@ def main() -> None:
                           nargs="?", const="lamps", help="visit the lamp yard or inspect realm and talent tables")
     examples.add_argument("--power", choices=("reed", "scale", "reach", "endurance", "authority",
                                             *(str(item.rank) for item in REALMS)),
-                          nargs="?", const="reed", help="play the red reed spar or inspect a realm from 1 to 20")
+                          nargs="?", const="reed",
+                          help=f"play the red reed spar or inspect a realm from 1 to {len(REALMS)}")
     examples.add_argument("--history", choices=("seal", *HISTORY_VIEWS),
                           nargs="?", const="seal",
                           help="play The square seal or inspect history, lifespans and eras")
@@ -1071,8 +1092,12 @@ def main() -> None:
                           help="open a Phase VII scene (defaults to the paper shop)")
     examples.add_argument("--inner", choices=_INTERIORS, nargs="?", const="stones",
                           help="open a Phase VIII scene (defaults to the green stones)")
-    examples.add_argument("--dao", choices=_DAO, nargs="?", const="ladder",
-                          help="open a Phase IX scene (defaults to the Soft Ladder)")
+    examples.add_argument("--workshop", action="store_true",
+                          help="rebuild a ruined school and test its first invention")
+    examples.add_argument("--creation", nargs=2, type=int, metavar=("GRADE", "REALM"),
+                          help="compare creation power 1–44 and cultivation realm 1–30")
+    examples.add_argument("--dao", choices=(*_DAO, *map(str, range(len(REALMS) + 1))),
+                          nargs="?", const="ladder", help="open a Phase IX scene or inspect Dao by rank")
     examples.add_argument("--heaven", choices=_HEAVEN, nargs="?", const="terrace",
                           help="open a Phase X scene (defaults to the western terrace)")
     examples.add_argument("--sect", choices=_SECTS, nargs="?", const="eaves",
@@ -1090,7 +1115,7 @@ def main() -> None:
     examples.add_argument("--balance", choices=_BALANCE, nargs="?", const="willow",
                           help="open a Phase XVII scene (defaults to the north flag yard)")
     examples.add_argument("--rules", nargs="+", metavar="REF",
-                          help="print all, index, core, a chapter, a scale (S1 to S9) or sections")
+                          help="print all, index, core, a chapter, scale, R31 or selected sections")
     examples.add_argument("--odds", type=int, metavar="THRESHOLD",
                           help="inspect the six chances for a known minimum d20 face")
     examples.add_argument("--resume", type=Path, metavar="FILE",
@@ -1162,7 +1187,7 @@ def main() -> None:
     views.add_argument("--recall", metavar="SUBJECT", help="recall only the player's accounts")
     views.add_argument("--record", choices=("narrow", "classic"), help="inspect a character panel")
     examples.add_argument("--realm", type=int, choices=range(1, len(REALMS) + 1), metavar="RANK",
-                          help="look up the common realm at a rank from 1 to 20")
+                          help=f"look up the common realm at a rank from 1 to {len(REALMS)}")
     parser.add_argument("--save", type=Path,
                         help="save a new private journal, use .json.gz for compression, never overwrite")
     args = parser.parse_args()
@@ -1401,17 +1426,38 @@ def main() -> None:
             print(f"Full or better  {100 * spread.full}%")
             print(f"Including partial  {100 * spread.at_least_partial}%")
         return
-    if args.realm is not None:
+    if args.creation:
+        if args.save:
+            parser.error("a grade comparison has no campaign to save")
+        from .grades import creation_guide
+        try:
+            g = creation_guide(*args.creation)
+        except (TypeError, ValueError) as exc:
+            parser.error(str(exc))
+        print(f"Grade {g.power.index} · {g.power.name} · usual realms {g.power.realms[0]}–{g.power.realms[1]}")
+        print(f"Realm {g.realm} · {realm(g.realm).name} · {g.fit}")
+        print(f"Reference qi {g.qi:,} · single release {g.outlet:,}")
+        if g.prepared_m:
+            print(f"Prepared reach {g.prepared_m[0]:,}–{g.prepared_m[1]:,} m")
+        print("Confirm the source, operator, condition and actual cost before resolving the use.")
+        return
+    if args.realm is not None or args.dao and args.dao.isdecimal():
         if args.save:
             parser.error("a realm lookup has no session to save")
-        show_realm(args.realm)
+        if args.realm is not None:
+            show_realm(args.realm)
+        else:
+            show_dao(int(args.dao))
         return
     demo = geography_demo if args.geography else demos.get(args.people, clock_demo)
     if args.culture:
         demo = scenes[args.culture]
     if args.martial:
         demo = martial[args.martial]
-    if args.pine_pass:
+    if args.workshop:
+        from .reed_workshop import rehearsal
+        session = rehearsal()
+    elif args.pine_pass:
         from .pine_pass import pine_pass
         session = pine_pass()
         print(session.scenes.inspect())

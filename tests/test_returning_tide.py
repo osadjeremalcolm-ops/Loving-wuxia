@@ -31,7 +31,7 @@ class ReturningTideTests(unittest.TestCase):
         members = c.organisations.report("tide")
         self.assertEqual((members.direct, members.conventional, members.cultivators),
                          (15_000, 3000, 12_000))
-        self.assertEqual(members.ranks, (3000, 5700, 3800, 2125, 300, 60, 12, 3) + (0,) * 13)
+        self.assertEqual(members.ranks, (3000, 5700, 3800, 2125, 300, 60, 12, 3) + (0,) * 23)
         self.assertEqual(members.comparisons, ("Great Sect",))
         self.assertEqual(len(members.named), 4)
         self.assertEqual(c.organisations.primary("dai"), "tide")

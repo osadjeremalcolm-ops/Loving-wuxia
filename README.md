@@ -37,6 +37,56 @@ python3 -m living_wuxia --odds 11
 
 For a playable introduction, start with [one morning in Willowwake](docs/phase-17.md). Try the [single roll and its stakes](docs/ruling-guide.md), [sustained effort and injury](docs/endurance-guide.md) or [practice, populations and changing standards](docs/standards-guide.md) when those questions arise.
 
+## Make something in the Reed Sky
+
+[**Package XXXVII · Free creation**](docs/creation.md) covers the 44 grades, 30 cultivation realms and 220 design responsibilities. Run `python3 -m living_wuxia --workshop` to repair a school, build its rain chime and verify the resulting campaign. Use `python3 -m living_wuxia --creation 24 11` for the keeper's grade comparison. The [architecture guide](docs/creation-architecture.md) follows the actual money, materials and admissions through both jobs.
+
+## Follow a personal Dao
+
+[**Package XXXVI · Dao, comprehension and supernatural authority**](docs/dao.md) connects evidence of discovery to the arts a practitioner can use. Start with [character histories](docs/dao-origins.md), [a measured exchange](docs/dao-combat.md) or [a school furnace and a law of the inner world](docs/dao-world.md). Run `python3 -m living_wuxia --dao 11` to see a realm reference without opening a campaign.
+
+## Give the cicadas their orders
+
+[**Package XXXV · Endurance, autonomous techniques and battlefield consequences**](docs/endurance-and-command.md) lets the keeper take a standing instruction into a real exchange and skip an unchanged contest to the next meaningful decision. [Reserve defensive flow](docs/flow-reserve.md), [weigh the rising cost of repeated repair](docs/repair-load.md) and [follow a strike into a damaged market or gate](docs/scar-consequences.md). The keeper decides what is visible, who changes tactics and what the characters risk.
+
+## Survive the next hit
+
+[**Package XXXIV · Protective arts and attrition**](docs/protective-arts.md) includes a playable twenty-hit test. A cultivator can spend their last safe reserves without suffering a single wound. Set standing orders, [maintain a contested technique or spend extra on one strike](docs/sustained-arts.md), [press an injury or interrupt its repair](docs/trauma.md), and [assess whether a fighter would yield](docs/combat-guidance.md). The keeper can review strengths and gaps at all thirty realms without assigning mandatory techniques.
+
+## Defend, recover and survive
+
+[**Package XXXIII · Combat across thirty realms**](docs/enduring-combat.md) follows a fight from a single decisive hit to a two-day contest. Choose protection, assess [timed regeneration and limb reconstruction](docs/combat-recovery.md), adjudicate [colliding domains and damage to the surrounding world](docs/battlefield-damage.md), or weigh [sacrificing years, damaging an inner world and escaping into a prepared second body](docs/last-resort.md). The GM establishes the fiction and the player's limits. The campaign keeps time and records every cost.
+
+## Follow qi through a campaign
+
+[**Package XXXII · Qi, physical power and lifespan**](docs/energy.md) follows a Domain Formation ferryman from character creation to a paid release. Check the [body and lifespan comparisons](docs/physical-scale.md), [recovery and inner worlds](docs/renewal-flow.md), [stones, veins, pills and artefacts](docs/spiritual-resources.md) and [the cost of higher workings](docs/beyond-transcendence.md). For any of the thirty realms, substitute its number in these commands.
+
+```sh
+python3 -m living_wuxia --power 11
+python3 -m living_wuxia --history 11
+```
+
+## Cultivate through thirty realms
+
+[**Package XXXI · Cultivation in combat**](docs/realm-combat.md) includes a playable three-pass sword lesson. Read [the thirty realms](docs/thirty-realms.md), [workings across the Many Shores](docs/beyond-transcendence.md), [ages and histories](docs/cultivation-history.md) and [wounds, reinforcement and recovery](docs/integrity.md). The original editions remain available in full. Use `python3 -m living_wuxia --rules R31` for the ten new crossings, or `--rules R31.30` for Origin Ancestor.
+
+Domain Formation at 600 is an ordinary example for someone who reaches that realm. The GM can establish any age and attainment together, including an Origin Ancestor aged ten. An opening history can explain what was inherited, what the character demonstrated and what remains unresolved.
+
+## Resolve a fight
+
+[**Package XXX · Combat at the table**](docs/universal-combat.md) follows a free-form move from the player's words through timing, a reply and a lasting result. Try a [first-touch lesson with a willing teacher](docs/combat-world.md), inspect [techniques and capabilities](docs/combat-methods.md), or see how a [forged weapon, armour and active pill](docs/combat-gear.md) change the outcome. The GM chooses the stakes and narrates the result. The shared campaign clock handles effort and interruptions.
+
+## Run an estate or earn a living
+
+[**Package XXIX · Living estates, production and local economies**](docs/living-economy.md) connects [working buildings](docs/living-estates.md), [veins, crops and beasts](docs/living-husbandry.md), and [crafts, alchemy and teaching](docs/living-crafts.md) to the campaign clock and existing ledgers. Start penniless, work a shift and buy rice. The guide also follows a school's harvest into a paid firing and the patient's qi reserve.
+
+```sh
+python3 -m living_wuxia --new --origin world --choose site market --choose coins 0 --seed 42 --save market.json.gz
+python3 -m living_wuxia --journey market.json.gz --way labour --save shift.json.gz
+python3 -m living_wuxia --journey shift.json.gz --way provisions --save shop.json.gz
+python3 -m living_wuxia --resume shop.json.gz --panel inventory
+```
+
 ## Begin anywhere on the Reed Sky
 
 [**Universal character creation and dynamic origins**](docs/universal-character-creation.md) lets the contextual GM fix the player's premise and draw the rest. The engine records the district, kin, institutions, possessions, past training, private knowledge and first conversation in the ordinary campaign. Play can leave home immediately.

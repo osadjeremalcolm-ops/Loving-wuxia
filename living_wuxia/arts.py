@@ -89,9 +89,11 @@ class Arts:
         self._changes: dict[tuple[str, str], list[RepertoireChange]] = {}
         self._works: dict[str, Working] = {}
         self._standing: set[str] = set()
+        self._historical = False
 
     def _log(self, *event):
-        self._session._journal.append(["art", *event])
+        family = "art_check" if event[0] == "invoke_checked" else "art"
+        self._session._journal.append([family, *event])
 
     def define(self, key: str, ability: Ability, *, parent=None, costs=None):
         """Minimum activation costs are binding even when the user omits them."""
@@ -182,8 +184,10 @@ class Arts:
         atlas = self._session.atlas
         place = label(place)
         atlas.place(place)
-        return tuple(sorted(k for k, w in self._current() if w.place == place
-                            or (self.ability(w.ability).area and atlas.contains(w.place, place))))
+        return tuple(sorted(k for k, w in self._current()
+                            if self._session.dao.permits(w)
+                            and (w.place == place or (self.ability(w.ability).area
+                                                      and atlas.contains(w.place, place)))))
 
     def laws(self, place: str) -> frozenset[str]:
         return frozenset(rule for k in self.in_force(place)
@@ -205,9 +209,25 @@ class Arts:
             missing.append("directed attention")
         if key not in self.repertoire(who):
             missing.append("learned use")
+        missing.extend(c.dao.missing(body, key))
+        missing.extend(c.pathcraft._missing(body, key))
+        if not self._historical:
+            # Match named functions on the measured and direct paths. A wounded
+            # hand need not prevent a technique performed through a different limb.
+            uses = ["invoke", key, a.action, *a.functions, *a.senses, *a.traits,
+                    *a.expressions, *a.occupies]
+            if a.technique:
+                form_art = c.martial.teaching(a.technique).art
+                uses.extend((a.technique, *form_art.traits, *form_art.senses))
+            blocked = {u for injury in c.endurance.active(body).values() for u in injury.blocked}
+            if c.integrity.tracked(body):
+                blocked.update(c.integrity.effects(body).blocked)
+            missing.extend(name for name in uses if name in blocked)
         context = _labels(conditions)
-        for required, present in ((a.requires, context), (a.traits, form.traits),
-                                  (a.senses, form.senses), (a.expressions, c.gifts.expressions(body))):
+        traits = c.dao.traits(body, key)
+        senses = c.dao.senses(body, key)
+        for required, present in ((a.requires, context), (a.traits, traits),
+                                  (a.senses, senses), (a.expressions, c.gifts.expressions(body))):
             missing.extend(item for item in required if item not in present)
         if a.functions:
             try:
@@ -239,7 +259,16 @@ class Arts:
         occupied = tuple(slot for slot in a.occupies if slot in busy)
         charges = {**self._charges[key], **_costs(costs)}
         shortage = ""
-        if any(charges[name] < floor for name, floor in self._charges[key].items()):
+        if c.pathcraft._physical(body, key) and not missing:
+            charges["stamina"] = max(charges.get("stamina", 0), c.pathcraft._stamina(body, key))
+        scaled = c.energy.scaled(body, key)
+        if scaled:
+            try:
+                charges["qi"] = c.energy.charge(body, key, costs, context)
+            except (KeyError, ValueError) as exc:
+                shortage = str(exc)
+        if any(charges[name] < floor for name, floor in self._charges[key].items()
+               if name != "qi" or not scaled):
             shortage = "less than the established cost"
         else:
             try:
@@ -253,17 +282,21 @@ class Arts:
                conditions=(), costs=None, duration=None, consequence=None) -> Working:
         """Record one resolved attempt at this site. Zero duration leaves only the deed."""
         use, key, body, target, result = map(label, (use, key, body, target, result))
+        self._session.expressions.require_context(body, key)
         if use in self._works:
             raise ValueError("duplicate use")
         if duration is not None:
             duration = minutes(duration)
         if consequence is not None:
             consequence = label(consequence)
+        duration = self._session.energy.duration(key, duration)
         context = _labels(conditions)
         check = self.assess(key, body, conditions=context, costs=costs, consequence=consequence)
         if not check.possible:
             raise ValueError(f"unavailable working: {check.missing or check.occupied or check.shortage}")
         c = self._session
+        paid = dict(check.costs)
+        c.protection.check_release(body, paid)
         site = c.atlas.position(body)
         local = c.reading(c.atlas.place(site).world)
         end = None if duration is None else local + duration
@@ -277,13 +310,16 @@ class Arts:
             c.gates._dispatch(conduit, "power", 1, detail=use)
         item = Working(key, c.people.owner(body), body, site, target, result, c.now, local,
                        end, check.costs, closes)
-        paid = dict(check.costs)
         if paid:
             c.reserves._spend(body, paid, reason=result, consequence=consequence)
+            c.protection._released(body, paid)
+        c.energy.consume(body, key)
         self._works[use] = item
         if duration != 0:
             self._standing.add(use)
-        self._log("invoke", use, key, body, target, result, context, paid, duration, consequence)
+        checked = not self._historical and self._session.endurance.active(body)
+        action = "invoke_checked" if checked else "invoke"
+        self._log(action, use, key, body, target, result, context, paid, duration, consequence)
         return item
 
     def _finish(self, key, reason, remains=""):
@@ -343,12 +379,17 @@ class Arts:
                 self.learn(who, key, evidence=why)
             case ["retire", who, key, why]:
                 self.retire(who, key, reason=why)
-            case ["invoke", use, key, body, target, result, conditions, dict() as costs,
+            case ["invoke" | "invoke_checked", use, key, body, target, result, conditions, dict() as costs,
                   duration, consequence]:
-                self.invoke(use, key, body, target=target, result=result, conditions=conditions,
-                            costs={k: _number(v) for k, v in costs.items()},
-                            duration=None if duration is None else _number(duration),
-                            consequence=consequence)
+                # Preserve older deeds, even when newer rules would forbid a repeat.
+                self._historical = event[0] == "invoke"
+                try:
+                    self.invoke(use, key, body, target=target, result=result, conditions=conditions,
+                                costs={k: _number(v) for k, v in costs.items()},
+                                duration=None if duration is None else _number(duration),
+                                consequence=consequence)
+                finally:
+                    self._historical = False
             case ["end", key, reason, remains]:
                 self.end(key, reason=reason, remains=remains)
             case _:

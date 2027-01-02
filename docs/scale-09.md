@@ -84,6 +84,10 @@ The historical span ends at **age registration**. The engine already knows how m
 
 For a current event, establish the fact, date it and record each confirmed witness while present. The engine checks the site, sense and attention. For older events the keeper establishes presence, perception and memory. A personal account, a story learnt from a relative and a private fact are distinct. Use `c.tell`, `c.scenes.say` or a working channel for the information that actually reaches somebody else.
 
+## Compare a lifespan to the crossing
+
+Use [the live lifespan comparisons](physical-scale.md) for all thirty realms. A 600-year-old Domain Formation practitioner has a 2,000–3,000-year total human comparison. Earlier scale texts retain their historical estimates. To set a personal estimate after an examination, use `c.lifetime_balance.adopt(body, point="middle", reason=...)` or give an individual value with `assess_lifetime`. An Immortal or higher practitioner needs a description of continuing support for an open forecast. Historical witness comparisons now follow the earliest realm whose favourable span reaches that anniversary.
+
 ## Stop a long retreat at a real decision
 
 In [Six Harvests](scale-07.md), Lan is twenty-three and lives six years for each of Xu's. Suppose a physician gives Lan an individual estimate of eighty-three healthy years. Xu intends to study for a century, but the keeper needs to review Lan's health much sooner. A village hearing falls on the same day.
@@ -162,7 +166,7 @@ Run `python3 -m living_wuxia --history` with one of the following arguments for 
 | --- | --- |
 | `ages`, `calendar`, `eras`, `timeline` | Age of existence, world lifetimes, units, 24 eras and dated anchors |
 | `golden` | Cumulative cultivation thresholds in the Great Golden Age and the present |
-| `lifespans`, `realms`, `0` through `20` | Species, realm comparisons, time pursuing each realm and illustrative attainment ages |
+| `lifespans`, `realms`, `0` through `30` | Species, realm comparisons, time pursuing each realm and [illustrative attainment ages](cultivation-history.md) |
 | `witnesses`, `society` | Possible witnesses and social perceptions of age |
 | `schools`, `families`, `states` | Institutional lifetimes |
 | `conditions`, `generations` | Duration and intensity of a generation, and intervals between golden generations |

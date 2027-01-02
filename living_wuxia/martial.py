@@ -160,12 +160,14 @@ class Martial:
         if not people._active(owner).mind.can_direct(body):
             raise ValueError("body cannot be directed")
         form = people.body(body)
+        traits = self._session.dao.traits(body)
+        senses = self._session.dao.senses(body)
         art = self.teaching(key).art
         context = set(_labels(conditions))
         return Application(
             self.mastery(owner, key),
-            tuple(x for x in art.traits if x not in form.traits),
-            tuple(x for x in art.senses if x not in form.senses),
+            tuple(x for x in art.traits if x not in traits),
+            tuple(x for x in art.senses if x not in senses),
             tuple(x for x in art.requires if x not in context),
             () if context.intersection(art.supports) else art.supports,
             form.conditions,

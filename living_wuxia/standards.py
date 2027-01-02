@@ -386,7 +386,7 @@ class Standards:
         records = self._session.censuses.history(series)
         rows = tuple(n if isinstance(n, Count) else Count(n) for n in at_least)
         if not records or not 1 <= len(rows) <= len(REALMS):
-            raise ValueError("use a known census and one to twenty cumulative counts")
+            raise ValueError("use a known census and one to thirty cumulative counts")
         previous = records[-1].totals.residents
         for n in rows:
             if n.high > previous.low:

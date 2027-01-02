@@ -27,7 +27,28 @@ from .diplomacy import Diplomacy
 from .directions import Directions
 from .discoveries import Discoveries
 from .districts import Districts
+from .armaments import Armaments
+from .heavens import Heavens
+from .energy import Energy
+from .regeneration import Regeneration
+from .defences import Defences
+from .protection import ProtectiveArts
+from .combat_guidance import CombatGuidance
+from .sustained import Sustained
+from .last_resort import LastResort
+from .battlefield_damage import BattlefieldDamage
+from .renewal_flow import RenewalFlow
+from .spiritual_resources import SpiritualResources
+from .integrity import Integrity
+from .combat_expression import Expressions
+from .combat import Combat
+from .combat_methods import CombatMethods
+from .combat_world import Battlefields
+from .economy import Economy
 from .endurance import Endurance
+from .estates import Estates
+from .fabrication import Fabrication
+from .husbandry import Husbandry
 from .escorts import Escorts
 from .expeditions import Expeditions
 from .exploration import Exploration
@@ -75,6 +96,16 @@ from .meetings import Meetings
 from .ordeals import Ordeals
 from .pastimes import Pastimes
 from .paths import Paths
+from .dao import DaoPractice
+from .dao_world import DaoWorld
+from .studio import Studio
+from .worldcraft import Worldcraft
+from .architecture import Architecture
+from .incarnations import Incarnations
+from .formations import Formations
+from .treasures import Treasures
+from .pathcraft import Pathcraft
+from .alchemy import Alchemy
 from .people import People
 from .personality import Personality
 from .requests import Requests
@@ -112,7 +143,7 @@ from .workshops import Workshops
 from .world_pacts import WorldPacts
 
 Number = int | Fraction
-_VERSIONS = {f"lw-{number}": number for number in range(1, 49)}
+_VERSIONS = {f"lw-{number}": number for number in range(1, 58)}
 
 
 def _unique_fields(pairs: list[tuple]) -> dict:
@@ -210,6 +241,8 @@ class Chronicle:
         self.laws = Laws(self)
         self.forms = Forms(self)
         self.paths = Paths(self)
+        self.dao = DaoPractice(self)
+        self.dao_world = DaoWorld(self)
         self.heaven = Heaven(self)
         self.karma = Karma(self)
         self.readings = Readings(self)
@@ -267,6 +300,27 @@ class Chronicle:
         self.urban = UrbanLife(self)
         self.neighbours = Neighbours(self)
         self.sects = Sects(self)
+        self.estates = Estates(self)
+        self.husbandry = Husbandry(self)
+        self.fabrication = Fabrication(self)
+        self.economy = Economy(self)
+        self.armaments = Armaments(self)
+        self.methods = CombatMethods(self)
+        self.battlefields = Battlefields(self)
+        self.energy = Energy(self)
+        self.regeneration = Regeneration(self)
+        self.defences = Defences(self)
+        self.protection = ProtectiveArts(self)
+        self.guidance = CombatGuidance(self)
+        self.sustained = Sustained(self)
+        self.last_resort = LastResort(self)
+        self.battlefield_damage = BattlefieldDamage(self)
+        self.renewal_flow = RenewalFlow(self)
+        self.spiritual_resources = SpiritualResources(self)
+        self.heavens = Heavens(self)
+        self.integrity = Integrity(self)
+        self.expressions = Expressions(self)
+        self.combat = Combat(self)
         self.continuity = Continuity(self)
         self.panels = Panels(self)
         self.lifetime_balance = LifetimeBalance(self)
@@ -275,6 +329,14 @@ class Chronicle:
         self.simulation = Simulation(self)
         self.recap = WorldRecap(self)
         # First supporting format and owner of each journal event family.
+        self.alchemy = Alchemy(self)
+        self.pathcraft = Pathcraft(self)
+        self.treasures = Treasures(self)
+        self.formations = Formations(self)
+        self.incarnations = Incarnations(self)
+        self.architecture = Architecture(self)
+        self.studio = Studio(self)
+        self.worldcraft = Worldcraft(self)
         self._services = {
             "atlas": (2, self.atlas),
             "people": (3, self.people),
@@ -305,6 +367,16 @@ class Chronicle:
             "law": (9, self.laws),
             "form": (9, self.forms),
             "path": (9, self.paths),
+            "dao": (56, self.dao),
+            "dao_world": (56, self.dao_world),
+            "studio": (57, self.studio),
+            "worldcraft": (57, self.worldcraft),
+            "architecture": (57, self.architecture),
+            "incarnations": (57, self.incarnations),
+            "formations": (57, self.formations),
+            "treasures": (57, self.treasures),
+            "pathcraft": (57, self.pathcraft),
+            "alchemy": (57, self.alchemy),
             "heaven": (10, self.heaven),
             "karma": (10, self.karma),
             "reading": (10, self.readings),
@@ -406,6 +478,40 @@ class Chronicle:
             "practicework": (47, self.turns),
             "examination": (47, self.balance),
             "arrival": (48, self.souls),
+            "estate": (49, self.estates),
+            "fabrication": (49, self.fabrication),
+            "husbandry": (49, self.husbandry),
+            "economy": (49, self.economy),
+            "enterprise": (49, self.background),
+            "livelihood": (49, self.turns),
+            "armament": (50, self.armaments),
+            "art_check": (50, self.arts),
+            "combat_method": (50, self.methods),
+            "battlefield": (50, self.battlefields),
+            "combat": (50, self.combat),
+            "fight": (50, self.turns),
+            "engagement": (51, self.combat),
+            "expression": (51, self.expressions),
+            "heavens": (51, self.heavens),
+            "energy": (52, self.energy),
+            "renewal_flow": (52, self.renewal_flow),
+            "spiritual_resource": (52, self.spiritual_resources),
+            "cultivated_fight": (52, self.combat),
+            "combat_review": (55, self.combat),
+            "standing_command": (55, self.sustained),
+            "reconstruction": (55, self.regeneration),
+            "protection_flow": (55, self.protection),
+            "scar_consequence": (55, self.battlefield_damage),
+            "attrition": (54, self.combat),
+            "protection": (54, self.protection),
+            "trauma": (54, self.regeneration),
+            "sustained": (54, self.sustained),
+            "enduring_fight": (53, self.combat),
+            "regeneration": (53, self.regeneration),
+            "defence": (53, self.defences),
+            "last_resort": (53, self.last_resort),
+            "battlefield_damage": (53, self.battlefield_damage),
+            "integrity": (51, self.integrity),
             "answer_rule": (38, self.simulation),
         }
 
@@ -481,19 +587,27 @@ class Chronicle:
             return
         if self.turns.current():
             raise ValueError("advance the active instruction through its own watch")
+        if self.sustained.running():
+            raise ValueError("use combat.sustain or end the maintained working first")
+        if self.renewal_flow.active or self.regeneration.active:
+            self.intervals.require_clear(duration)
         self._advance(duration)
         self._journal.append(["advance", str(duration)])
 
     def _advance(self, duration: Fraction) -> None:
         """Advance all clocks inside a validated operation that owns its journal event."""
         elapsed = {name: duration * rate for name, rate in self._speeds.items()}
+        renewal = self.renewal_flow._preview(elapsed)
         self.longevity._advance(elapsed)
+        self.regeneration._advance(elapsed)
         self.forms._advance(elapsed)
         self.people._advance(elapsed)
         self.atlas._advance(elapsed)
         for name, delta in elapsed.items():
             self._clocks[name].reading += delta
         self._time += duration
+        self.renewal_flow._advance(elapsed, renewal)
+        self.incarnations._expire()
 
     def link(self, name: str, route: Passage) -> None:
         name = _label(name)
@@ -624,7 +738,13 @@ class Chronicle:
                         owner._replay(details)
                         if (owner in (self.background, self.personality, self.bouts,
                                       self.scenes, self.relationships, self.wilds, self.reserves,
-                                      self.simulation, self.lives, self.turns, self.souls)
+                                      self.simulation, self.lives, self.turns, self.souls, self.arts,
+                                      self.combat, self.expressions, self.integrity, self.heavens,
+                                      self.energy, self.renewal_flow, self.spiritual_resources,
+                                      self.regeneration, self.last_resort, self.battlefield_damage,
+                                      self.studio, self.architecture, self.worldcraft, self.alchemy,
+                                      self.formations, self.incarnations, self.pathcraft, self.treasures,
+                                      self.defences, self.protection, self.sustained)
                                 and self._journal[-1][0] != kind):
                             raise ValueError("wrong journal family for this action")
                     case _:

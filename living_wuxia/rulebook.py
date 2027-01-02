@@ -59,8 +59,20 @@ def _sections(chapter, page):
         yield reference, page[h.start():stop]
 
 
+def _further_realms():
+    """Live supplement. Historical editions and their file manifests stay unchanged."""
+    from .realms import REALMS
+
+    for item in REALMS[20:]:
+        lines = [f"{item.section}  {item.name}", item.achievement, item.capability,
+                 item.limits, item.longevity, item.question]
+        if item.advancement:
+            lines.append(item.advancement)
+        yield item.section, "\n".join(lines) + "\n"
+
+
 def rule_text(*references: str, rules_dir=_RULES) -> str:
-    """Use 'all', 'index', 'core', a phase (I), a scale (S1), or section references."""
+    """Use 'all', 'index', 'core', a phase (I), scale (S1), supplement (R31) or section."""
     if not references or any(not isinstance(ref, str) for ref in references):
         raise ValueError("supply at least one rule reference")
     names = [ref.strip().upper() for ref in references]
@@ -85,6 +97,16 @@ def rule_text(*references: str, rules_dir=_RULES) -> str:
     pages, sections, chosen = {}, {}, []
     for name in names:
         chapter = "CORE" if name.isdecimal() else name.partition(".")[0]
+        if chapter == "R31":
+            if chapter not in sections:
+                sections[chapter] = dict(_further_realms())
+            if name == chapter:
+                chosen.append("\n".join(sections[chapter].values()))
+            elif name in sections[chapter]:
+                chosen.append(sections[chapter][name])
+            else:
+                raise ValueError(f"unknown section {name}, see --rules R31")
+            continue
         if chapter not in paths:
             raise ValueError(f"unknown reference {name}, see --rules index")
         if chapter not in pages:

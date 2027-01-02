@@ -270,16 +270,25 @@ class Interiors:
         self._session.atlas.place(place)
         return tuple(self._habitats.get(place, ()))
 
-    def assess(self, place: str, *, needs=(), laws=()) -> Assessment:
-        """Combine world-wide laws with conditions and workings at this site."""
+    def _habitat(self, place):
+        records = self._habitats.get(place)
+        return records[-1].habitat if records else Habitat()
+
+    def local_laws(self, place: str) -> frozenset[str]:
+        """Independent sources available before any celestial grants or exceptions."""
         place = label(place)
         world = self._session.atlas.place(place).world
         self._require(world)
-        records = self._habitats.get(place)
-        site = records[-1].habitat if records else Habitat()
+        return self._session.arts.laws(place).union(self._habitat(place).laws,
+                                                   self._session.cosmos.laws(world),
+                                                   self._session.dao_world.local_laws(place))
+
+    def assess(self, place: str, *, needs=(), laws=()) -> Assessment:
+        """Combine world-wide laws with conditions and workings at this site."""
+        place = label(place)
+        site = self._habitat(place)
         required = Habitat(conditions=needs, laws=laws)
-        supported = set(site.laws).union(self._session.arts.laws(place))
-        supported.update(self._session.cosmos.laws(world))
+        supported = self._session.heavens.apply(place, self.local_laws(place))
         return Assessment(tuple(v for v in required.conditions if v not in site.conditions),
                           tuple(v for v in required.laws if v not in supported),
                           site.occupants)

@@ -230,6 +230,7 @@ class Atlas:
         closed, delay = base.closed, base.delay
         closed |= self._session.terrain._out_of_reach(key)
         closed |= self._session.civilisations.closed(key)
+        closed |= not self._session.architecture.open("road", key)
         for effect in self._effects.values():
             if key in effect.routes:
                 closed |= effect.closed

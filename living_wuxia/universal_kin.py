@@ -3,13 +3,16 @@
 from random import Random
 import re
 
+from . import dao_origins
 from .background import Rehearse
+from .cultivation_history import (establish_npc, opening_history, opening_rank,
+                                  opening_stamina)
 from .geography import label
 from .identity import Community, Person, Practice
 from .institutions import Institution
 from .origin_peoples import KIN, body
 from .personality import Goal, Temperament
-from .reserves import Reserve
+from .realms import REALMS
 
 
 # A household's fortunes affect its stores and current obligations. They never
@@ -27,7 +30,7 @@ _FORTUNES = {
 _PARENTS = ("parent", "second-parent")
 _KIN = (*_PARENTS, "grandparent")
 _MEMBER_FIELDS = {"role", "name", "relation", "age", "people", "state", "profession",
-                  "rank", "ambition", "exercise", "attitude"}
+                  "rank", "ambition", "exercise", "attitude", "career", "daos"}
 _FAMILY_FIELDS = {"kind", "name", "status", "history", "belief", "duty", "treasury",
                   "order", "ordinal", "siblings", "members", "parents", "grandparent"}
 _WORK = ("road surveyor", "weaver", "lamp maker", "animal keeper", "copyist", "courier")
@@ -63,7 +66,7 @@ def _overrides(entries):
             raise ValueError("give a relative's exercise a matching ambition")
         if "age" in row:
             _number(row["age"], "age")
-        result[role] = {k: v if k in ("rank", "age") else label(v) for k, v in row.items()}
+        result[role] = {k: v if k in ("rank", "age", "career", "daos") else label(v) for k, v in row.items()}
     return result
 
 
@@ -82,7 +85,7 @@ def _relative(seed, p, role, row, kind, age, relation, taken):
     elif "state" not in row:
         if "exercise" in row:
             state = "home"
-        elif age > int(kin.ages[-1][0]) and "age" not in row and "rank" not in row:
+        elif age > int(kin.ages[-1][0]) and not {"age", "rank", "career"} & row.keys():
             state = "deceased"
             age = rng.randint(kin.elder, int(kin.ages[-1][0]))
         elif role == "parent":
@@ -117,10 +120,12 @@ def _relative(seed, p, role, row, kind, age, relation, taken):
     view = rng.choice(("Trusts their judgement.", "Questions their reliability.",
                        "Feels protective.", "Wants to outdo them."))
     trades = _WORK + (p.get("profession", "copyist").removeprefix("Student of a "),)
+    rank = _number(opening_rank(row, age, 0 if young else rank), "rank", maximum=len(REALMS))
+    opening_history(row, age, rank)
     return dict(role=role, name=name, people=people, age=age, state=state,
                 relation=row.get("relation", relation), appearance=rng.choice(kin.appearances),
                 profession=row.get("profession", "learner" if young else rng.choice(trades)),
-                rank=_number(row.get("rank", 0 if young else rank), "rank", maximum=20),
+                rank=rank, **{k: row[k] for k in ("career", "daos") if k in row},
                 motive=motive, ambition=ambition, exercise=exercise,
                 attitude=row.get("attitude", view))
 
@@ -250,7 +255,10 @@ def _register(c, p, family, member, index):
     c.people.add_person(key, person, body(member), place=place, reason=evidence)
     c.longevity.register(key, member["age"], reason="Age at the last household entry.")
     c.souls.trace(key, key, basis=evidence)
-    c.progression.establish(key, member["rank"], basis="Household record of prior cultivation.")
+    story = establish_npc(c, key, member, member["age"], member["rank"],
+                          "Household record of prior cultivation.")
+    dao_origins.origins(c, key, p, member, story)
+    dao_origins.features(c, key, member)
     c.households.recognise("hearth", key, "player", member["relation"], evidence=evidence)
     c.social.record(key, "player", "kinship", member["attitude"], reason=evidence)
     if family["belief"]:
@@ -266,7 +274,9 @@ def _register(c, p, family, member, index):
     if member["age"] >= kin.adult:
         c.people.set_practice(key, member["profession"], Practice(True, available=True),
                               reason="Practises this trade for the household.")
-    c.reserves.set(key, "stamina", Reserve(12, 12, 2), reason="Rested at the start of the day.")
+    c.reserves.set(key, "stamina", opening_stamina(member["rank"], 12), reason="Rested at the start of the day.")
+    if member["rank"]:
+        c.energy.adopt(key, centre=kin.centre, evidence=story.proof if story else evidence)
     priorities = (member["motive"], "safety")
     c.personality.set(key, Temperament(priorities), reason=member["ambition"])
     if member["age"] >= 5 and member["exercise"]:

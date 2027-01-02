@@ -52,7 +52,7 @@ class WorldsCommandTests(TestCase):
                 with self.assertRaises(SystemExit):
                     cli("--worlds", view, "--save", str(dest))
             self.assertFalse(dest.exists())
-            for rank in ("0", "21"):
+            for rank in ("0", "31"):
                 with self.assertRaises(SystemExit):
                     cli("--worlds", rank)
 

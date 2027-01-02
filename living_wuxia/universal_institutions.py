@@ -8,18 +8,20 @@ An affiliation carries exactly the rights recorded at the opening.
 from dataclasses import asdict, replace
 from random import Random
 
-from . import ruined_grounds
+from . import dao_origins, ruined_grounds
 from .birth_clans import CLAN, INNER, OUTER, _LINES
+from .cultivation_history import (establish_npc, opening_history, opening_rank,
+                                  opening_stamina)
 from .geography import label
 from .identity import Community, Person, Practice
 from .institutions import Institution
 from .legacies import Legacy
+from .lifetime_scale import life_scale
 from .martial import Art
 from .organisations import MemberGroup
 from .origin_peoples import KIN, body
 from .personality import Temperament
 from .realms import REALMS
-from .reserves import Reserve
 from .standards import _count
 from .training import _distinct
 
@@ -62,14 +64,15 @@ def _art(value, line):
         raise ValueError(f"invalid art specification: {error}") from error
 
 
-def _branch(rng, spec, kind, p):
+def _branch(rng, spec, kind, p, *, survey):
     clan = kind != "disciple"
     mundane = kind == "mundane"
     name = f"{p['surname']} Clan" if clan else _name(rng)
     count = _count(spec.get("members", rng.randint(18, 240 if clan else 120)))
     if count < 2:
         raise ValueError("include both the instructor and player on the register")
-    rank = _count(spec.get("rank", 0 if mundane else rng.choice((1, 2, 2, 3))))
+    age = _count(spec.get("teacher_age", KIN[p["people"]].teacher))
+    rank = _count(opening_rank(spec, age, 0 if mundane else rng.choice((1, 2, 2, 3))))
     if (rank > len(REALMS) or (mundane and rank) or
             (kind == "cultivation" and not rank)):
         raise ValueError("the instructor's rank must fit the kind of tradition")
@@ -92,8 +95,9 @@ def _branch(rng, spec, kind, p):
         f"The youngest branch at {p['home']} still owes the elders three years of tuition."))
     support = rng.choice(("A share of the district freight toll.", "Contributions at each lesson.",
                           "A levy on regional branches.", "A dwindling endowment."))
+    reserve = count * (5 if mundane else 12) if survey else count // 10
     return dict(kind=kind, name=label(spec.get("name", name)), members=count, rank=rank,
-                treasury=_count(spec.get("treasury", rng.randint(3, 40) + count // 10)),
+                treasury=_count(spec.get("treasury", rng.randint(3, 40) + reserve)),
                 teacher=label(spec.get("teacher", teacher)), history=label(spec.get("history", history)),
                 support=label(spec.get("support", support)), art=asdict(art), access=access,
                 role=label(spec.get("role", "registered kin" if clan else "outer disciple")),
@@ -101,7 +105,7 @@ def _branch(rng, spec, kind, p):
                 powers=list(_distinct(powers)))
 
 
-def resolve(seed, clan, sect, p):
+def resolve(seed, clan, sect, p, *, survey=True):
     result = {}
     for field, spec in (("clan", clan), ("sect", sect)):
         if not isinstance(spec, dict):
@@ -126,7 +130,11 @@ def resolve(seed, clan, sect, p):
         elif kind == "founder":
             record = _founder(rng, spec)
         else:
-            record = _branch(rng, spec, kind, p)
+            record = _branch(rng, spec, kind, p, survey=survey)
+            for key in ("teacher_age", "career", "daos"):
+                if key in spec:
+                    record[key] = spec[key]
+            opening_history(record, _teacher_age(record, KIN[p["people"]]), record["rank"])
             if field == "clan" and "relatives" in spec:
                 if not isinstance(spec["relatives"], list):
                     raise ValueError("supply household roles for the clan roll")
@@ -139,6 +147,14 @@ def resolve(seed, clan, sect, p):
     return result
 
 
+def _teacher_age(branch, kin):
+    if "teacher_age" in branch:
+        return branch["teacher_age"]
+    rank = branch["rank"]
+    age = kin.teacher + rank * 2
+    return max(age, life_scale(rank).attainment.practitioner) if rank else age
+
+
 def _instructor(c, key, branch, p, art):
     who = key + "/teacher"
     species = p["people"]
@@ -149,7 +165,8 @@ def _instructor(c, key, branch, p, art):
                     occupations=("branch instructor",), familiar_skills=(art.name,))
     c.people.add_person(who, person, body(dict(people=species, appearance=kin.appearances[-1])),
                         place="home", reason=reason)
-    c.longevity.register(who, kin.teacher + branch["rank"] * 2, reason=reason)
+    age = _teacher_age(branch, kin)
+    c.longevity.register(who, age, reason=reason)
     c.souls.trace(who, who, basis=reason)
     c.relationships.follow(who)
     c.tell(who, key + "/branch", branch["name"], branch["history"])
@@ -159,11 +176,11 @@ def _instructor(c, key, branch, p, art):
     c.personality.set(who, Temperament(values), reason=reason)
     c.people.set_practice(who, art.name, Practice(True, teaching=True, available=True),
                           reason=reason)
-    c.progression.establish(who, branch["rank"], functions=(art.name,), basis=reason)
-    c.reserves.set(who, "stamina", Reserve(16, 16, 2), reason="Rested before the first lesson.")
-    if branch["rank"] >= 3:
-        c.reserves.set(who, "qi", Reserve(2, 3, 1, centre=kin.centre),
-                       reason="A current retained after the morning exercise.")
+    story = establish_npc(c, who, branch, age, branch["rank"], reason, (art.name,))
+    dao_origins.origins(c, who, p, branch, story, method=art.name)
+    dao_origins.features(c, who, branch)
+    c.reserves.set(who, "stamina", opening_stamina(branch["rank"], 16), reason="Rested before the first lesson.")
+    c.energy.adopt(who, centre=kin.centre, evidence=reason)
     return who
 
 

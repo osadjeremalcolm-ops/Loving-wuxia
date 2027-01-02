@@ -202,7 +202,7 @@ def _government(c, d):
         d["polity"], style, "market", "Hear local petitions and maintain the paths.",
         "Market dues", "District residents", succession, community="locals"),
         founder="steward", reason="Inauguration of the local bench.",
-        powers=("appoint", "procedure", "table", "judge", "execute", "reform", "sign"))
+        powers=("appoint", "procedure", "table", "judge", "execute", "reform", "sign", "spend"))
     c.courts.charter("polity", Polity("District appointment book", d["district"], weakness, succession))
     c.atlas.set_claim("jurisdiction", Claim("district", "polity", "civil jurisdiction"),
                       reason="Local jurisdiction of " + d["polity"])

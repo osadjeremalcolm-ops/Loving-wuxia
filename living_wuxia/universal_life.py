@@ -2,19 +2,28 @@
 
 from random import Random
 
-from . import other_life
+from . import dao_origins, other_life
+from .armaments import GearProfile
 from .arts import Ability
 from .campaign import PLAYER, _LABELS
 from .channels import Channel
+from .cultivation_history import (establish_npc, opening_qi, opening_rank, opening_stamina,
+                                  player_history)
+from .combat_methods import CombatMethod
+from .combat_expression import Release
+from .energy import Constitution
 from .geography import _labels, label
 from .gifts import Gift
 from .harvest import Crop, _count
 from .identity import Body, Person, Practice
 from .legacies import Legacy
+from .lifetime_scale import life_scale
 from .markets import SpiritStone, TradeNote, Ware
 from .origin_houses import _PROVISIONS
 from .origin_peoples import KIN, _lesson, body
 from .personality import Temperament
+from .protection import ProtectiveArt
+from .realms import REALMS
 from .reed_harbour import DATE
 from .reserves import Reserve
 from .starting_arts import _aptitudes
@@ -81,6 +90,7 @@ def arrive(c, p, b, family):
 def prepare(c, p, b):
     rank, kin = int(p["rank"]), KIN[p["people"]]
     stage = p["training"]
+    story = player_history(b, int(p["age"]), rank)
     if stage == "meridians":
         defaults = ("tempered balance", "chime return")
         history = f"You can guide a pulse to your {kin.point} and bring it back unaided."
@@ -90,37 +100,48 @@ def prepare(c, p, b):
         if int(p["age"]) < 6 and stage == "untrained":
             goal = "Notice the rhythm of a familiar voice."
     else:
-        defaults, history = (), b["history"]
-        goal = "Test the limits of " + b["functions"][0] + " under unfamiliar conditions."
+        defaults = (story.function,) if story else ()
+        history = b.get("history")
+        goal = REALMS[rank - 1].question if story else (
+            "Test the limits of " + b["functions"][0] + " under unfamiliar conditions.")
+    if story:
+        history = story.proof
+        if rank and rank <= 3 and "functions" not in b:
+            defaults = (*defaults, story.function)
+        story.record(c, PLAYER)
     functions = tuple(b.get("functions", defaults))
-    if "functions" in b and ("history" not in b or (rank and not functions)):
+    if "functions" in b and (("history" not in b and not story) or (rank and not functions)):
         raise ValueError("supply evidence for the retained functions")
     history, goal = b.get("history", history), b.get("goal", goal)
     state = _aptitudes(c, PLAYER, p, rank, functions, history,
                        profession="Compare independent work as " + p["profession"])
-    capacity = b.get("stamina", min(18, 12 + 2 * rank + (stage == "initiate")))
+    rested = opening_stamina(rank, min(18, 12 + 2 * rank + (stage == "initiate")))
+    capacity = b.get("stamina", int(rested.capacity))
     amount = max(1, capacity - (2 if p["health"] == "Short of sleep" else 0))
-    outlet = b.get("stamina_outlet", min(2, capacity))
+    outlet = b.get("stamina_outlet", min(int(rested.outlet), capacity))
     if outlet > capacity:
         raise ValueError("the stamina outlet exceeds capacity")
     c.reserves.set(PLAYER, "stamina", Reserve(amount, capacity, outlet), reason=history)
     c.atlas.set_budget(PLAYER, "walk", amount * int(p["pace"]), reason="Opening travel allowance.")
-    c.training.begin("foundation", PLAYER, goal, target=rank + 1 if rank < 20 else None,
+    c.training.begin("foundation", PLAYER, goal, target=rank + 1 if rank < len(REALMS) else None,
                      steps=("settle", "shift", "recover"))
     public = {"Realm": state.current.name if rank else "Before Body Tempering",
               "Stamina": f"{amount}/{capacity}", "Cultivation Progress": history,
               "Opening exercise": goal}
-    qi = b.get("qi", min(2, b.get("qi_capacity", 2)) if rank >= 3 else 0)
-    if rank < 3 and (qi or {"qi_capacity", "qi_outlet", "qi_centre"} & b.keys()):
-        raise ValueError("a retained qi reserve needs demonstrated Qi Gathering")
     centre = b.get("qi_centre", kin.centre)
-    if rank >= 3:
-        capacity = b.get("qi_capacity", max(3, qi))
-        outlet = b.get("qi_outlet", 1)
+    constitution = Constitution(**b.get("energy", {}))
+    default = opening_qi(rank, centre, constitution) if rank >= 2 else None
+    qi = b.get("qi", min(default.amount, b.get("qi_capacity", default.amount)) if default else 0)
+    if rank < 2 and (qi or {"qi_capacity", "qi_outlet", "qi_centre"} & b.keys()):
+        raise ValueError("circulating qi needs demonstrated Meridian Opening")
+    if default:
+        capacity = b.get("qi_capacity", max(default.capacity, qi))
+        outlet = b.get("qi_outlet", min(default.outlet, capacity))
         if outlet > capacity:
             raise ValueError("the qi outlet exceeds capacity")
         c.reserves.set(PLAYER, "qi", Reserve(qi, capacity, outlet, centre=centre), reason=history)
         public["Qi"] = f"{qi}/{capacity}"
+    c.energy.adopt(PLAYER, constitution=constitution, centre=centre, evidence=history)
     if stage != "untrained" or "method" in b:
         method = b.get("method", "Second Chime" if rank <= 3 else functions[0])
         c.people.set_practice(PLAYER, method, Practice(rank > 0, teaching=stage == "teacher",
@@ -129,8 +150,9 @@ def prepare(c, p, b):
         if rank >= 2 and "functions" not in b:
             for key, start, end in (("chime-out", centre, kin.point),
                                     ("chime-return", kin.point, centre)):
-                c.channels.set(PLAYER, key, Channel(start, end, 1, method, "independent",
-                               supply="qi" if rank >= 3 else "stamina"), reason=history)
+                c.channels.set(PLAYER, key, Channel(start, end, max(1, outlet),
+                               method, "independent",
+                               supply="qi"), reason=history)
     if p["constitution"] != "No special constitution":
         gift = Gift("Listening Marrow", "constitution", p["constitution"], kin.centre,
                     "A second rhythm trails exertion.", "Separate a false beat from the pulse.",
@@ -139,14 +161,59 @@ def prepare(c, p, b):
         c.gifts.grant("origin/constitution", PLAYER, gift, reason="Latent opening constitution.")
     for i, gift in enumerate(b.get("gifts", [])):
         c.gifts.grant(f"origin/gift/{i}", PLAYER, Gift(**gift), reason="Keeper-established gift.")
+    dao_origins.origins(c, PLAYER, p, b, story, method=b.get("method", ""))
+    public.update(_arts(c, PLAYER, "origin", b))
+    return public
+
+
+def _arts(c, person, prefix, b):
+    """Use the same provenance and measured combat terms for both sides."""
+    public = {}
     for i, record in enumerate(b.get("arts", [])):
-        object_fields(record, ("ability", "costs", "evidence"), "arts")
-        key = f"origin/art/{i}"
+        object_fields(record, ("ability", "costs", "evidence", "combat", "release",
+                               "energy", "protection", "pierce", "disruptive", "dao"), "arts")
+        key = f"{prefix}/art/{i}"
         ability = Ability(**record["ability"])
         c.arts.define(key, ability, costs=record.get("costs"))
-        c.arts.learn(PLAYER, key, evidence=record["evidence"])
+        c.arts.learn(person, key, evidence=record["evidence"])
+        if "combat" in record:
+            c.methods.define(key, CombatMethod(**record["combat"]), evidence=record["evidence"])
+        if "release" in record:
+            c.expressions.bind(key, Release(**record["release"]), evidence=record["evidence"])
+        if "energy" in record:
+            c.energy.method(key, evidence=record["evidence"], **record["energy"])
+        if "disruptive" in record:
+            c.regeneration.disruptive(key, **record["disruptive"], evidence=record["evidence"])
+        if "dao" in record:
+            dao_origins.bind_art(c, key, ability, record["dao"], record["evidence"])
         public[f"Known art {i + 1}"] = ability.name
+    dao_origins.features(c, person, b)
     return public
+
+
+def standing_orders(c, blueprint):
+    """Wait until every potential dependent and item exists."""
+    people = [(PLAYER, "origin", blueprint)]
+    people.extend((f"contact/{i}", f"contact/{i}", contact)
+                  for i, contact in enumerate(blueprint.get("contacts", ())))
+    for _, prefix, entry in people:
+        for i, record in enumerate(entry.get("arts", ())):
+            if "protection" in record:
+                c.protection.define(f"{prefix}/art/{i}", ProtectiveArt(**record["protection"]),
+                                    evidence=record["evidence"])
+    for person, prefix, entry in people:
+        arts = []
+        for i, record in enumerate(entry.get("arts", ())):
+            if "protection" in record:
+                arts.append(f"{prefix}/art/{i}")
+            if "pierce" in record:
+                c.protection.pierce(f"{prefix}/art/{i}", **record["pierce"], evidence=record["evidence"])
+        policy = object_fields(entry.get("defence", {}),
+                               ("keep", "minimum", "conserve", "zones", "allies", "reserve_flow"), "defence")
+        if arts:
+            c.protection.attune(person, *arts, evidence="Standing order at entry", **policy)
+        elif policy:
+            raise ValueError("a defensive order requires a learned protective art")
 
 
 def belongings(c, p, b):
@@ -182,11 +249,14 @@ def belongings(c, p, b):
                                      "Local stores", PLAYER, "No claim", "Personal effects.", weight=1))
             names.append(f"{count} × {item}")
     for i, item in enumerate(b.get("items", [])):
-        object_fields(item, ("name", "condition", "source", "stone", "legacy"), "items")
+        object_fields(item, ("name", "condition", "source", "stone", "legacy", "gear"), "items")
         key = f"origin/item/{i}"
         stone = SpiritStone(**item["stone"]) if "stone" in item else None
         ware = Ware(item["name"], item.get("condition", "Sound"), site, PLAYER, PLAYER, stone)
         c.markets.register(key, ware, reason=item.get("source", "Personal property."))
+        if "gear" in item:
+            c.armaments.survey(key, GearProfile(**item["gear"]),
+                               evidence=item.get("source", "Observed personal equipment."))
         if "legacy" in item:
             c.legacies.preserve(key, Legacy(**item["legacy"]), place=site, ware=key)
         names.append(ware.name)
@@ -198,7 +268,8 @@ def contacts(c, p, b):
     result = {}
     for i, contact in enumerate(b.get("contacts", [])):
         object_fields(contact, ("name", "people", "age", "site", "role", "view", "history",
-                                "priorities", "rank", "secret"), "contacts")
+                                "priorities", "rank", "secret", "career", "functions", "energy",
+                                "arts", "defence", "daos"), "contacts")
         key = f"contact/{i}"
         species = label(contact.get("people", "human"))
         if species not in KIN:
@@ -210,9 +281,19 @@ def contacts(c, p, b):
             raise ValueError("place a contact in this district")
         history = label(contact["history"])
         c.people.add_person(key, person, physical, place=site, reason=history)
-        c.longevity.register(key, contact.get("age", KIN[species].adult), reason=history)
+        age = contact.get("age", KIN[species].adult)
+        rank = life_scale(opening_rank(contact, age, 0)).rank
+        if "age" not in contact and rank:
+            age = max(age, life_scale(rank).attainment.practitioner)
+        c.longevity.register(key, age, reason=history)
         c.souls.trace(key, key, basis=history)
-        c.progression.establish(key, contact.get("rank", 0), basis=history)
+        story = establish_npc(c, key, contact, age, rank, history, contact.get("functions", ()))
+        if story or rank:
+            c.reserves.set(key, "stamina", opening_stamina(rank, 12), reason="Rested on arrival.")
+            c.energy.adopt(key, constitution=Constitution(**contact.get("energy", {})),
+                           centre=KIN[species].centre, evidence=story.proof if story else history)
+        dao_origins.origins(c, key, p, contact, story)
+        _arts(c, key, key, contact)
         c.personality.set(key, Temperament(contact.get("priorities", ("livelihood", "safety"))),
                           reason=history)
         c.relationships.follow(key)

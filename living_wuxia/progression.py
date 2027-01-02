@@ -17,7 +17,7 @@ def _names(items):
 
 
 def _rank(value):
-    # Zero is a person before their first lasting refinement, never a 21st realm.
+    # Zero denotes a person before their first lasting refinement.
     return 0 if type(value) is int and value == 0 else realm(value).rank
 
 
@@ -154,6 +154,7 @@ class Progression:
         updates = self._session.practitioners._crossing(person, old, after)
         self._session.practitioners._apply(updates)
         self._history[person].append(after)
+        self._session.energy._crossing(person, old, after)
         self._log("change", person, kind, basis, reason, retained,
                   rank if surviving is not None else None)
         return after
@@ -178,7 +179,8 @@ class Progression:
         return self._influences[label(key)]
 
     def _live(self, effect):
-        return effect.ended is None and (effect.until is None or self._session.now < effect.until)
+        return (effect.ended is None and (effect.until is None or self._session.now < effect.until)
+                and self._session.alchemy.live(effect) and self._session.formations._supports(effect))
 
     def end(self, key: str, *, reason: str) -> None:
         key, reason = label(key), label(reason)
@@ -187,6 +189,15 @@ class Progression:
             raise ValueError("the influence already ended")
         self._influences[key] = replace(effect, ended=self._session.now, reason=reason)
         self._log("end", key, reason)
+
+    def sealed(self, person: str, *functions: str) -> bool:
+        """Check restrictions on a demonstrated use, including rank-based workings."""
+        person = label(person)
+        self.get(person)
+        uses = set(_names(functions))
+        return any(effect.person == person and effect.kind == "seal" and self._live(effect)
+                   and not uses.isdisjoint(effect.functions)
+                   for effect in self._influences.values())
 
     def available(self, person: str) -> frozenset[str]:
         """Functions with a source and no remaining seal. Other scene checks still apply."""
@@ -197,6 +208,12 @@ class Progression:
             if effect.person == person and self._live(effect):
                 (present if effect.kind == "aid" else blocked).update(effect.functions)
         return frozenset(present - blocked)
+
+    def _until(self, effect):
+        formations = self._session.formations
+        if effect.source in formations._seals and self._influences.get(effect.source) is effect:
+            return formations.until(effect)
+        return self._session.alchemy.until(effect)
 
     def available_since(self, person, function):
         """Earliest continuous support on the current basis, including overlapping aid."""
@@ -211,7 +228,7 @@ class Progression:
         for effect in reversed(self._influences.values()):
             if effect.person != person or function not in effect.functions:
                 continue
-            end = effect.ended if effect.ended is not None else effect.until
+            end = effect.ended if effect.ended is not None else self._until(effect)
             if effect.kind == "seal":
                 unsealed = max(unsealed, end)
             elif end is None or end >= since:
@@ -225,7 +242,7 @@ class Progression:
             raise ValueError("the required function is unavailable or sealed")
         if function in self.get(person).functions:
             return None
-        ends = [item.until for item in self._influences.values()
+        ends = [self._until(item) for item in self._influences.values()
                 if item.person == person and item.kind == "aid" and self._live(item)
                 and function in item.functions]
         return None if None in ends else max(ends)
@@ -333,6 +350,7 @@ class Progression:
         for who in witnesses:
             c.people._active(who)
         if outcome == "success":
+            functions = c.pathcraft._confirm(key, body, functions)
             c.balance._confirm(key, body)
             if not evidence.lasting:
                 raise ValueError("establish a durable independent or integrated change")
@@ -350,6 +368,8 @@ class Progression:
             raise ValueError("use success, partial, failure or interrupted")
         if costs is None:
             costs = {}
+            if c.energy.tracked(body) and old.rank >= 2:
+                costs["qi"] = c.energy.breakthrough(body)
         if not isinstance(costs, Mapping):
             raise TypeError("expected a mapping of reserve costs")
         paid = {label(k): minutes(v, "cost") for k, v in costs.items()}
@@ -366,6 +386,7 @@ class Progression:
         self._results[key] = result
         if after is not old:
             self._history[person].append(after)
+            c.energy._crossing(person, old, after)
         self._log("resolve", key, outcome, asdict(evidence), changes, functions,
                   witnesses, body, paid, consequence)
         return result

@@ -90,6 +90,26 @@ INNER_SCALES = (
     InnerScale(20, "A Transcendent may link universes or sustain independent multiverses "
                    "beyond conventional space and time. Population has no established "
                    "ceiling. Determine which temporal constraints still apply to each traveller."),
+    InnerScale(21, "A well in an inner village can share a law with a spring outside. "
+                   "Trace which way water flows if either source runs dry."),
+    InnerScale(22, "An inner cluster may reroute grain through several stars. A second "
+                   "route needs its own storehouses, carriers and local timetable."),
+    InnerScale(23, "Harvests on worlds in different clusters can depend on the same "
+                   "stellar tide. Name the communities affected by a diversion."),
+    InnerScale(24, "Two Star Seas may use one calendar for trade. Residents still age "
+                   "by local days even when the exchange rate between days changes."),
+    InnerScale(25, "An inner universe can maintain its own law of refuge. Map where the "
+                   "sanctuary ends and how residents can challenge a refusal."),
+    InnerScale(26, "An inner multiverse may carry treaties across different laws. "
+                   "Establish which claims each universe recognises on return."),
+    InnerScale(27, "A library could survive the end of its universe. Distinguish the "
+                   "survival of a register from the survival of those it describes."),
+    InnerScale(28, "A chain of harbours can join separate multiverses. Each shore keeps "
+                   "its own survey and visitors must be counted only once in a shared census."),
+    InnerScale(29, "A seed in the Unformed Expanse might establish succession before "
+                   "distance. Verify air, time and shelter before placing residents inside."),
+    InnerScale(30, "A heaven can found a daughter heaven without involving the original "
+                   "practitioner. Independent descendants can refuse a census or close a road."),
 )
 
 

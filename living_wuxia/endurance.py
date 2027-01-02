@@ -66,7 +66,8 @@ class Effort:
     def depleted(self):
         """All limiting stores at once. An exactly supported stream can run at zero."""
         return tuple((f.pace.body, f.pace.pool) for f in self.flows
-                     if not f.after and f.pace.draw > f.pace.restore)
+                     if not f.after and f.pace.draw > f.pace.restore
+                     and (not f.elapsed or f.drawn > f.restored))
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,8 +125,14 @@ class Endurance:
         past = self._injuries[body, key]
         if past[-1].injury is None:
             raise ValueError("the condition was already cleared")
+        if injury is None and self._session.dao.obstruction(self._session.people.owner(body), key):
+            raise ValueError("cleanse the Dao scar before clearing the wound")
         row = Assessment(self._session.now, injury, label(evidence))
+        integrity = self._session.integrity
+        prior = integrity.assess(body).blocked if injury is None and integrity.tracked(body) else ()
         past.append(row)
+        if prior:
+            integrity._record_relief(body, prior)
         self._log("review", body, key, asdict(injury) if injury else None, row.evidence)
         return row
 
@@ -138,12 +145,16 @@ class Endurance:
         """Named uses require voluntary control. Passive flows can omit uses."""
         body = self._session.reserves._body(body)
         uses = _distinct(uses)
+        if uses:
+            self._session.incarnations.ready(body, *uses)
         people = self._session.people
         if uses and not people._active(people.owner(body)).mind.can_direct(body):
             raise ValueError("the body cannot perform this deliberately")
         for key, injury in self.active(body).items():
             if set(injury.blocked).intersection(uses):
                 raise ValueError(f"{key} prevents this use. {injury.function}")
+        if self._session.integrity.tracked(body):
+            self._session.integrity.require(body, *uses)
 
     def usable_since(self, body, *uses):
         """Earliest uninterrupted use in this form, including clearance of old injuries."""
@@ -160,6 +171,8 @@ class Endurance:
                 if old.injury and set(old.injury.blocked).intersection(uses):
                     since = new.when
                     break
+        if c.integrity.tracked(body):
+            since = max(since, c.integrity._released_since(body, uses))
         return since
 
     def get(self, key) -> Effort:
@@ -177,6 +190,14 @@ class Endurance:
         pool = c.reserves.get(p.body, p.pool)
         if p.draw > pool.outlet:
             raise ValueError("gross draw per cycle exceeds the outlet")
+        if p.pool == "qi" and c.integrity.tracked(p.body):
+            c.integrity.check(p.body, {"qi": p.draw})
+        if p.pool == "qi" and c.energy.tracked(p.body):
+            c.energy.check(p.body, {"qi": p.draw})
+            if p.draw / (p.per * 60) > c.energy.profile(p.body).circulation:
+                raise ValueError("the sustained draw exceeds qi circulation per second")
+            if p.restore and c.renewal_flow.connected(p.body):
+                raise ValueError("use either a measured recovery or the connected source")
         if p.draw and pool.innate and p.consequence is None:
             raise ValueError("spending innate essence needs an actual consequence")
         return pool, world
@@ -195,7 +216,11 @@ class Endurance:
         sources = []
         for p in paces:
             pool, world = self._supply(p)
-            if p.draw > p.restore:
+            if p.pool == "qi" and c.renewal_flow.connected(p.body):
+                supply = c.renewal_flow.status(p.body)
+                seconds = 60 * rates[world]
+                delay = supply.cover(pool.amount, p.draw / (60 * p.per), delay * seconds) / seconds
+            elif p.draw > p.restore:
                 cover = pool.amount * p.per / (p.draw - p.restore)
                 delay = min(delay, cover / rates[world])
             sources.append((p, pool, rates[world]))
@@ -208,6 +233,8 @@ class Endurance:
             elapsed = rate * delay
             drawn = p.draw * elapsed / p.per
             restored = p.restore * elapsed / p.per
+            if p.pool == "qi" and c.renewal_flow.connected(p.body):
+                restored = c.renewal_flow.recovery(p.body, elapsed * 60, drawn=drawn)
             after = min(pool.capacity, pool.amount + restored - drawn)
             flows.append(Flow(p, elapsed, pool.amount, drawn, restored, after))
         return Effort(point, tuple(flows))
@@ -223,7 +250,8 @@ class Endurance:
         point = result.boundary
         if not point.duration:
             raise ValueError("settle the present or change the means before proceeding")
-        c.intervals._step(point)
+        with c.renewal_flow._sustaining(result.flows):
+            c.intervals._step(point)
         for flow in result.flows:
             p = flow.pace
             c.reserves._sustain(p.body, p.pool, flow.drawn, flow.restored, reason, p.consequence)

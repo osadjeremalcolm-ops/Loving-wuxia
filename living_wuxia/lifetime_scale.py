@@ -64,6 +64,16 @@ class LifeScale:
     attainment: AttainmentAges | None
     obstacle: str
 
+    @property
+    def review_band(self) -> tuple[int, int]:
+        """Body age comparison. An enduring life calls for a support review only."""
+        if isinstance(self.lifespan, tuple):
+            return self.lifespan
+        # After ordinary ageing ceases, check continuing means of renewal against
+        # the same 10/3 to 5 times attained age used at Domain Formation.
+        age = self.attainment.practitioner
+        return (10 * age + 2) // 3, 5 * age
+
     def differences(self, age: Number) -> AttainmentAges | None:
         """Signed years compared with each example at an established crossing."""
         age = minutes(age, "age")
@@ -72,53 +82,78 @@ class LifeScale:
         return None
 
 
-_UPPER = {
-    16: "Millions of years through world renewal",
-    17: "Potentially hundreds of millions or billions of years",
-    18: "Potentially successive lifetimes of entire worlds",
-    19: "No natural death through ordinary ageing under the attained conditions",
-    20: "Potentially beyond conventional temporal existence",
-}
-
-
 def _stage(rank, progression, ages, obstacle):
     entry = realm(rank)
-    return LifeScale(rank, entry.name, entry.age_band or _UPPER[rank], progression,
+    return LifeScale(rank, entry.name, entry.age_band or entry.longevity, progression,
                      AttainmentAges(*ages) if ages else None, obstacle)
 
 
+# Illustrative ages of people who actually reached each crossing. They say
+# nothing about the fraction of a cohort that ever gets there. When local
+# calendars diverge these are years of lived practice, not dates on Reed Sky.
 LIFE_SCALES = (
     LifeScale(0, "Ordinary human", SPECIES_LIFESPANS["Human"], None, None, ""),
-    _stage(1, (Fraction(6 * TIME_UNITS["Standard month"], YEAR), 5), (14, 10, 7),
+    _stage(1, (Fraction(6 * TIME_UNITS["Standard month"], YEAR), 5), (7, 5, 3),
            "Retaining refinement through a change of load"),
-    _stage(2, (2, 15), (22, 15, 9), "Creating dependable circulation"),
-    _stage(3, (5, 35), (40, 21, 12), "Independently sustaining spiritual reserves"),
-    _stage(4, (15, 80), (85, 32, 16), "Establishing a stable cultivation foundation"),
-    _stage(5, (30, 120), (155, 55, 22), "Holding the potential for independent existence"),
-    _stage(6, (50, 200), (270, 90, 32), "Stabilising an actual internal reality"),
-    _stage(7, (100, 350), (450, 145, 48), "Sustaining distinct regions in exchange"),
-    _stage(8, (150, 600), (780, 250, 75), "Integrating developing systems"),
-    _stage(9, (300, 1_200), (1_350, 480, 130), "Independent spiritual responsiveness"),
-    _stage(10, (500, 2_500), (2_700, 900, 250), "Establishing a functioning law"),
-    _stage(11, (1_000, 5_000), (5_400, 1_700, 500), "Holding authority across a boundary"),
-    _stage(12, (2_500, 10_000), (10_800, 3_200, 1_000), "Externalising internal existence"),
-    _stage(13, (5_000, 25_000), (22_000, 6_500, 2_500), "Sustaining an external order"),
-    _stage(14, (10_000, 60_000), (45_000, 15_000, 6_000), "Independent support"),
-    _stage(15, (30_000, 150_000), (90_000, 35_000, 15_000), "Coordinating world-scale cycles"),
-    _stage(16, (100_000, 600_000), (240_000, 90_000, 40_000), "Governing a functioning world"),
-    _stage(17, "Hundreds of thousands to millions of years", (2_000_000, 500_000, 180_000),
+    _stage(2, (1, 5), (9, 7, 4), "Creating dependable circulation"),
+    _stage(3, (1, 7), (12, 9, 5), "Independently sustaining spiritual reserves"),
+    _stage(4, (2, 10), (16, 12, 7), "Establishing a stable cultivation foundation"),
+    _stage(5, (3, 15), (22, 16, 10), "Holding the potential for independent existence"),
+    _stage(6, (3, 25), (32, 22, 13), "Stabilising an actual internal reality"),
+    _stage(7, (5, 40), (48, 32, 18), "Sustaining distinct regions in exchange"),
+    _stage(8, (7, 60), (75, 48, 25), "Integrating developing systems"),
+    _stage(9, (15, 120), (130, 80, 40), "Independent spiritual responsiveness"),
+    _stage(10, (25, 300), (250, 140, 65), "Establishing a functioning law"),
+    _stage(11, (50, 800), (600, 300, 120), "Holding authority across a boundary"),
+    _stage(12, (80, 1_000), (1_000, 500, 200), "Externalising internal existence"),
+    _stage(13, (250, 3_000), (2_500, 1_200, 450), "Sustaining an external order"),
+    _stage(14, (500, 8_000), (6_000, 3_000, 1_000), "Independent support"),
+    _stage(15, (1_500, 20_000), (15_000, 7_000, 2_500), "Coordinating world-scale cycles"),
+    _stage(16, (3_000, 60_000), (40_000, 20_000, 6_000), "Governing a functioning world"),
+    _stage(17, (10_000, 350_000), (180_000, 80_000, 20_000),
            "Applying a principle across realities"),
-    _stage(18, "Millions to hundreds of millions of years", (80_000_000, 12_000_000, 2_000_000),
+    _stage(18, (100_000, 5_000_000), (2_000_000, 750_000, 150_000),
            "Establishing new fundamental relationships"),
-    _stage(19, "Hundreds of millions to billions of years", (2_600_000_000, 300_000_000, 30_000_000),
+    _stage(19, (1_000_000, 80_000_000), (30_000_000, 10_000_000, 2_000_000),
            "Enduring continuity"),
-    _stage(20, "Entire cosmic ages or an exceptional moment", None,
+    _stage(20, "Entire cosmic ages or an exceptional moment", (100_000_000, 30_000_000, 5_000_000),
            "Overcoming a fundamental condition"),
+    _stage(21, "A separation and reunion of the anchors", (250_000_000, 75_000_000, 12_000_000),
+           "Keeping the same law across two anchors"),
+    _stage(22, "Several generations of stellar routes", (600_000_000, 180_000_000, 30_000_000),
+           "Maintaining passage after a link is lost"),
+    _stage(23, "The migration of a great current", (1_500_000_000, 450_000_000, 75_000_000),
+           "Redirecting a stellar current without starving its source"),
+    _stage(24, "The drift of two Star Seas", (4_000_000_000, 1_200_000_000, 200_000_000),
+           "Reconciling local laws across Star Seas"),
+    _stage(25, "The closing and opening of a universe", (10_000_000_000, 3_000_000_000, 500_000_000),
+           "Keeping a lawful exception at the boundary of a universe"),
+    _stage(26, "A succession of unlike universes", (25_000_000_000, 7_500_000_000, 1_250_000_000),
+           "Translating a law without erasing the receiving order"),
+    _stage(27, "An entire cycle of dissolution", (60_000_000_000, 18_000_000_000, 3_000_000_000),
+           "Preserving continuity across dissolution"),
+    _stage(28, "The independent tides of several multiverses",
+           (150_000_000_000, 45_000_000_000, 7_500_000_000),
+           "Carrying a relay between independent multiverses"),
+    _stage(29, "The formation of the first stable order",
+           (400_000_000_000, 120_000_000_000, 20_000_000_000),
+           "Seeding order beyond existing creation"),
+    _stage(30, "Until a new line of creation stands alone",
+           (1_000_000_000_000, 300_000_000_000, 50_000_000_000),
+           "Leaving creation able to continue without its originator"),
 )
 
 
+def example_rank(age: Number, pace: str = "practitioner") -> int:
+    """Find a rank on one successful example life for a voluntary opening draw."""
+    if pace not in AttainmentAges._fields:
+        raise ValueError("choose practitioner, genius or prodigy for the comparison")
+    age = minutes(age, "age")
+    return sum(age >= getattr(stage.attainment, pace) for stage in LIFE_SCALES[1:])
+
+
 def life_scale(rank: int | str) -> LifeScale:
-    """Rank zero supplies the ordinary human comparison beside the twenty realms."""
+    """Rank zero supplies the ordinary human comparison beside the cultivation realms."""
     if type(rank) is int and rank == 0:
         return LIFE_SCALES[0]
     return LIFE_SCALES[realm(rank).rank]
@@ -161,18 +196,26 @@ class Witness(NamedTuple):
         return life_scale(self.rank).name
 
 
+def _witness(event, years_ago):
+    # Compare an ordinary human life up to its favourable endpoint. Ordinary
+    # ageing no longer sets an endpoint at Immortal Realm.
+    rank = next(s.rank for s in LIFE_SCALES
+                if isinstance(s.lifespan, str) or s.lifespan[1] >= years_ago)
+    return Witness(event, years_ago, rank)
+
+
 WITNESSES = (
-    Witness("Treaty of Open Ferries", ANCHORS["Treaty of Open Ferries"], 0),
-    Witness("Ash Rains", ANCHORS["Ash Rains"], 0),
-    Witness("First restored district well", ANCHORS["First dependable restored district well"], 4),
-    Witness("Gathering of the Walking Masters", ANCHORS["Walking Masters gathering"], 7),
-    Witness("Closure of the Court road", ANCHORS["Last public Court connection"], 8),
-    Witness("Beginning of the War of Empty Roofs", ANCHORS["War of Empty Roofs"], 9),
-    Witness("Foundation of the Court", ANCHORS["Court of Ten Thousand Eaves"], 12),
-    Witness("Beginning of the Hundred Paths", ANCHORS["Hundred Paths"], 14),
-    Witness("Age of Borrowed Breaths", ANCHORS["Age of Borrowed Breaths"], 15),
-    Witness("Beginning of the Great Golden Age", ERAS[17].years_ago, 16),
-    Witness("First great cultivation civilisations", ERAS[10].years_ago, 17),
+    _witness("Treaty of Open Ferries", ANCHORS["Treaty of Open Ferries"]),
+    _witness("Ash Rains", ANCHORS["Ash Rains"]),
+    _witness("First restored district well", ANCHORS["First dependable restored district well"]),
+    _witness("Gathering of the Walking Masters", ANCHORS["Walking Masters gathering"]),
+    _witness("Closure of the Court road", ANCHORS["Last public Court connection"]),
+    _witness("Beginning of the War of Empty Roofs", ANCHORS["War of Empty Roofs"]),
+    _witness("Foundation of the Court", ANCHORS["Court of Ten Thousand Eaves"]),
+    _witness("Beginning of the Hundred Paths", ANCHORS["Hundred Paths"]),
+    _witness("Age of Borrowed Breaths", ANCHORS["Age of Borrowed Breaths"]),
+    _witness("Beginning of the Great Golden Age", ERAS[17].years_ago),
+    _witness("First great cultivation civilisations", ERAS[10].years_ago),
 )
 
 
@@ -195,6 +238,14 @@ class LifeReport:
     reference_remaining: Fraction | None
     species_lifespan: Span | None
     social_age: tuple[str, ...]
+
+    @property
+    def review_in(self) -> tuple[Fraction, Fraction] | None:
+        """Body years to the two comparison ages. Personal forecasts remain separate."""
+        if self.scale is None:
+            return None
+        low, high = self.scale.review_band
+        return max(Fraction(), low - self.age), max(Fraction(), high - self.age)
 
 
 def life_report(c, body: str, *, species: str | None = None) -> LifeReport:

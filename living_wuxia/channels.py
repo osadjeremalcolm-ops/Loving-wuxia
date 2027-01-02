@@ -230,7 +230,7 @@ class Channels:
             if prior.end == self.get(body, item.path[0]).start:
                 loops.append(index)
 
-        traits = c.people.body(body).traits
+        traits = c.dao.traits(body)
         expressions = c.gifts.expressions(body)
         responses = c.roots.responses(body)
         supplies = set()
@@ -257,7 +257,12 @@ class Channels:
         for name in sorted(supplies):
             if name in charges:
                 raise ValueError("a built-in supply is already counted")
-            charges[name] = Fraction(1)
+            if name == "qi" and c.energy.tracked(body):
+                # One current passes through a chain of meridians. Separate currents add.
+                charges[name] = sum(item.load for item in currents
+                                    if any(self.get(body, k).supply == "qi" for k in item.path))
+            else:
+                charges[name] = Fraction(1)
         if consequence is not None and not any(charges.values()):
             raise ValueError("a spending consequence requires a positive cost")
         if charges:

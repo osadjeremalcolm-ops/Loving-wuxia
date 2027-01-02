@@ -36,11 +36,21 @@ class Reach:
     authority: str
     guidance: str
 
+    @property
+    def impact_m(self) -> tuple[int, int]:
+        """Radius of physical disruption for a broad release on unprotected terrain."""
+        if self.rank > len(_IMPACT):
+            low = _IMPACT[-1][0] * 10 ** (self.rank - len(_IMPACT))
+            return low, 10 * low
+        return _IMPACT[self.rank - 1]
+
     def band(self, kind: str) -> tuple[int, int] | None:
         """Return ordinary limits in metres, or None where a limit needs evidence."""
         match kind:
             case "attack":
                 return self.attack_m
+            case "impact":
+                return self.impact_m
             case "detail":
                 return self.detail_m
             case "detection":
@@ -50,7 +60,7 @@ class Reach:
             case "prepared":
                 return self.prepared_m
             case _:
-                raise ValueError("choose attack, detail, detection, domain or prepared")
+                raise ValueError("choose attack, impact, detail, detection, domain or prepared")
 
     def assess(self, kind, distance_m, *, radius_m=0, limit_m=None) -> ReachCheck:
         """Compare a point or disk with the reference band or a specific art's reach.
@@ -79,6 +89,16 @@ class Reach:
 
 def _km(low, high):
     return low * 1_000, high * 1_000
+
+
+# Physical footprint of one broad release, in metres. A directed strike can
+# concentrate the same work at a point. This band neither creates an area
+# attack nor establishes that the attacker can reach or destroy a given place.
+_IMPACT = (
+    (1, 2), (1, 5), (5, 15), (15, 50), (50, 200), (200, 500), (500, 2_000),
+    _km(2, 10), _km(10, 50), _km(50, 200), _km(200, 500), _km(500, 2_000),
+    _km(2_000, 10_000), _km(10_000, 50_000), _km(50_000, 200_000), _km(200_000, 2_000_000),
+)
 
 
 # A single detection figure covers an exceptional disturbance. Examining a
@@ -254,6 +274,86 @@ REACH = (
         "Transcend a named condition and establish what still binds the practitioner.",
         "Define access separately for each affected reality. Multiple independent realities "
         "may be within the reach of a prepared work.",
+    ),
+    Reach(
+        21, None, None, None, None, None,
+        "Share one defence between attuned anchors.",
+        "Carry the edge of a cut to its paired mark.",
+        "Hold a crossing open between two collapsing orders.",
+        "Give a named law a second place of operation.",
+        "The thread can report a broken seal while concealing the hand that broke it.",
+    ),
+    Reach(
+        22, None, None, None, None, None,
+        "Route a ward around the loss of a star.",
+        "Turn a pursuer's binding back through a surviving branch.",
+        "Isolate a hostile node while its cluster continues to exchange supplies.",
+        "Keep an exchange intact through a change of route.",
+        "Confirm signals at each branch. A delayed echo can imitate a second attack.",
+    ),
+    Reach(
+        23, None, None, None, None, None,
+        "Spread a surge across the safe channels of a Star Sea.",
+        "Divert the stellar current feeding a siege.",
+        "Turn a migration of stars away from several inhabited clusters.",
+        "Govern the distribution and return of a shared tide.",
+        "A disturbance travels with the current. Establish what upstream observers learn.",
+    ),
+    Reach(
+        24, None, None, None, None, None,
+        "Synchronise a ward across Star Seas with different clocks.",
+        "Break the timing of a volley from several histories.",
+        "Coordinate the simultaneous release of a seal held across many Star Seas.",
+        "Maintain a common reference while local rates change.",
+        "A precise date for a distant explosion still needs a report of the explosion.",
+    ),
+    Reach(
+        25, None, None, None, None, None,
+        "Shelter named lives under a universal exception.",
+        "Withdraw a hostile fleet's right of transit at the boundary.",
+        "Exclude a propagating calamity from the participating orders of a universe.",
+        "Enforce a bounded exception across Star Seas.",
+        "Map exemptions and jurisdictions. Unconnected sanctuaries can remain unseen.",
+    ),
+    Reach(
+        26, None, None, None, None, None,
+        "Preserve a defence in a universe where its original form cannot exist.",
+        "Follow a hostile covenant into its translated form and invoke its release.",
+        "Carry a quarantine between universes governed by incompatible laws.",
+        "Preserve a chosen invariant through translation and return.",
+        "Check which features a translated warning can still convey.",
+    ),
+    Reach(
+        27, None, None, None, None, None,
+        "Shelter a witnessed continuity through the end of an order.",
+        "Sever the means by which a pursuing curse enters the next cycle.",
+        "Carry a sanctuary through dissolution into a new cosmic age.",
+        "Distinguish what was carried forward from what was born anew.",
+        "Trace the surviving witnesses. An intact record may describe a lost person.",
+    ),
+    Reach(
+        28, None, None, None, None, None,
+        "Pass a threatened host into the keeping of another multiverse.",
+        "Intercept an invasion at a dependent relay.",
+        "Preserve a chain of refuge despite the loss of a multiverse between shores.",
+        "Relay exchanges across independent creations.",
+        "Identify the reporting shore and every handover between observer and recipient.",
+    ),
+    Reach(
+        29, None, None, None, None, None,
+        "Hold a pocket of sequence in the Unformed Expanse.",
+        "Bind an invading force to the first distinction inside the seed.",
+        "Give a stranded creation a place where cause can again precede effect.",
+        "Sustain the first repeatable relation in an unformed region.",
+        "A reliable observation inside the seed ends where its order fails.",
+    ),
+    Reach(
+        30, None, None, None, None, None,
+        "Give a threatened heaven its own independent means of renewal.",
+        "Cut off a captor's power over a dependent creation by making it self-sustaining.",
+        "Found a lineage of realities whose descendants can originate further heavens.",
+        "Make an order capable of surviving and reproducing beyond its founder.",
+        "An independent descendant may deny even the founder knowledge of its past.",
     ),
 )
 

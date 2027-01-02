@@ -4,9 +4,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import NamedTuple
 
+from .cultivation_history import CultivationHistory, recorded_history
 from .era_scale import YEAR
 from .geography import label
-from .lifetime_scale import AttainmentAges, LIFE_SCALES, LifeReport, LifeScale, life_report
+from .lifetime_scale import AttainmentAges, LIFE_SCALES, LifeReport, LifeScale, assess_lifetime, life_report
 from .progression import Attainment, Breakthrough
 from .roots import Potential
 from .routes import minutes
@@ -104,6 +105,7 @@ class CareerReview:
     life: LifeReport | None
     reference_per_year: Fraction
     path: tuple[PaceComparison, ...]
+    background: CultivationHistory | None = None
 
     @property
     def target(self) -> LifeScale | None:
@@ -117,9 +119,25 @@ class CareerReview:
             yield "Body age unrecorded. No personal age projection."
             return
         yield f"Body age · {_duration(life.age)} · 365-day years"
+        if self.state.rank:
+            ages = LIFE_SCALES[self.state.rank].attainment
+            yield (f"Examples at the current crossing · practitioner {ages.practitioner:,} · "
+                   f"genius {ages.genius:,} · prodigy {ages.prodigy:,} years")
         yield (f"Mind since entry · {_duration(life.mind_years)} lived · "
                f"{_duration(life.active_years)} active")
         yield f"At this location · {_duration(self.reference_per_year)} of reference time per body year"
+        low, high = life.scale.review_band
+        start, end = life.review_in
+        if isinstance(life.scale.lifespan, tuple):
+            yield f"Human lifespan comparison · {low:,}–{high:,} years from birth"
+        else:
+            yield f"Continuity review · {low:,}–{high:,} years from birth · {life.scale.lifespan}"
+        if not end:
+            yield "Past the comparison. Establish what sustained this body or its successor."
+        elif not start:
+            yield f"Inside the review band · {_duration(end)} to the upper comparison"
+        else:
+            yield f"Time to the review band · {_duration(start)} of body time"
         if life.forecast is None:
             yield "No individual estimate of renewal."
         else:
@@ -153,6 +171,8 @@ class CareerReview:
         name = state.current.name if state.current else "Before Body Tempering"
         lines = [f"Keeper · {self.body} · {name} · rank {state.rank} · highest {state.highest}",
                  "Basis · " + state.basis]
+        if self.background:
+            lines.append(self.background.render())
         if self.reversals:
             last = self.reversals[-1]
             lines.append(f"Last {last.change} · rank {last.rank} · {last.reason}")
@@ -163,7 +183,7 @@ class CareerReview:
                           state.next_realm.question,
                           f"Illustrative work · {_work_span(target)}"))
         else:
-            lines.append("Summit · no further rank. Revisit the conditions of transcendence.")
+            lines.append("Summit · no further rank. What survives when the founding hand withdraws?")
         lines.extend(self._clocks())
         if self.aptitude:
             lines.append(f"Cultivation aptitude · {self.aptitude.aptitude} · {self.aptitude.outlook}")
@@ -204,6 +224,35 @@ class LifetimeBalance:
             life = life_report(c, body)
         return who, state, life, rate
 
+    def adopt(self, body, *, reason, point="middle", depends_on=None):
+        """Turn a reviewed comparison into a personal forecast on the body's clock.
+
+        Reassessment is deliberate at each crossing. A decline and its remaining
+        time carry over. A paid rejuvenation still belongs to Longevity itself.
+        """
+        _, _, life, _ = self._context(body)
+        if life is None:
+            raise ValueError("register the body's lived age before assessing renewal")
+        scale = life.scale
+        if isinstance(scale.lifespan, tuple):
+            low, high = scale.lifespan
+            ages = {"low": low, "middle": Fraction(low + high, 2), "high": high}
+            if point not in ages:
+                raise ValueError("choose a low, middle or high lifespan comparison")
+            total = ages[point]
+        else:
+            # The attained condition, not a charted anniversary, sustains this life.
+            if point != "middle" or depends_on is None:
+                raise ValueError("identify what the open-ended renewal depends on")
+            depends_on = label(depends_on)
+            total = None
+        return assess_lifetime(self._session, body, total, reason=reason, depends_on=depends_on)
+
+    def background(self, body):
+        """Keeper only. Body age here belongs to the recorded opening, even after a transfer."""
+        who, _, _, _ = self._context(body)
+        return recorded_history(self._session, who)
+
     def project(self, body, *, first=None):
         """Compare future intervals at the current clock rate and renewal assessment.
 
@@ -236,4 +285,4 @@ class LifetimeBalance:
         aptitude = appraisals[-1].potential if appraisals else None
         path = tuple(_project(state, life, rate, None)) if life else ()
         return CareerReview(body, state, reversals, work, attempts, c.progression.pending(who),
-                            aptitude, life, rate, path)
+                            aptitude, life, rate, path, recorded_history(c, who))

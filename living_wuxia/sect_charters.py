@@ -162,6 +162,7 @@ class Sects:
             sect_council.setup(c, town, c.people.owner(body))
             sect_politics.setup(c, town)
             self._register(town.hub, ("jade", "ember"))
+            self._estates(town)
             return
         if len(self.schools(town.hub)) != 2:
             raise ValueError("convene first and found only one charter at this gate")
@@ -177,6 +178,15 @@ class Sects:
         c.markets.pay(body, town.prefix + "/banner", 20, "Capital deposited under the new charter.")
         _charter(c, town, "banner", c.people.owner(body), name, kind)
         self._register(town.hub, ("banner",))
+        self._estates(town)
+
+    def _estates(self, town):
+        c = self._session
+        if c.economy.keys():
+            for school in self.schools(town.hub):
+                if school not in c.estates.keys():
+                    c.estates.establish(school, school, town.site("compound"), kind="city",
+                                        reason="Survey the existing leased fixtures.")
 
     def review(self, school):
         """Keeper's local assessment. Public titles and foreign claims remain independent."""

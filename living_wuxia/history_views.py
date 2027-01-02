@@ -34,6 +34,8 @@ def _population(band):
 
 def _realm(row):
     print(f"{row.rank} · {row.name} · {_span(row.lifespan)}")
+    if isinstance(row.lifespan, str):
+        print("  Review continuing support ·", _span(row.review_band), "from birth")
     if row.progression:
         print("  Pursuit ·", "6 months to 5 years" if row.rank == 1 else _span(row.progression))
         print("  Question of mastery ·", row.obstacle)

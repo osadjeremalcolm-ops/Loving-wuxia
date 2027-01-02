@@ -83,6 +83,14 @@ def _posts(c, who, *, schools):
             rows.extend(_at_court(c, profile, rights))
         elif key == "sect" and _world_opening(c, who):
             rows.extend(_licences(c, who, key + "/manual"))
+        if (key in c.estates.keys() and "spend" in rights
+                and c.estates.can_spend(key, who) and c.atlas.position(c.scenes.body()) == profile.seat):
+            report = c.estates.report(key)
+            rows.append(("Upkeep", f"{report.monthly} copper/month · {report.arrears} due"))
+            rows.extend((b.kind.title(), f"{b.available} places · quality {b.effective}/5")
+                        for b in report.facilities)
+            if report.works:
+                rows.append(("Construction", ", ".join(report.works)))
         yield Section(profile.name, tuple(rows))
 
 

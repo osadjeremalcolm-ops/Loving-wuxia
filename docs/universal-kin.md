@@ -53,7 +53,7 @@ All these choices can be left to the seed. The local roll records named people w
 
 Each member's `role` is also their persistent person ID. Use `parent`, `second-parent`, `grandparent`, `sibling-1` through `sibling-99`, or a unique ID such as `kin-guardian`. Supply a `relation` for extra kin. This label records how the house describes the relationship. Only the parent and sibling roles in a birth or orphan household establish descent for the player. The GM can record further ancestry through the lineage service when it becomes established.
 
-A member may specify `name`, whole years of `age`, `people` (human, fox, crane, eel, ember or sapling), `profession`, cultivation `rank` (0–20), and a private `attitude` towards the player. Set `state` to `home`, `away` (at the local market), or `deceased` (a memorial entry at opening, age at death). Use `ambition` for a personal objective. Pair it with `exercise` to schedule one relevant rehearsal during ordinary background time for a living relative aged five or older. A custom ambition by itself leaves the method to the GM. No one spends time before play begins.
+A member may specify `name`, whole years of `age`, `people` (human, fox, crane, eel, ember or sapling), `profession`, cultivation `rank` (0–30), a private [career](cultivation-history.md), and a private `attitude` towards the player. Set `state` to `home`, `away` (at the local market), or `deceased` (a memorial entry at opening, age at death). Use `ambition` for a personal objective. Pair it with `exercise` to schedule one relevant rehearsal during ordinary background time for a living relative aged five or older. A custom ambition by itself leaves the method to the GM. No one spends time before play begins.
 
 ## After entry
 
